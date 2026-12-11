@@ -1167,7 +1167,8 @@ function renderSDPDiscovery(container) {
   const totalTables = filteredProfiles.length;
   const protectedCount = filteredProfiles.filter(p => (p.encryption_type && p.encryption_type.includes("CMEK")) || p.sensitivity_level === "LOW").length;
 
-  const rowsHtml = filteredProfiles.length > 0 ? filteredProfiles.map(p => {
+  const visibleProfiles = filteredProfiles.slice(0, 60);
+  const rowsHtml = visibleProfiles.length > 0 ? visibleProfiles.map(p => {
     const sensBadge = p.sensitivity_level === "HIGH" ? `<span class="sdp-badge sdp-badge-high">ALTA</span>` : (p.sensitivity_level === "MODERATE" ? `<span class="sdp-badge sdp-badge-mod">MODERADA</span>` : `<span class="sdp-badge sdp-badge-low">BAJA</span>`);
     const riskBadge = p.data_risk_level === "HIGH" ? `<span class="sdp-badge sdp-badge-high">ALTO</span>` : (p.data_risk_level === "MODERATE" ? `<span class="sdp-badge sdp-badge-mod">MEDIO</span>` : `<span class="sdp-badge sdp-badge-low">BAJO</span>`);
     const infotypesHtml = (p.predicted_infotypes || []).map(it => `<span class="sdp-infotype-tag">${escapeHtml(it)}</span>`).join("") || `<span style="color:#94a3b8; font-size:0.75rem;">Sin PII detectada</span>`;
@@ -2613,33 +2614,37 @@ function viewJobFindingsModal(jobId) {
 }
 
 // ============================================================================
-// 3. SUBMÓDULO: RISK ANALYSIS (FILTRADO POR FUENTE & EXCLUSIVO BIGQUERY)
+// 3. SUBMÓDULO: RISK ANALYSIS (FILTRADO POR FUENTE & EXCLUSIVO BIGQUERY LIVE)
 // ============================================================================
 function renderSDPRiskAnalysis(container) {
   const activeSource = sdpState.discoveryFilterSource || "ALL";
   const filteredProfiles = getFilteredDiscoveryProfiles();
   const allProfiles = sdpState.discoveryProfiles || [];
+  const candidateProfiles = (filteredProfiles.length > 0 ? filteredProfiles : allProfiles).slice(0, 120);
 
-  // Find active selected asset
-  let selectedProfile = filteredProfiles.find(p => p.asset_id === sdpState.selectedAssetId) || filteredProfiles[0] || allProfiles[0];
+  // Prefer BigQuery profile if none selected
+  let selectedProfile = candidateProfiles.find(p => p.asset_id === sdpState.selectedAssetId)
+    || candidateProfiles.find(p => p.cloud === "GCP")
+    || candidateProfiles[0];
   if (selectedProfile && selectedProfile.asset_id !== sdpState.selectedAssetId) {
     sdpState.selectedAssetId = selectedProfile.asset_id;
+    sdpState.riskReport = null;
   }
 
   const isBigQuery = selectedProfile && (
-    selectedProfile.cloud === "GCP" && (selectedProfile.service === "BigQuery" || selectedProfile.resource_location?.includes("agentspace-demos-466121"))
+    (selectedProfile.cloud || "").toUpperCase() === "GCP" ||
+    (selectedProfile.service || "").toLowerCase().includes("bigquery")
   );
 
-  const assetSelectorHtml = (filteredProfiles.length > 0 ? filteredProfiles : allProfiles).map(p => `
-    <option value="${p.asset_id}" ${p.asset_id === selectedProfile?.asset_id ? 'selected' : ''}>
-      [${p.cloud}] ${p.name} (${p.service})
+  const assetSelectorHtml = candidateProfiles.map(p => `
+    <option value="${escapeHtml(p.asset_id)}" ${p.asset_id === selectedProfile?.asset_id ? "selected" : ""}>
+      [${escapeHtml(p.cloud)}] ${escapeHtml(p.name)} (${escapeHtml(p.resource_location || p.service)})
     </option>
   `).join("");
 
   let mainBodyHtml = "";
 
   if (!isBigQuery) {
-    // AVISO EXPLICATIVO SI LA FUENTE O ACTIVO NO ES BIGQUERY
     const currentSrcName = selectedProfile ? `${selectedProfile.cloud} (${selectedProfile.service})` : activeSource.toUpperCase();
     mainBodyHtml = `
       <div class="sdp-callout-warning" style="display: flex; flex-direction: column; gap: 0.75rem;">
@@ -2648,156 +2653,162 @@ function renderSDPRiskAnalysis(container) {
           <span>Restricción de Arquitectura: Análisis Cuantitativo de Riesgo Exclusivo para BigQuery</span>
         </div>
         <p style="font-size: 0.84rem; color: #92400e; line-height: 1.5;">
-          El módulo de <strong>Risk Analysis de Sensitive Data Protection</strong> (cálculo estadístico distribuido de <em>k-anonymity</em>, <em>l-diversity</em> y <em>delta-presence</em>) 
-          está soportado nativamente por Google Cloud exclusivamente para conjuntos de datos almacenados en <strong>Google Cloud BigQuery</strong>.
-          <br><br>
-          La fuente activa seleccionada es <strong>${escapeHtml(currentSrcName)}</strong>. Tus tablas de ${escapeHtml(currentSrcName)} son descubiertas y protegidas con <strong>InfoTypes</strong> en los Pasos 1 y 2. Para calcular métricas de re-identificación sobre este activo, se recomienda sincronizarlo a BigQuery o seleccionar una tabla de BigQuery.
+          El módulo de <strong>Risk Analysis de Sensitive Data Protection</strong> (cálculo estadístico de <em>k-anonymity</em>, <em>l-diversity</em> y <em>delta-presence</em>) opera sobre tablas de <strong>Google Cloud BigQuery</strong>.
+          La fuente seleccionada es <strong>${escapeHtml(currentSrcName)}</strong>. Selecciona una tabla de BigQuery en el selector superior.
         </p>
         <div>
-          <button class="btn-primary" onclick="setSDPGlobalSourceFilter('bigquery')">
-            👉 Cambiar Fuente a BigQuery (dim_clientes_360)
+          <button type="button" class="btn-primary" onclick="setSDPGlobalSourceFilter('bigquery')">
+            👉 Cambiar Fuente a BigQuery
           </button>
         </div>
       </div>
     `;
   } else {
-    // RENDERIZAR MÉTRICAS DE RISK ANALYSIS PARA BIGQUERY
-    mainBodyHtml = `
-      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        
-        <!-- Controles de Quasi-Identifiers y Atributos Sensibles -->
-        <div style="background: var(--bg-app); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-          <div>
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">Modelo de Riesgo Cuantitativo BigQuery</div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);">Quasi-Identifiers: <code>full_name, phone_number, customer_segment</code> | Atributos Sensibles: <code>credit_card_hash, total_spend_ytd</code></div>
-          </div>
-          <button class="btn-primary" onclick="calculateRiskAnalysisForSelected()">
-            ⚡ Recalcular Métricas SDP (BigQuery)
-          </button>
+    const rep = (sdpState.riskReport && sdpState.riskReport.asset_id === selectedProfile.asset_id)
+      ? sdpState.riskReport
+      : null;
+
+    if (!rep) {
+      mainBodyHtml = `
+        <div class="sdp-section-card" style="text-align: center; padding: 1.75rem; color: var(--gcp-pastel-blue-text);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.4rem;">⏳</div>
+          <strong>Calculando k-anonymity, l-diversity y delta-presence en BigQuery para <code>${escapeHtml(selectedProfile.name)}</code>...</strong>
         </div>
+      `;
+      if (!sdpState._riskLoadingAsset || sdpState._riskLoadingAsset !== selectedProfile.asset_id) {
+        sdpState._riskLoadingAsset = selectedProfile.asset_id;
+        setTimeout(() => calculateRiskAnalysisForSelected(true), 20);
+      }
+    } else {
+      const kData = rep.k_anonymity || {};
+      const lData = rep.l_diversity || {};
+      const dData = rep.delta_presence || {};
+      const isLiveBq = rep.execution_mode === "BIGQUERY_LIVE";
+      const distRows = (kData.distribution || []).map(d => `
+        <tr>
+          <td><strong>${escapeHtml(d.k_range)}</strong></td>
+          <td>${Number(d.records || 0).toLocaleString()}</td>
+          <td><span style="font-weight: 700;">${d.percentage}%</span></td>
+          <td><span class="sdp-badge ${String(d.risk || "").toLowerCase().includes("crít") || String(d.risk || "").toLowerCase().includes("alto") ? "sdp-badge-high" : (String(d.risk || "").toLowerCase().includes("medio") ? "sdp-badge-mod" : "sdp-badge-low")}">${escapeHtml(d.risk || "Bajo")}</span></td>
+        </tr>
+      `).join("");
 
-        <!-- Tarjetas de Métricas k-anonymity y l-diversity -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-          
-          <!-- k-anonymity Card -->
-          <div class="sdp-section-card" style="padding: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">MÉTRICA K-ANONYMITY</span>
-              <span class="sdp-badge sdp-badge-mod">Requiere Generalización</span>
+      const recsHtml = (rep.recommendations || []).map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      mainBodyHtml = `
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div style="background: var(--bg-app); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">Modelo Cuantitativo BigQuery — ${escapeHtml(rep.asset_name || selectedProfile.name)}</span>
+                <span class="stat-metric-badge ${isLiveBq ? "badge-emerald" : "badge-blue"}">
+                  ${isLiveBq ? "⚡ Ejecución Live en BigQuery" : "📋 Perfil Estadístico Catálogo"}
+                </span>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+                Quasi-Identifiers: <code>${escapeHtml((rep.quasi_identifiers || []).join(", ") || "Auto-detectados")}</code> |
+                Atributos Sensibles: <code>${escapeHtml((rep.sensitive_attributes || []).join(", ") || "Auto-detectados")}</code> |
+                Filas analizadas: <strong>${Number(rep.total_rows_analyzed || 0).toLocaleString()}</strong>
+              </div>
             </div>
-            <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem;">
-              <span style="font-size: 2rem; font-weight: 800; color: var(--text-main);">k = 1</span>
-              <span style="font-size: 0.8rem; color: #e11d48; font-weight: 700;">(385 registros únicos vulnerables)</span>
+            <button type="button" class="btn-primary" onclick="calculateRiskAnalysisForSelected(false)">
+              ⚡ Recalcular Métricas SDP (BigQuery)
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+            <div class="sdp-section-card" style="padding: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">MÉTRICA K-ANONYMITY</span>
+                <span class="sdp-badge ${(kData.min_k || 0) < 5 ? "sdp-badge-mod" : "sdp-badge-low"}">${escapeHtml(kData.status || "Evaluado")}</span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.3rem;">
+                <span style="font-size: 1.9rem; font-weight: 800; color: var(--text-main);">k = ${kData.min_k ?? 0}</span>
+                <span style="font-size: 0.78rem; color: ${(kData.vulnerable_records_k1 || 0) > 0 ? "#e11d48" : "#137333"}; font-weight: 700;">
+                  (${Number(kData.vulnerable_records_k1 || 0).toLocaleString()} registros únicos k=1)
+                </span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem;">
+                Mediana k = <strong>${kData.median_k ?? "-"}</strong> • Máximo k = <strong>${kData.max_k ?? "-"}</strong>.
+              </p>
+              <div style="background: var(--bg-subtle); padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.74rem; margin-top: 0.4rem;">
+                <strong>Clases de Equivalencia:</strong> ${Number(kData.equivalence_classes_count || 0).toLocaleString()} grupos
+              </div>
             </div>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">
-              Existe un 0.25% de registros donde la combinación de quasi-identificadores identifica inequívocamente a una sola persona.
-            </p>
-            <div style="background: var(--bg-subtle); padding: 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem;">
-              <strong>Clases de Equivalencia:</strong> 48,200 grupos formados
+
+            <div class="sdp-section-card" style="padding: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">MÉTRICA L-DIVERSITY</span>
+                <span class="sdp-badge ${(lData.min_l || 0) < 2 ? "sdp-badge-mod" : "sdp-badge-low"}">${escapeHtml(lData.status || "Evaluado")}</span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.3rem;">
+                <span style="font-size: 1.9rem; font-weight: 800; color: var(--gcp-pastel-green-text);">l = ${lData.min_l ?? 0}</span>
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">(Promedio ${lData.avg_distinct_sensitive_values ?? "-"} valores)</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem;">
+                Atributo sensible evaluado: <code>${escapeHtml(lData.sensitive_attribute_evaluated || "-")}</code>.
+              </p>
+              <div style="background: var(--bg-subtle); padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.74rem; margin-top: 0.4rem;">
+                <strong>Grupos homogéneos (l=1):</strong> ${lData.homogeneous_classes_pct ?? 0}%
+              </div>
+            </div>
+
+            <div class="sdp-section-card" style="padding: 1.2rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">DELTA-PRESENCE / RE-IDENTIFICACIÓN</span>
+                <span class="sdp-badge ${(dData.reidentification_risk_pct || 0) > 20 ? "sdp-badge-high" : "sdp-badge-mod"}">${escapeHtml(dData.status || "Evaluado")}</span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.3rem;">
+                <span style="font-size: 1.9rem; font-weight: 800; color: #d97706;">${dData.reidentification_risk_pct ?? 0}%</span>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">riesgo estimado</span>
+              </div>
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.35rem;">
+                Evaluación frente a población de referencia y combinación de quasi-identificadores.
+              </p>
+              <div style="background: var(--bg-subtle); padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); font-size: 0.74rem; margin-top: 0.4rem;">
+                <strong>Recurso:</strong> <code>${escapeHtml(rep.resource_path || selectedProfile.resource_location || "-")}</code>
+              </div>
             </div>
           </div>
 
-          <!-- l-diversity Card -->
-          <div class="sdp-section-card" style="padding: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">MÉTRICA L-DIVERSITY</span>
-              <span class="sdp-badge sdp-badge-low">Diversidad Moderada</span>
-            </div>
-            <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem;">
-              <span style="font-size: 2rem; font-weight: 800; color: var(--pastel-emerald-text);">l = 1</span>
-              <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">(Promedio 4.8 valores distintos)</span>
-            </div>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">
-              Atributo evaluado: <code>total_spend_ytd</code>. En el 1.2% de los grupos no hay diversidad de gasto.
-            </p>
-            <div style="background: var(--bg-subtle); padding: 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem;">
-              <strong>Evaluación:</strong> Requiere mezclar con atributos no correlacionados
-            </div>
-          </div>
+          <div class="sdp-section-card">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">Distribución Real de Clases de Equivalencia k-anonymity</h4>
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Rango de Tamaño (k)</th>
+                  <th>Registros</th>
+                  <th>Porcentaje</th>
+                  <th>Nivel de Exposición</th>
+                </tr>
+              </thead>
+              <tbody>${distRows || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Sin distribución disponible</td></tr>`}</tbody>
+            </table>
 
-          <!-- Delta-presence / Re-identificación Card -->
-          <div class="sdp-section-card" style="padding: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">DELTA-PRESENCE / RE-IDENTIFICACIÓN</span>
-              <span class="sdp-badge sdp-badge-mod">Riesgo Moderado</span>
-            </div>
-            <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.25rem;">
-              <span style="font-size: 2rem; font-weight: 800; color: #d97706;">14.8%</span>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">probabilidad de re-identificación</span>
-            </div>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">
-              Calculado frente a la base pública general de clientes del CRM corporativo.
-            </p>
-            <div style="background: var(--bg-subtle); padding: 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem;">
-              <strong>Benchmark:</strong> Registro Nacional de Clientes
-            </div>
+            ${recsHtml ? `
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0.95rem; margin-top: 0.75rem;">
+                <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.45rem;">
+                  💡 Recomendaciones de Anonimización de Sensitive Data Protection:
+                </div>
+                <ul style="font-size: 0.79rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.3rem; padding-left: 1.25rem;">
+                  ${recsHtml}
+                </ul>
+              </div>
+            ` : ""}
           </div>
         </div>
-
-        <!-- Tabla de Distribución de k-anonymity y Recomendaciones -->
-        <div class="sdp-section-card">
-          <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">Distribución de Clases de Equivalencia k-anonymity en BigQuery</h4>
-          <table class="table-clean">
-            <thead>
-              <tr>
-                <th>Rango de Tamaño (k)</th>
-                <th>Registros</th>
-                <th>Porcentaje</th>
-                <th>Nivel de Exposición</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>k = 1 (Identificable Directo)</strong></td>
-                <td>385</td>
-                <td><span style="color:#e11d48; font-weight:700;">0.25%</span></td>
-                <td><span class="sdp-badge sdp-badge-high">Crítico</span></td>
-              </tr>
-              <tr>
-                <td><strong>k = 2 - 4 (Riesgo Significativo)</strong></td>
-                <td>1,035</td>
-                <td>0.67%</td>
-                <td><span class="sdp-badge sdp-badge-mod">Medio</span></td>
-              </tr>
-              <tr>
-                <td><strong>k = 5 - 19 (Moderadamente Anónimo)</strong></td>
-                <td>18,500</td>
-                <td>12.00%</td>
-                <td><span class="sdp-badge sdp-badge-low">Bajo</span></td>
-              </tr>
-              <tr>
-                <td><strong>k >= 20 (Altamente Protegido)</strong></td>
-                <td>134,280</td>
-                <td><span style="color:#166534; font-weight:700;">87.08%</span></td>
-                <td><span class="sdp-badge sdp-badge-low">Mínimo</span></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem;">
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
-              💡 Recomendaciones de Anonimización de Sensitive Data Protection:
-            </div>
-            <ul style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem; padding-left: 1.25rem;">
-              <li><strong>Bucketization de Gasto / Edad:</strong> Agrupar <code>total_spend_ytd</code> en rangos ($0-$500, $501-$2000, >$2000) para elevar k-anonymity a k >= 5.</li>
-              <li><strong>Dynamic Data Masking (DDM):</strong> Aplicar SHA-256 en <code>full_name</code> y <code>phone_number</code> en BigQuery.</li>
-              <li><strong>Tokenización Determinística:</strong> Reemplazar UUIDs con claves Cloud KMS para preservar joins analíticos.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    `;
+      `;
+    }
   }
 
   container.innerHTML = `
     <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-      <!-- Selector de Activo para Risk Analysis -->
       <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
         <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">Seleccionar Tabla para Análisis de Riesgo:</label>
-        <select class="form-input" style="min-width: 320px;" onchange="changeRiskAsset(this.value)">
+        <select class="form-input" style="min-width: 320px; flex: 1;" onchange="changeRiskAsset(this.value)">
           ${assetSelectorHtml}
         </select>
-        <span class="stat-metric-badge badge-blue">● Motor Cuantitativo BigQuery</span>
+        <span class="stat-metric-badge badge-blue">● Motor Cuantitativo BigQuery Live</span>
       </div>
 
       ${mainBodyHtml}
@@ -2807,22 +2818,29 @@ function renderSDPRiskAnalysis(container) {
 
 function changeRiskAsset(assetId) {
   sdpState.selectedAssetId = assetId;
+  sdpState.riskReport = null;
+  sdpState._riskLoadingAsset = null;
   renderActiveSDPSubtab();
 }
 
-async function calculateRiskAnalysisForSelected() {
-  showToast("Calculando métricas de k-anonymity y l-diversity en BigQuery...", "info");
+async function calculateRiskAnalysisForSelected(silent = false) {
+  const assetId = sdpState.selectedAssetId;
+  if (!assetId) return;
+  if (!silent) showToast("Calculando métricas reales de k-anonymity y l-diversity en BigQuery...", "info");
   try {
-    const res = await fetch(`${API_BASE}/api/sdp/risk_analysis/evaluate/${sdpState.selectedAssetId}`, { method: "POST" });
+    const res = await fetch(`${API_BASE}/api/sdp/risk_analysis/evaluate/${encodeURIComponent(assetId)}`, { method: "POST" });
     const data = await res.json();
-    if (data.status === "success") {
-      showToast("Métricas de Risk Analysis actualizadas con éxito", "success");
+    sdpState._riskLoadingAsset = null;
+    if (res.ok && data.status === "success" && data.data) {
+      sdpState.riskReport = data.data;
+      if (!silent) showToast("Métricas reales de Risk Analysis actualizadas desde BigQuery.", "success");
       renderActiveSDPSubtab();
     } else {
-      showToast(data.detail || "Error calculando riesgo", "error");
+      if (!silent) showToast(data.detail || "No se pudo calcular Risk Analysis para esta tabla.", "error");
     }
   } catch (err) {
-    showToast("Error en Risk Analysis", "error");
+    sdpState._riskLoadingAsset = null;
+    if (!silent) showToast("Error en Risk Analysis BigQuery.", "error");
   }
 }
 

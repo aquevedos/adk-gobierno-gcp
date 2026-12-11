@@ -1,0 +1,181 @@
+{
+  "terms": [
+    {
+      "id": "term_1-cliente-activo_a4587d5f",
+      "slug": "1-cliente-activo",
+      "term": "1. Cliente Activo",
+      "definition": "Persona natural o jurídica registrada en datosretail.customers (o en la vista gobernada\nanalytics_hub_publisher.customer_view) que ha completado al menos una orden facturada y no cancelada\ndurante los últimos 90 días calendario. Los clientes suspendidos, cuentas de prueba interna o con devolución\ntotal quedan excluidos del conteo oficial.",
+      "domain": "clientes",
+      "synonyms": [
+        "Active Customer",
+        "Comprador Vigente",
+        "Cuenta Activa"
+      ],
+      "formula": "COUNT(DISTINCT customer_id) con status = 'COMPLETED' en los últimos 90 días",
+      "owner": "[MASKED-DLP] - Data Steward de Clientes ([MASKED-DLP])",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/1-cliente-activo.md",
+      "bundle_path": "bundle/documents/glossary/1-cliente-activo.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_2-pedido-completado_e708e8e1",
+      "slug": "2-pedido-completado",
+      "term": "2. Pedido Completado",
+      "definition": "Transacción comercial registrada en datosretail.orders y consolidada en governed_data_curated.order_header\ncuyo pago fue confirmado, el inventario fue descontado y la entrega fue marcada como recibida sin anulación\nabierta. Solo los pedidos completados alimentan los reportes ejecutivos de ingresos.",
+      "domain": "ventas",
+      "synonyms": [
+        "Orden Cerrada",
+        "Completed Order",
+        "Venta Efectiva"
+      ],
+      "formula": "COUNT(DISTINCT order_id) WHERE order_status = 'COMPLETED' y is_cancelled = false",
+      "owner": "[MASKED-DLP] - Líder de Operaciones Comerciales",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/2-pedido-completado.md",
+      "bundle_path": "bundle/documents/glossary/2-pedido-completado.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_3-ingreso-neto-de-ventas_4ed18390",
+      "slug": "3-ingreso-neto-de-ventas",
+      "term": "3. Ingreso Neto de Ventas",
+      "definition": "Monto total monetario reconocido por la compañía a partir de pedidos completados en datosretail.order_items\n(y governed_data_curated.order_detail), después de restar descuentos promocionales, cupones, notas de\ncrédito, devoluciones e impuestos indirectos (IVA/IGV). Nunca debe sumarse el campo bruto sin excluir cargos\nde envío ni órdenes canceladas.",
+      "domain": "finanzas",
+      "synonyms": [
+        "Net Revenue",
+        "Venta Neta",
+        "Facturación Neta"
+      ],
+      "formula": "SUM((unit_price * quantity) - discount_amount - refund_amount) sin impuestos ni envío",
+      "owner": "[MASKED-DLP] - Controller de Finanzas ([MASKED-DLP])",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/3-ingreso-neto-de-ventas.md",
+      "bundle_path": "bundle/documents/glossary/3-ingreso-neto-de-ventas.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_4-ticket-promedio_fb9ff41c",
+      "slug": "4-ticket-promedio",
+      "term": "4. Ticket Promedio",
+      "definition": "Valor promedio en dinero que gasta un cliente por cada pedido completado en un canal o tienda específica\n(datosretail.stores). Permite comparar el desempeño entre tiendas físicas y canal digital, así como evaluar\ncampañas de venta cruzada y combos promocionales.\n\n\nEjemplo sintético de demostración · Paleta Google Cloud · Página 1/2",
+      "domain": "ventas",
+      "synonyms": [
+        "AOV",
+        "Average Order Value",
+        "Compra Media"
+      ],
+      "formula": "SAFE_DIVIDE(Ingreso Neto de Ventas, COUNT(DISTINCT order_id))",
+      "owner": "[MASKED-DLP] - Líder de Operaciones Comerciales",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/4-ticket-promedio.md",
+      "bundle_path": "bundle/documents/glossary/4-ticket-promedio.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_5-margen-bruto-por-producto_08480c91",
+      "slug": "5-margen-bruto-por-producto",
+      "term": "5. Margen Bruto por Producto",
+      "definition": "Porcentaje de ganancia directa obtenido al vender un SKU catalogado en datosretail.products después de\ndescontar el costo directo de adquisición o manufactura (COGS). Se cruza entre order_items.product_id y\nproducts.product_id. Márgenes menores al 15% requieren comité de precios.",
+      "domain": "finanzas",
+      "synonyms": [
+        "Gross Margin",
+        "Rentabilidad Directa",
+        "GM%"
+      ],
+      "formula": "SAFE_DIVIDE(Ingreso Neto - Costo Directo COGS, Ingreso Neto) * 100",
+      "owner": "[MASKED-DLP] - Controller de Finanzas",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/5-margen-bruto-por-producto.md",
+      "bundle_path": "bundle/documents/glossary/5-margen-bruto-por-producto.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_6-valor-anual-de-contrato_583eb73d",
+      "slug": "6-valor-anual-de-contrato",
+      "term": "6. Valor Anual de Contrato",
+      "definition": "Valor anualizado recurrente de un acuerdo comercial B2B o suscripción corporativa firmada, excluyendo tarifas\núnicas de implementación, migración o capacitación inicial (one-time fees). En contratos multianuales (por\nejemplo 36 meses) se divide para reflejar exactamente 12 meses.",
+      "domain": "finanzas",
+      "synonyms": [
+        "ACV",
+        "Annual Contract Value",
+        "Ingreso Recurrente Anualizado"
+      ],
+      "formula": "SUM(recurring_contract_value / contract_years) excluyendo implementation_fee",
+      "owner": "[MASKED-DLP] - Director de Revenue Operations",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/6-valor-anual-de-contrato.md",
+      "bundle_path": "bundle/documents/glossary/6-valor-anual-de-contrato.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_7-tasa-de-recurrencia-de-clientes_d75a9602",
+      "slug": "7-tasa-de-recurrencia-de-clientes",
+      "term": "7. Tasa de Recurrencia de Clientes",
+      "definition": "Proporción de clientes activos que realizaron dos o más pedidos completados durante el periodo evaluado\n(trimestre o año). Mide la fidelidad real de la cartera y alimenta los modelos predictivos entrenados con\ngoverned_data_curated.customer_training_data.",
+      "domain": "clientes",
+      "synonyms": [
+        "Repeat Purchase Rate",
+        "Recompra",
+        "Tasa de Retención"
+      ],
+      "formula": "SAFE_DIVIDE(Clientes con >= 2 órdenes completadas, Total Clientes Activos) * 100",
+      "owner": "[MASKED-DLP] - Data Steward de Clientes",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/7-tasa-de-recurrencia-de-clientes.md",
+      "bundle_path": "bundle/documents/glossary/7-tasa-de-recurrencia-de-clientes.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    },
+    {
+      "id": "term_8-dato-personal-sensible_8aa5604a",
+      "slug": "8-dato-personal-sensible",
+      "term": "8. Dato Personal Sensible",
+      "definition": "Todo atributo que identifique o permita reidentificar a una persona física dentro de BigQuery, Cloud Storage o\nVertex AI: correo electrónico, documento de identidad, teléfono, dirección exacta o datos financieros. Debe\ndetectarse con Sensitive Data Protection (Cloud DLP) y enmascararse.\n\n\nEjemplo sintético de demostración · Paleta Google Cloud · Página 2/2",
+      "domain": "seguridad",
+      "synonyms": [
+        "PII",
+        "Personally Identifiable Information",
+        "Dato Confidencial"
+      ],
+      "formula": "Clasificación Cloud DLP con likelihood >= LIKELY -> enmascaramiento obligatorio",
+      "owner": "[MASKED-DLP] - DPO ([MASKED-DLP], Tel: [MASKED-DLP])",
+      "source_file": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "pattern": "markdown-heading",
+      "okf_path": "OKF/glossary/8-dato-personal-sensible.md",
+      "bundle_path": "bundle/documents/glossary/8-dato-personal-sensible.md",
+      "created_at": "2026-12-03T04:32:29Z"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "run_0c877e74",
+      "filename": "Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "source_uri": "upload://Glosario_Negocio_Retail_Demo_OKF.pdf",
+      "ext": ".pdf",
+      "page_count": 2,
+      "extractor": "skill:pdf-to-markdown (pdftotext)",
+      "dlp_engine": "cloud-dlp-live",
+      "pii_hits": 12,
+      "markdown_chars": 5244,
+      "markdown_preview": "# Glosario Negocio Retail Demo OKF\n\nCymbal Retail · Gobierno de Datos & Knowledge Studio\n\nGlosario Oficial de Negocio Retail\nDefiniciones oficiales de negocio conectadas a BigQuery (datosretail, governed_data_curated y\nanalytics_hub_publisher). Listo para convertir a fichas Open Knowledge Format (OKF v0.2) en Knowledge\nCatalog. Versión 1.0 · Contactos sintéticos para prueba de Cloud DLP.\n\nTip de prueba: Arrastra este PDF en Knowledge Studio -> pestaña '1. PDF -> OKF (Gráfico)'. Extraerá exactamente 8\nconceptos con sinónimos, dominio, fórmula y responsable. Activa Cloud DLP para ver el enmascaramiento de PII.\n\n## 1. Cliente Activo\n\nPersona natural o jurídica registrada en datosretail.customers (o en la vista gobernada\nanalytics_hub_publisher.customer_view) que ha completado al menos una orden facturada y no cancelada\ndurante los últimos 90 días calendario. Los clientes suspendidos, cuentas de prueba interna o con devolución\ntotal quedan excluidos del conteo oficial.\n\nSinónimos: Active Customer, Comprador Vigente, Cuenta Activa\nDominio: clientes\nFórmula: COUNT(DISTINCT customer_id) con status = 'COMPLETED' en los últimos 90 días\nResponsable: [MASKED-DLP] - Data Steward de Clientes ([MASKED-DLP])\n\n## 2. Pedido Completado\n\nTransacción comercial registrada en datosretail.orders y consolidada en governed_data_curated.order_header\ncuyo pago fue confirmado, el inventario fue descontado y la entrega fue marcada como recibida sin anulación\nabierta. Solo los pedidos completados alimentan los reportes ejecutivos de ingresos.\n\nSinónimos: Orden Cerrada, Completed Order, Venta Efectiva\nDominio: ventas\nFórmula: COUNT(DISTINCT order_id) WHERE order_status = 'COMPLETED' y is_cancelled = false\nResponsable: [MASKED-DLP] - Líder de Operaciones Comerciales\n\n## 3. Ingreso Neto de Ventas\n\nMonto total monetario reconocido por la compañía a partir de pedidos completados en datosretail.order_items\n(y governed_data_curated.order_detail), después de restar descuentos promocionales, cupones, notas de\ncrédito, devoluciones e impuestos indirectos (IVA/IGV). Nunca debe sumarse el campo bruto sin excluir cargos\nde envío ni órdenes canceladas.\n\nSinónimos: Net Revenue, Venta Neta, Facturación Neta\nDominio: finanzas\nFórmula: SUM((unit_price * quantity) - discount_amount - refund_amount) sin impuestos ni envío\nResponsable: [MASKED-DLP] - Controller de Finanzas ([MASKED-DLP])\n\n## 4. Ticket Promedio\n\nValor promedio en dinero que gasta un cliente por cada pedido completado en un canal o tienda específica\n(datosretail.stores). Permite comparar el desempeño entre tiendas físicas y canal digital, así como evaluar\ncampañas de venta cruzada y combos promocionales.\n\nSinónimos: AOV, Average Order Value, Compra Media\nDominio: ventas\nFórmula: SAFE_DIVIDE(Ingreso Neto de Ventas, COUNT(DISTINCT order_id))\nResponsable: [MASKED-DLP] - Líder de Operaciones Comerciales\n\nEjemplo sintético de demostración · Paleta Google Cloud · Página 1/2\n\n\n---\n\n\nGlosario Oficial de Negocio Retail · Documento fuente para Knowledge Catalog (OKF v0.2)\n\n## 5. Margen Bruto por Producto\n\nPorcentaje de ganancia directa obtenido al vender un SKU catalogado en datosretail.products después de\ndescontar el costo directo de adquisición o manufactura (COGS). Se cruza entre order_items.product_id y\nproducts.product_id. Márgenes menores al 15% requieren comité de precios.\n\nSinónimos: Gross Margin, Rentabilidad Directa, GM%\nDominio: finanzas\nFórmula: SAFE_DIVIDE(Ingreso Neto - Costo Directo COGS, Ingreso Neto) * 100\nResponsable: [MASKED-DLP] - Controller de Finanzas\n\n## 6. Valor Anual de Contrato\n\nValor anualizado recurrente de un acuerdo comercial B2B o suscripción corporativa firmada, excluyendo tarifas\núnicas de implementación, migración o capacitación inicial (one-time fees). En contratos multianuales (por\nejemplo 36 meses) se divide para reflejar exactamente 12 meses.\n\nSinónimos: ACV, Annual Contract Value, Ingreso Recurrente Anualizado\nDominio: finanzas\nFórmula: SUM(recurring_contract_value / contract_years) excluyendo implementation_fee\nResponsable: [MASKED-DLP] - Director de Revenue Operations\n\n## 7. Tasa de Recurrencia de Clientes\n\nProporción de clientes activos que realizaron dos o más pedidos completados durante el periodo evaluado\n(trimestre o año). Mide la fidelidad real de la cartera y alimenta los modelos predictivos entrenados con\ngoverned_data_curated.customer_training_data.\n\nSinónimos: Repeat Purchase Rate, Recompra, Tasa de Retención\nDominio: clientes\nFórmula: SAFE_DIVIDE(Clientes con ",
+      "terms_extracted": 8,
+      "executed_at": "2026-12-03T04:32:29Z"
+    }
+  ],
+  "updated_at": "2026-12-03T04:32:29Z"
+}

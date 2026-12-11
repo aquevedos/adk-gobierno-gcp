@@ -106,6 +106,8 @@ print_step "2. Habilitando APIs necesarias en el proyecto '${TARGET_PROJECT}'...
 REQUIRED_APIS=(
   "serviceusage.googleapis.com"
   "cloudresourcemanager.googleapis.com"
+  "cloudquotas.googleapis.com"
+  "monitoring.googleapis.com"
   "run.googleapis.com"
   "cloudbuild.googleapis.com"
   "artifactregistry.googleapis.com"
@@ -145,6 +147,9 @@ if [ -n "$PROJECT_NUM" ]; then
     "roles/datacatalog.admin"
     "roles/dataplex.admin"
     "roles/dlp.admin"
+    "roles/cloudquotas.admin"
+    "roles/monitoring.viewer"
+    "roles/serviceusage.serviceUsageViewer"
     "roles/geminidataanalytics.dataAgentUser"
     "roles/geminidataanalytics.queryDataUser"
   )

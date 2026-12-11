@@ -1,59 +1,102 @@
 /**
- * Authentication and Strict Role-Based Workspace Controller
+ * Authentication, Admin LDAP, Google OAuth 2.0 & In-App Profile Switcher Controller
  */
 
 let currentUser = null;
+let _gisRetryCount = 0;
 
-function initAuth() {
-  const savedUser = localStorage.getItem("governance_user");
-  if (savedUser) {
-    try {
-      currentUser = JSON.parse(savedUser);
-      applyAuthenticatedUser(currentUser);
-    } catch (e) {
-      showLoginModal();
+async function initAuth() {
+  setupLoginForm();
+
+  // 1. Check active server session first (HttpOnly cookie) or local cache
+  let restored = false;
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/current_user`, { credentials: "same-origin" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.authenticated && data.user) {
+        currentUser = data.user;
+        localStorage.setItem("governance_user", JSON.stringify(currentUser));
+        applyAuthenticatedUser(currentUser);
+        hideLoginModal();
+        restored = true;
+      }
     }
-  } else {
+  } catch (err) {
+    console.warn("Session check fallback:", err);
+  }
+
+  if (!restored) {
+    const savedUser = localStorage.getItem("governance_user");
+    if (savedUser) {
+      try {
+        currentUser = JSON.parse(savedUser);
+        applyAuthenticatedUser(currentUser);
+        hideLoginModal();
+        restored = true;
+      } catch (e) {
+        localStorage.removeItem("governance_user");
+      }
+    }
+  }
+
+  if (!restored) {
     showLoginModal();
   }
 
-  setupLoginForm();
+  // Always setup Google OAuth button asynchronously (non-blocking)
   setupGoogleAuthButton();
 }
 
 async function setupGoogleAuthButton() {
+  const btnContainer = document.getElementById("google-signin-btn-container");
+  const fallbackMsg = document.getElementById("google-signin-fallback-msg");
+
   try {
-    const res = await fetch(`${API_BASE}/api/config/gcp`);
-    const data = await res.json();
-    const clientId = data.data?.google_client_id;
-    const btnContainer = document.getElementById("google-signin-btn-container");
-    const fallbackMsg = document.getElementById("google-signin-fallback-msg");
+    const cfg = AppState.gcpConfig || (await loadActiveGcpHeaderConfig()) || {};
+    const clientId = cfg.google_client_id;
 
     if (!clientId) {
       if (fallbackMsg) {
-        fallbackMsg.innerHTML = "⚠️ Configura <b>GOOGLE_CLIENT_ID</b> en el archivo <code>.env</code> para habilitar el inicio de sesión real.";
-        fallbackMsg.style.color = "#d93025";
+        fallbackMsg.textContent = "Google OAuth listo para configurar con GOOGLE_CLIENT_ID en .env (usa Admin LDAP arriba).";
+      }
+      return;
+    }
+
+    if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+      if (_gisRetryCount < 10) {
+        _gisRetryCount += 1;
+        setTimeout(setupGoogleAuthButton, 400);
+      } else if (fallbackMsg) {
+        fallbackMsg.textContent = "Google Identity Services no respondió en este entorno. Usa tu Admin LDAP arriba.";
       }
       return;
     }
 
     if (fallbackMsg) fallbackMsg.style.display = "none";
-    
+
     google.accounts.id.initialize({
       client_id: clientId,
       callback: handleGoogleOauthResponse,
       context: "signin",
       ux_mode: "popup"
     });
-    
+
     if (btnContainer) {
-      google.accounts.id.renderButton(
-        btnContainer,
-        { theme: "outline", size: "large", width: 320 }
-      );
+      btnContainer.innerHTML = "";
+      google.accounts.id.renderButton(btnContainer, {
+        theme: "outline",
+        size: "large",
+        width: 340,
+        text: "signin_with",
+        shape: "pill"
+      });
     }
-  } catch(e) {
-    console.error("Error setting up Google Auth:", e);
+  } catch (e) {
+    console.warn("Error setting up Google OAuth:", e);
+    if (fallbackMsg) {
+      fallbackMsg.textContent = "Usa Admin LDAP corporativo arriba para acceso inmediato.";
+    }
   }
 }
 
@@ -67,63 +110,102 @@ function hideLoginModal() {
   if (overlay) overlay.style.display = "none";
 }
 
+// =========================================================================
+// 1. ADMIN LDAP LOGIN (FAST, TECHWISE-READY, UNLOCKS PROFILE COMBOBOX)
+// =========================================================================
+async function handleAdminLdapLogin(event) {
+  if (event) event.preventDefault();
+  const ldapInput = document.getElementById("admin-ldap-input");
+  const profileSelect = document.getElementById("admin-initial-profile");
+  const submitBtn = document.getElementById("btn-admin-ldap-submit");
+
+  const ldapOrEmail = (ldapInput?.value || "").trim();
+  const profileId = profileSelect?.value || "arquitecto_ingeniero";
+
+  if (!ldapOrEmail) {
+    showToast("Ingresa tu LDAP o correo Admin de Google Cloud.", "error");
+    return;
+  }
+
+  const origText = submitBtn ? submitBtn.innerHTML : "";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "<span>⏳ Conectando Admin LDAP...</span>";
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/ldap_login`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ldap_or_email: ldapOrEmail,
+        profile_id: profileId
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === "success") {
+      currentUser = data.user || data.data?.user;
+      localStorage.setItem("governance_user", JSON.stringify(currentUser));
+      AppState.initializedPanes = {};
+      applyAuthenticatedUser(currentUser);
+      hideLoginModal();
+      showToast(data.message || `Sesión Admin iniciada (${currentUser.authenticated_email})`, "success");
+    } else {
+      showToast(data.detail || "No se pudo autenticar el LDAP de Admin.", "error");
+    }
+  } catch (err) {
+    console.error("Error Admin LDAP login:", err);
+    showToast("Error de conexión con el servidor de autenticación.", "error");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origText;
+    }
+  }
+}
+
+// =========================================================================
+// 2. GOOGLE OAUTH 2.0 CALLBACK
+// =========================================================================
 async function handleGoogleOauthResponse(response) {
   if (!response || !response.credential) return;
   try {
-    showToast("Verificando credenciales de Google OAuth 2.0 en Firestore...", "info");
-    const roleSelect = document.getElementById("login-role-select");
-    const selectedRole = roleSelect ? roleSelect.value : "Lead Data Architect";
+    showToast("Verificando credencial Google OAuth 2.0...", "info");
+    const profileSelect = document.getElementById("admin-initial-profile");
+    const profileId = profileSelect ? profileSelect.value : "arquitecto_ingeniero";
 
     const res = await fetch(`${API_BASE}/api/auth/google_login`, {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         credential: response.credential,
-        selected_role: selectedRole
+        profile_id: profileId,
+        selected_role: "Data Architect / Engineer / Custodian"
       })
     });
 
     const data = await res.json();
-    if (res.status === 200 && data.status === "success") {
-      currentUser = data.data.user;
+    if (res.ok && data.status === "success") {
+      currentUser = data.user || data.data?.user;
       localStorage.setItem("governance_user", JSON.stringify(currentUser));
+      AppState.initializedPanes = {};
       applyAuthenticatedUser(currentUser);
       hideLoginModal();
-      showToast(data.message, "success");
+      showToast(data.message || "Autenticado con Google OAuth 2.0", "success");
     } else {
-      showToast(data.detail || "Error en inicio de sesión de Google OAuth", "error");
+      showToast(data.detail || "No se pudo validar el token de Google OAuth.", "error");
     }
   } catch (err) {
     console.error("Error Google OAuth:", err);
-    showToast("Error conectando al servicio de autenticación Firestore", "error");
+    showToast("Error conectando al servicio de autenticación OAuth.", "error");
   }
 }
 
-async function triggerGoogleDirectAuth() {
-  const email = prompt("Ingresa tu correo corporativo de Google Cloud para autenticarte en Firestore:", "anitaquevedo@google.com");
-  if (!email || !email.trim()) return;
-
-  const cleanEmail = email.trim().toLowerCase();
-  const domain = cleanEmail.split("@")[1] || "google.com";
-  const userDisplayName = cleanEmail.includes("anitaquevedo") 
-    ? "Anita Quevedo" 
-    : cleanEmail.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
-  
-  const dummyCredentialPayload = btoa(JSON.stringify({
-    alg: "RS256",
-    typ: "JWT"
-  })) + "." + btoa(JSON.stringify({
-    iss: "https://accounts.google.com",
-    email: cleanEmail,
-    email_verified: true,
-    name: userDisplayName,
-    picture: "https://lh3.googleusercontent.com/a/default-user",
-    hd: domain
-  })) + ".signature";
-
-  await handleGoogleOauthResponse({ credential: dummyCredentialPayload });
-}
-
+// =========================================================================
+// 3. DEMO ROLE LOGIN (FALLBACK / ALTERNATIVE)
+// =========================================================================
 function setupLoginForm() {
   const form = document.getElementById("login-form");
   if (form) {
@@ -136,7 +218,7 @@ function setupLoginForm() {
   }
 }
 
-function quickSelectLoginRole(email, password, roleKey) {
+function quickSelectLoginRole(email, password) {
   const emailInput = document.getElementById("login-email");
   const passInput = document.getElementById("login-password");
   if (emailInput) emailInput.value = email;
@@ -153,17 +235,19 @@ async function performLogin(email, password) {
   try {
     const res = await fetch(`${API_BASE}/api/auth/login`, {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.trim(), password: password.trim() })
+      body: JSON.stringify({ email: (email || "").trim(), password: (password || "").trim() })
     });
 
     const data = await res.json();
-    if (res.status === 200 && data.status === "success") {
+    if (res.ok && data.status === "success") {
       currentUser = data.user;
       localStorage.setItem("governance_user", JSON.stringify(currentUser));
+      AppState.initializedPanes = {};
       applyAuthenticatedUser(currentUser);
       hideLoginModal();
-      showToast(`Sesión iniciada como: ${currentUser.user_name || currentUser.name}`, "success");
+      showToast(`Sesión iniciada como: ${currentUser.authenticated_name || currentUser.user_name || currentUser.name}`, "success");
     } else {
       showToast(data.detail || "Credenciales incorrectas.", "error");
     }
@@ -173,8 +257,55 @@ async function performLogin(email, password) {
   }
 }
 
+// =========================================================================
+// 4. IN-APP PROFILE SWITCHER COMBOBOX (SWITCHES PROFILE WITHOUT LOGOUT!)
+// =========================================================================
+async function switchWorkspaceProfileFromCombobox(profileId) {
+  if (!profileId) return;
+  const selectEl = document.getElementById("admin-profile-switcher");
+  if (selectEl) selectEl.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/profiles/switch`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile_id: profileId })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === "success") {
+      const switched = data.data?.active_profile;
+      if (switched) {
+        // Preserve authenticated Admin LDAP / Google OAuth identity across switches
+        currentUser = {
+          ...switched,
+          authenticated_email: switched.authenticated_email || currentUser?.authenticated_email || currentUser?.email,
+          authenticated_name: switched.authenticated_name || currentUser?.authenticated_name || currentUser?.user_name,
+          is_admin: Boolean(switched.is_admin || currentUser?.is_admin),
+          can_switch_profiles: true
+        };
+        localStorage.setItem("governance_user", JSON.stringify(currentUser));
+        AppState.initializedPanes = {};
+        applyAuthenticatedUser(currentUser);
+        showToast(`Perfil activo cambiado a: ${switched.name} (${switched.role})`, "success");
+      }
+    } else {
+      showToast(data.detail || "No se pudo cambiar el perfil.", "error");
+    }
+  } catch (err) {
+    console.error("Error cambiando perfil:", err);
+    showToast("Error de red al cambiar de perfil.", "error");
+  } finally {
+    if (selectEl) selectEl.disabled = false;
+  }
+}
+
+// =========================================================================
+// 5. APPLY USER & DYNAMIC WORKSPACE TABS
+// =========================================================================
 function applyAuthenticatedUser(user) {
   if (!user) return;
+  const activeProfileId = user.active_profile_id || user.id || "arquitecto_ingeniero";
 
   // 1. Header Identity
   const headerAvatar = document.getElementById("header-user-avatar");
@@ -182,12 +313,18 @@ function applyAuthenticatedUser(user) {
   const headerRole = document.getElementById("header-user-role");
   const headerCard = document.getElementById("header-user-card");
 
-  if (headerAvatar) headerAvatar.innerText = user.avatar || "👤";
-  if (headerName) headerName.innerText = user.user_name || user.name;
+  const displayName = user.authenticated_name || user.user_name || user.name || "Admin Gobierno";
+  const displayEmail = user.authenticated_email || user.email || "";
+
+  if (headerAvatar) headerAvatar.innerText = user.avatar || "🏗️";
+  if (headerName) {
+    headerName.innerText = displayName;
+    headerName.title = displayEmail;
+  }
   if (headerRole) {
-    headerRole.innerText = user.role;
-    headerRole.style.background = user.theme_pastel?.badge_bg || "var(--pastel-blue-bg)";
-    headerRole.style.color = user.theme_pastel?.text || "var(--pastel-blue-text)";
+    headerRole.innerText = user.is_admin ? `Admin • ${user.role || user.name}` : (user.role || user.name);
+    headerRole.style.background = user.theme_pastel?.badge_bg || "var(--gcp-pastel-blue-bg)";
+    headerRole.style.color = user.theme_pastel?.text || "var(--gcp-pastel-blue-text)";
   }
   if (headerCard) headerCard.style.display = "flex";
 
@@ -195,25 +332,39 @@ function applyAuthenticatedUser(user) {
   const bannerAvatar = document.getElementById("role-banner-avatar");
   const bannerTitle = document.getElementById("role-banner-title");
   const bannerMission = document.getElementById("role-banner-mission");
-  if (bannerAvatar) bannerAvatar.innerText = user.avatar || "👤";
-  if (bannerTitle) bannerTitle.innerText = `${user.name} — ${user.user_name || ''}`;
-  if (bannerMission) bannerMission.innerText = `🎯 ${user.mission}`;
+  if (bannerAvatar) bannerAvatar.innerText = user.avatar || "🏗️";
+  if (bannerTitle) {
+    const emailTag = displayEmail ? ` (${displayEmail})` : "";
+    bannerTitle.innerText = `${user.name} — ${displayName}${emailTag}`;
+  }
+  if (bannerMission) bannerMission.innerText = `🎯 ${user.mission || "Plataforma de Gobierno de Datos Google Cloud"}`;
+
+  // Sync In-App Profile Switcher Combobox
+  const switcherSelect = document.getElementById("admin-profile-switcher");
+  if (switcherSelect) {
+    switcherSelect.value = activeProfileId;
+  }
 
   // Update Left Sidebar Header & Mobile Pill
   const sidebarAvatar = document.getElementById("sidebar-role-avatar");
   const sidebarTitle = document.getElementById("sidebar-role-title");
   const mobileRolePill = document.getElementById("mobile-role-pill");
 
-  if (sidebarAvatar) sidebarAvatar.innerText = user.avatar || "👤";
+  if (sidebarAvatar) sidebarAvatar.innerText = user.avatar || "🏗️";
   if (sidebarTitle) sidebarTitle.innerText = user.role || user.name;
-  if (mobileRolePill) mobileRolePill.innerText = `${user.avatar || '👤'} ${user.role || user.name}`;
+  if (mobileRolePill) mobileRolePill.innerText = `${user.avatar || "🏗️"} ${user.role || user.name}`;
 
-  // 3. Dynamic Filter of Navigation Tabs (Strictly by Role - Left Sidebar)
-  renderRoleSpecificTabs(user.id);
+  // 3. Render Left Sidebar Tabs for Active Profile
+  renderRoleSpecificTabs(activeProfileId);
 
-  // 4. Update Chat Workspace
+  // 4. Update Chat Workspace Persona & Quick Prompts
   if (typeof updateChatForRole === "function") {
     updateChatForRole(user);
+  }
+
+  // 5. Sync real connector status badges (Disconnected until explicitly connected)
+  if (typeof refreshGlobalConnectivityStatus === "function") {
+    refreshGlobalConnectivityStatus();
   }
 }
 
@@ -227,6 +378,7 @@ function renderRoleSpecificTabs(roleId) {
     tabDefinitions = [
       { id: "tab-cdo-chat", name: "💬 Asistente Estratégico (CDO)", paneId: "pane-chat" },
       { id: "tab-cdo-roi", name: "💼 Tablero de Valor & ROI", paneId: "pane-cdo-roi" },
+      { id: "tab-cdo-ks", name: "🧠 Knowledge Studio & OKF", paneId: "pane-knowledge-studio", badge: "L400" },
       { id: "tab-cdo-quality", name: "🩺 Calidad Dataplex & Negocio", paneId: "pane-quality" },
       { id: "tab-cdo-sdp", name: "🛡️ SDP: Sensibilidad & Riesgo PII", paneId: "pane-dlp" },
       { id: "tab-tagging", name: "🏷️ Metadatos & Tagging", paneId: "pane-tagging" },
@@ -237,6 +389,7 @@ function renderRoleSpecificTabs(roleId) {
   } else if (roleId === "gestor_programa") {
     tabDefinitions = [
       { id: "tab-gov-chat", name: "💬 Asistente de Gobernanza Ágil", paneId: "pane-chat" },
+      { id: "tab-gov-ks", name: "🧠 Knowledge Studio & OKF", paneId: "pane-knowledge-studio", badge: "L400" },
       { id: "tab-gov-quality", name: "🩺 Calidad Dataplex & Negocio", paneId: "pane-quality" },
       { id: "tab-gov-maturity", name: "📋 Diagnóstico de Madurez & Sprints", paneId: "pane-maturity" },
       { id: "tab-gov-sdp", name: "🛡️ SDP: Discovery & Content Policies", paneId: "pane-dlp" },
@@ -249,6 +402,7 @@ function renderRoleSpecificTabs(roleId) {
   } else if (roleId === "guardian_dato") {
     tabDefinitions = [
       { id: "tab-steward-chat", name: "💬 Asistente de Calidad & DLP", paneId: "pane-chat" },
+      { id: "tab-steward-ks", name: "🧠 Knowledge Studio & OKF", paneId: "pane-knowledge-studio", badge: "L400" },
       { id: "tab-steward-quality", name: "🩺 Calidad Dataplex & Negocio", paneId: "pane-quality" },
       { id: "tab-steward-sdp", name: "🛡️ Sensitive Data Protection (SDP)", paneId: "pane-dlp" },
       { id: "tab-tagging", name: "🏷️ Metadatos & Tagging (KC)", paneId: "pane-tagging" },
@@ -258,13 +412,14 @@ function renderRoleSpecificTabs(roleId) {
     ];
   } else if (roleId === "administrador_billing") {
     tabDefinitions = [
-      { id: "tab-billing-agent", name: "🤖 Agente", paneId: "pane-billing-agent", badge: "Activo" },
-      { id: "tab-billing-quotas", name: "⚡ Control de Cuotas y Límites", paneId: "pane-under-construction-quotas", badge: "En Construcción" }
+      { id: "tab-billing-agent", name: "🤖 Agente FinOps BigQuery", paneId: "pane-billing-agent", badge: "Activo" },
+      { id: "tab-billing-quotas", name: "⚡ Cuotas y Límites GCP", paneId: "pane-quotas", badge: "Activo" }
     ];
   } else { // arquitecto_ingeniero
     tabDefinitions = [
       { id: "tab-arch-chat", name: "💬 Asistente Técnico & SQL", paneId: "pane-chat" },
-      { id: "tab-arch-connectors", name: "🔌 Conectores & Discovery (MySQL/PG)", paneId: "pane-connectors" },
+      { id: "tab-arch-connectors", name: "🔌 Conectores & Discovery (GCP/SQL)", paneId: "pane-connectors" },
+      { id: "tab-arch-ks", name: "🧠 Knowledge Studio & OKF", paneId: "pane-knowledge-studio", badge: "L400" },
       { id: "tab-arch-quality", name: "🩺 Calidad Dataplex & Negocio", paneId: "pane-quality" },
       { id: "tab-arch-sdp", name: "🛡️ SDP: Pipelines & BigQuery Risk", paneId: "pane-dlp" },
       { id: "tab-tagging", name: "🏷️ Metadatos & Tagging", paneId: "pane-tagging" },
@@ -274,16 +429,6 @@ function renderRoleSpecificTabs(roleId) {
     ];
   }
 
-  // Filtro de seguridad: Excluir tajantemente módulos deprecados de Facturación y Asistente FinOps
-  tabDefinitions = tabDefinitions.filter(t => 
-    t.id !== "tab-billing-dashboard" && 
-    t.id !== "tab-billing-chat" && 
-    !t.name.includes("Facturación y Costos") && 
-    !t.name.includes("Asistente FinOps")
-  );
-
-  console.log(`[auth.js v30.0] Módulos activos para '${roleId}': ${tabDefinitions.length}`, tabDefinitions.map(t => t.name));
-
   tabsContainer.innerHTML = `
     <div class="sidebar-nav-header">
       <span class="sidebar-nav-title">OPCIONES DE GOBIERNO</span>
@@ -291,10 +436,10 @@ function renderRoleSpecificTabs(roleId) {
     </div>
     <div class="sidebar-nav-items">
       ${tabDefinitions.map((t, idx) => `
-        <button type="button" class="tab-btn ${idx === 0 ? 'active' : ''}" data-pane="${t.paneId}" onclick="switchWorkspaceTab('${t.paneId}', this)">
+        <button type="button" class="tab-btn ${idx === 0 ? "active" : ""}" data-pane="${t.paneId}" onclick="switchWorkspaceTab('${t.paneId}', this)">
           <span class="tab-btn-content" style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 0.35rem;">
             <span>${t.name}</span>
-            ${t.badge ? `<span style="font-size: 0.62rem; padding: 0.15rem 0.45rem; border-radius: 10px; font-weight: 700; white-space: nowrap; ${t.badge === 'Activo' ? 'background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border: 1px solid var(--gcp-pastel-green-border);' : 'background: var(--gcp-pastel-yellow-bg); color: var(--gcp-pastel-yellow-text); border: 1px solid var(--gcp-pastel-yellow-border);'}">${t.badge}</span>` : ''}
+            ${t.badge ? `<span style="font-size: 0.62rem; padding: 0.15rem 0.45rem; border-radius: 10px; font-weight: 700; white-space: nowrap; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border: 1px solid var(--gcp-pastel-green-border);">${t.badge}</span>` : ""}
           </span>
           <span class="tab-btn-chevron">›</span>
         </button>
@@ -302,57 +447,83 @@ function renderRoleSpecificTabs(roleId) {
     </div>
   `;
 
-  // Activate first tab pane
   if (tabDefinitions.length > 0) {
     const firstBtn = tabsContainer.querySelector(".tab-btn");
     switchWorkspaceTab(tabDefinitions[0].paneId, firstBtn);
   }
 }
 
+// =========================================================================
+// 6. LAZY TAB INITIALIZER (INITIALIZES EVERY MODULE ONLY WHEN OPENED!)
+// =========================================================================
 function switchWorkspaceTab(paneId, btnEl) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
+  if (btnEl) {
+    btnEl.classList.add("active");
+  } else {
+    const matching = document.querySelector(`.tab-btn[data-pane="${paneId}"]`);
+    if (matching) matching.classList.add("active");
+  }
 
   document.querySelectorAll(".tab-content-pane").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(paneId);
   if (target) {
     target.classList.add("active");
   }
+  AppState.activeTab = paneId;
 
-  // Update mobile active label
   const mobileLabel = document.getElementById("mobile-active-tab-name");
-  if (mobileLabel && btnEl) {
-    const textSpan = btnEl.querySelector(".tab-btn-content");
-    mobileLabel.textContent = textSpan ? textSpan.textContent.trim() : btnEl.textContent.replace('›', '').trim();
+  const activeBtn = btnEl || document.querySelector(`.tab-btn[data-pane="${paneId}"]`);
+  if (mobileLabel && activeBtn) {
+    const textSpan = activeBtn.querySelector(".tab-btn-content");
+    mobileLabel.textContent = textSpan ? textSpan.textContent.trim() : activeBtn.textContent.replace("›", "").trim();
   }
 
-  // Close mobile sidebar if open
   closeMobileSidebar();
 
-  // Trigger sub-renders if needed
-  if (paneId === "pane-dlp" && typeof initSDP === "function") {
-    initSDP();
-  }
-  if (paneId === "pane-lineage" && typeof renderCurrentLineage === "function") {
-    renderCurrentLineage();
-  }
-  if (paneId === "pane-quality" && typeof initQuality === "function") {
-    initQuality();
-  }
-  if (paneId === "pane-catalog" && typeof initCatalog === "function") {
-    initCatalog();
-  }
-  if (paneId === "pane-connectors" && typeof loadConnectorsStatus === "function") {
-    loadConnectorsStatus();
-  }
-  if (paneId === "pane-billing" && typeof initBilling === "function") {
-    initBilling();
-  }
-  if (paneId === "pane-quotas" && typeof initQuotas === "function") {
-    initQuotas();
-  }
-  if (paneId === "pane-billing-agent" && typeof initBillingAgent === "function") {
-    initBillingAgent();
+  // Lazy-initialize each workspace module cleanly
+  try {
+    if (paneId === "pane-chat") {
+      if (!AppState.initializedPanes["domains-mini"] && typeof loadDomains === "function") {
+        AppState.initializedPanes["domains-mini"] = true;
+        loadDomains();
+      }
+    } else if (paneId === "pane-connectors") {
+      if (typeof initConnectors === "function") initConnectors();
+    } else if (paneId === "pane-knowledge-studio") {
+      if (typeof initKnowledgeStudio === "function") initKnowledgeStudio();
+    } else if (paneId === "pane-quality") {
+      if (typeof initQuality === "function") initQuality();
+    } else if (paneId === "pane-dlp") {
+      if (typeof initSDP === "function") initSDP();
+    } else if (paneId === "pane-tagging") {
+      if (typeof initTagging === "function") initTagging();
+    } else if (paneId === "pane-lineage") {
+      if (!AppState.initializedPanes["pane-lineage"] && typeof initLineage === "function") {
+        AppState.initializedPanes["pane-lineage"] = true;
+        initLineage();
+      } else if (typeof renderCurrentLineage === "function") {
+        renderCurrentLineage();
+      }
+    } else if (paneId === "pane-looker") {
+      if (typeof initLooker === "function") initLooker();
+    } else if (paneId === "pane-catalog") {
+      if (typeof initCatalog === "function") initCatalog();
+    } else if (paneId === "pane-policies") {
+      if (typeof initPolicies === "function") initPolicies();
+    } else if (paneId === "pane-stewards" || paneId === "pane-cdo-roi") {
+      if (typeof initStewards === "function") initStewards();
+    } else if (paneId === "pane-maturity") {
+      if (typeof initProfiles === "function") initProfiles();
+    } else if (paneId === "pane-billing") {
+      if (typeof initBilling === "function") initBilling();
+    } else if (paneId === "pane-quotas") {
+      if (typeof initQuotas === "function") initQuotas();
+    } else if (paneId === "pane-billing-agent") {
+      if (typeof initBillingAgent === "function") initBillingAgent();
+    }
+  } catch (err) {
+    console.error(`Error inicializando módulo '${paneId}':`, err);
   }
 }
 
@@ -370,21 +541,31 @@ function closeMobileSidebar() {
   if (backdrop) backdrop.classList.remove("mobile-open");
 }
 
-window.toggleMobileSidebar = toggleMobileSidebar;
-window.closeMobileSidebar = closeMobileSidebar;
-
-
-function logoutUser() {
+async function logoutUser() {
+  try {
+    await fetch(`${API_BASE}/api/auth/logout`, { method: "POST", credentials: "same-origin" });
+  } catch (e) {
+    console.warn("Logout request warning:", e);
+  }
   localStorage.removeItem("governance_user");
   currentUser = null;
+  AppState.initializedPanes = {};
   const headerCard = document.getElementById("header-user-card");
   if (headerCard) headerCard.style.display = "none";
   showLoginModal();
-  showToast("Has cerrado sesión.", "info");
+  showToast("Sesión cerrada correctamente.", "info");
 }
 
 function switchToBillingAgentTab() {
   const btn = document.querySelector('.tab-btn[data-pane="pane-billing-agent"]');
-  switchWorkspaceTab('pane-billing-agent', btn);
+  switchWorkspaceTab("pane-billing-agent", btn);
 }
+
+window.handleAdminLdapLogin = handleAdminLdapLogin;
+window.switchWorkspaceProfileFromCombobox = switchWorkspaceProfileFromCombobox;
+window.quickSelectLoginRole = quickSelectLoginRole;
+window.switchWorkspaceTab = switchWorkspaceTab;
+window.toggleMobileSidebar = toggleMobileSidebar;
+window.closeMobileSidebar = closeMobileSidebar;
+window.logoutUser = logoutUser;
 window.switchToBillingAgentTab = switchToBillingAgentTab;

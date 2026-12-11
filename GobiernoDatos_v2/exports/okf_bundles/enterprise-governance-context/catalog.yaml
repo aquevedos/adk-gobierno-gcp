@@ -1,0 +1,9 @@
+okf_version: '0.2'
+format: okf
+project: gobiernodatos
+location: global
+context_set: enterprise-governance-context
+entry_group: projects/gobiernodatos/locations/global/entryGroups/enterprise-governance-context
+bundle_dir: bundle
+generated_at: '2026-12-03T04:12:05Z'
+generated_by: gobierno-datos-agent-v2/knowledge-studio

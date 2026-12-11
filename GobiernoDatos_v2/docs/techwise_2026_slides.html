@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechWISE 2026 — Data Governance Agent (2 Slides)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Google Cloud Core Colors */
+      --gc-blue: #4285F4;
+      --gc-blue-dark: #1967D2;
+      --gc-red: #EA4335;
+      --gc-red-dark: #C5221F;
+      --gc-yellow: #FBBC04;
+      --gc-yellow-dark: #B06000;
+      --gc-green: #34A853;
+      --gc-green-dark: #137333;
+
+      /* Google Cloud Pastel Palette */
+      --pastel-blue-bg: #E8F0FE;
+      --pastel-blue-soft: #F4F8FF;
+      --pastel-blue-border: #AECBFA;
+
+      --pastel-red-bg: #FCE8E6;
+      --pastel-red-soft: #FFF6F5;
+      --pastel-red-border: #F6AEA9;
+
+      --pastel-yellow-bg: #FEF7E0;
+      --pastel-yellow-border: #FDE293;
+
+      --pastel-green-bg: #E6F4EA;
+      --pastel-green-soft: #F3FBF5;
+      --pastel-green-border: #A8DAB5;
+
+      --pastel-lavender-bg: #F3E8FD;
+      --pastel-lavender-border: #D7AEFB;
+      --pastel-lavender-text: #7627BB;
+
+      /* Neutrals */
+      --ink-primary: #202124;
+      --ink-secondary: #5F6368;
+      --ink-muted: #80868B;
+      --line-hairline: #E0E3E7;
+      --surface-white: #FFFFFF;
+      --surface-subtle: #F8F9FA;
+      --stage-bg: #EEF2F7;
+
+      --font-display: 'Plus Jakarta Sans', 'Google Sans', 'Lato', 'Liberation Sans', sans-serif;
+      --font-body: 'Inter', 'Lato', 'Liberation Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Liberation Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--stage-bg);
+      font-family: var(--font-body);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* Stage container centers a crisp 1280x720 logical 16:9 slide */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(232, 240, 254, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(230, 244, 234, 0.85) 0%, transparent 45%),
+        var(--stage-bg);
+    }
+
+    .slide-scaler {
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      position: relative;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--surface-white);
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow:
+        0 24px 64px rgba(32, 33, 36, 0.12),
+        0 4px 16px rgba(32, 33, 36, 0.06);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Soft ambient pastel corner halos inside the slide (subtle, executive) */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 240, 254, 0.45) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      bottom: -140px;
+      left: -100px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 244, 234, 0.4) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top 4-color Google Cloud ribbon + subtle pastel underline */
+    .google-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 7px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .google-ribbon .seg-blue   { background: var(--gc-blue); }
+    .google-ribbon .seg-red    { background: var(--gc-red); }
+    .google-ribbon .seg-yellow { background: var(--gc-yellow); }
+    .google-ribbon .seg-green  { background: var(--gc-green); }
+
+    .pastel-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 4px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .pastel-ribbon .seg-blue   { background: var(--pastel-blue-bg); }
+    .pastel-ribbon .seg-red    { background: var(--pastel-red-bg); }
+    .pastel-ribbon .seg-yellow { background: var(--pastel-yellow-bg); }
+    .pastel-ribbon .seg-green  { background: var(--pastel-green-bg); }
+
+    /* Inner safe-area canvas */
+    .slide-body {
+      flex: 1;
+      padding: 40px 64px 28px 64px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header row */
+    .slide-header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1.5px solid var(--line-hairline);
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gc-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gc-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .gc-dots .d-b { background: var(--gc-blue); }
+    .gc-dots .d-r { background: var(--gc-red); }
+    .gc-dots .d-y { background: var(--gc-yellow); }
+    .gc-dots .d-g { background: var(--gc-green); }
+
+    .slot-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pastel-blue-bg);
+      color: var(--gc-blue-dark);
+      border: 1px solid var(--pastel-blue-border);
+    }
+
+    .slot-badge.green {
+      background: var(--pastel-green-bg);
+      color: var(--gc-green-dark);
+      border-color: var(--pastel-green-border);
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 37px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .slide-title .accent-blue {
+      color: var(--gc-blue-dark);
+    }
+
+    /* ==================== SLIDE 1 LAYOUT ==================== */
+    .s1-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 44.5% 1fr;
+      gap: 28px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, var(--pastel-blue-soft) 0%, #FFFFFF 48%);
+      border: 1.5px solid var(--pastel-blue-border);
+      border-radius: 12px;
+      padding: 34px 36px 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(66, 133, 244, 0.06);
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gc-blue-dark);
+      margin-bottom: 14px;
+    }
+
+    .hero-metric {
+      font-family: var(--font-display);
+      font-size: 82px;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      color: var(--gc-blue);
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--ink-primary);
+      margin-bottom: 20px;
+    }
+
+    /* Real account pills (zero fabricated metrics) */
+    .logo-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .pill-green {
+      background: var(--pastel-green-bg);
+      color: var(--gc-green-dark);
+      border: 1px solid var(--pastel-green-border);
+    }
+    .pill-green::before { background: var(--gc-green); }
+
+    .pill-blue {
+      background: var(--pastel-blue-bg);
+      color: var(--gc-blue-dark);
+      border: 1px solid var(--pastel-blue-border);
+    }
+    .pill-blue::before { background: var(--gc-blue); }
+
+    .pill-yellow {
+      background: var(--pastel-yellow-bg);
+      color: var(--gc-yellow-dark);
+      border: 1px solid var(--pastel-yellow-border);
+    }
+    .pill-yellow::before { background: var(--gc-yellow); }
+
+    .pill-lavender {
+      background: var(--pastel-lavender-bg);
+      color: var(--pastel-lavender-text);
+      border: 1px solid var(--pastel-lavender-border);
+    }
+    .pill-lavender::before { background: #9334E6; }
+
+    /* Comparison Bars (winning Showlution signature) */
+    .compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-hairline);
+    }
+
+    .bar-group-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .bar-group-label.strong {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 15px;
+      background: #ECEFF3;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill-legacy {
+      width: 11%;
+      height: 100%;
+      background: #9AA0A6;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .bar-fill-live {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #4285F4 0%, #5E97F6 65%, #34A853 100%);
+      border-radius: 4px;
+    }
+
+    /* Right column: 3 stacked pillar cards */
+    .pillars-stack {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .pillar-card {
+      background: var(--surface-white);
+      border: 1.5px solid var(--line-hairline);
+      border-radius: 12px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      transition: transform 0.15s ease;
+    }
+
+    .pillar-card.c-red {
+      background: linear-gradient(90deg, var(--pastel-red-soft) 0%, #FFFFFF 28%);
+      border-color: var(--pastel-red-border);
+    }
+    .pillar-card.c-blue {
+      background: linear-gradient(90deg, var(--pastel-blue-soft) 0%, #FFFFFF 28%);
+      border-color: var(--pastel-blue-border);
+    }
+    .pillar-card.c-green {
+      background: linear-gradient(90deg, var(--pastel-green-soft) 0%, #FFFFFF 28%);
+      border-color: var(--pastel-green-border);
+    }
+
+    .pillar-num {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .c-red .pillar-num {
+      background: var(--pastel-red-bg);
+      border: 2px solid var(--gc-red);
+      color: var(--gc-red-dark);
+    }
+    .c-blue .pillar-num {
+      background: var(--pastel-blue-bg);
+      border: 2px solid var(--gc-blue);
+      color: var(--gc-blue-dark);
+    }
+    .c-green .pillar-num {
+      background: var(--pastel-green-bg);
+      border: 2px solid var(--gc-green);
+      color: var(--gc-green-dark);
+    }
+
+    .pillar-content h3 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.015em;
+    }
+
+    .pillar-content p {
+      font-size: 15px;
+      line-height: 1.44;
+      color: var(--ink-secondary);
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--pastel-blue-bg);
+      color: var(--gc-blue-dark);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ==================== SLIDE 2 LAYOUT ==================== */
+    .s2-cards {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      margin-bottom: 16px;
+      min-height: 0;
+    }
+
+    .adopt-card {
+      border-radius: 12px;
+      padding: 22px 30px 18px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid var(--line-hairline);
+    }
+
+    .adopt-card.left-card {
+      background: linear-gradient(180deg, var(--pastel-green-soft) 0%, #FFFFFF 36%);
+      border-color: var(--pastel-green-border);
+      box-shadow: 0 4px 18px rgba(52, 168, 83, 0.05);
+    }
+
+    .adopt-card.right-card {
+      background: linear-gradient(180deg, var(--pastel-blue-soft) 0%, #FFFFFF 36%);
+      border-color: var(--pastel-blue-border);
+      box-shadow: 0 4px 18px rgba(66, 133, 244, 0.05);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .card-badge.green {
+      background: var(--pastel-green-bg);
+      border: 1.5px solid var(--gc-green);
+      color: var(--gc-green-dark);
+    }
+
+    .card-badge.blue {
+      background: var(--pastel-blue-bg);
+      border: 1.5px solid var(--gc-blue);
+      color: var(--gc-blue-dark);
+    }
+
+    .adopt-card h2 {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 13px;
+    }
+
+    .adopt-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .adopt-list li {
+      font-size: 14.5px;
+      line-height: 1.38;
+      color: #3C4043;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .adopt-list li strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .left-card .adopt-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gc-green);
+    }
+
+    .right-card .adopt-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gc-blue);
+    }
+
+    .card-footer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--line-hairline);
+    }
+
+    .tag-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line-hairline);
+    }
+
+    .left-card .tag-chip {
+      background: var(--pastel-green-bg);
+      color: var(--gc-green-dark);
+      border-color: var(--pastel-green-border);
+    }
+
+    .right-card .tag-chip {
+      background: var(--pastel-blue-bg);
+      color: var(--gc-blue-dark);
+      border-color: var(--pastel-blue-border);
+    }
+
+    /* Bottom CTA Bar (exact winning Slide 2 anchor) */
+    .cta-bar {
+      background: var(--pastel-blue-bg);
+      border: 2px solid var(--gc-blue);
+      border-radius: 10px;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: nowrap;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gc-blue-dark);
+      flex-shrink: 0;
+    }
+
+    .cta-bar a {
+      color: var(--gc-blue-dark);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--pastel-blue-border);
+    }
+
+    .cta-bar a:hover {
+      background: var(--pastel-blue-soft);
+      text-decoration: underline;
+    }
+
+    .cta-sep {
+      color: var(--gc-blue);
+      font-weight: 800;
+      opacity: 0.7;
+    }
+
+    .cta-email {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gc-blue-dark);
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .page-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: var(--ink-secondary);
+    }
+
+    /* ==================== INTERACTIVE HUD (Browser Only) ==================== */
+    .hud-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--pastel-blue-border);
+      box-shadow: 0 8px 28px rgba(32, 33, 36, 0.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 100;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-btn {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: var(--pastel-blue-bg);
+      color: var(--gc-blue-dark);
+    }
+
+    .hud-btn.active {
+      background: var(--gc-blue);
+      color: #FFFFFF;
+    }
+
+    .hud-btn.demo-link {
+      background: var(--pastel-green-bg);
+      color: var(--gc-green-dark);
+      border-color: var(--pastel-green-border);
+    }
+
+    .hud-btn.demo-link:hover {
+      background: #D2ECDA;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line-hairline);
+      margin: 0 2px;
+    }
+
+    .hud-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 0 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(920px, 92vw);
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid var(--pastel-blue-border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(32, 33, 36, 0.18);
+      padding: 18px 24px;
+      z-index: 99;
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gc-blue-dark);
+    }
+
+    .notes-text {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #3C4043;
+    }
+
+    /* Export single-slide mode (?export=1 or ?export=2) */
+    body.export-mode {
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    body.export-mode .stage {
+      background: #FFFFFF;
+      width: 1280px;
+      height: 720px;
+      display: block;
+    }
+    body.export-mode .slide-scaler {
+      transform: none !important;
+      width: 1280px;
+      height: 720px;
+    }
+    body.export-mode .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.export-mode .hud-bar,
+    body.export-mode .notes-drawer {
+      display: none !important;
+    }
+
+    /* Exact 16:9 PDF Print mode */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 1280px;
+        height: auto;
+        background: #FFFFFF;
+        overflow: visible;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .stage {
+        display: block;
+        width: 1280px;
+        height: auto;
+        background: #FFFFFF;
+      }
+      .slide-scaler {
+        transform: none !important;
+        width: 1280px;
+        height: auto;
+      }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .hud-bar, .notes-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Language visibility toggles */
+    body.lang-es [data-lang="en"] { display: none !important; }
+    body.lang-en [data-lang="es"] { display: none !important; }
+  </style>
+</head>
+<body class="lang-es">
+  <main class="stage">
+    <div class="slide-scaler" id="scaler">
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 1 — OPENING HOOK (90 SECONDS | 00:00 -> 01:30)             -->
+      <!-- ================================================================ -->
+      <section class="slide active" id="slide-1" aria-label="Slide 1 — Opening Hook">
+        <div class="google-ribbon">
+          <div class="seg-blue"></div>
+          <div class="seg-red"></div>
+          <div class="seg-yellow"></div>
+          <div class="seg-green"></div>
+        </div>
+        <div class="pastel-ribbon">
+          <div class="seg-blue"></div>
+          <div class="seg-red"></div>
+          <div class="seg-yellow"></div>
+          <div class="seg-green"></div>
+        </div>
+
+        <div class="slide-body">
+          <header class="slide-header">
+            <div class="eyebrow-row">
+              <div class="eyebrow">
+                <span class="gc-dots" aria-hidden="true">
+                  <span class="d-b"></span><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>
+                </span>
+                <span>TECHWISE 2026 &nbsp;·&nbsp; DATA &amp; AI &nbsp;·&nbsp; THE SHOWLUTION</span>
+              </div>
+              <span class="slot-badge" data-lang="es">SLOT #4 &nbsp;·&nbsp; DEMO EN VIVO</span>
+              <span class="slot-badge" data-lang="en">SLOT #4 &nbsp;·&nbsp; LIVE DEMO</span>
+            </div>
+
+            <h1 class="slide-title" data-lang="es">
+              Data Governance Agent: <span class="accent-blue">gobierno activo y Zero-PII</span> en vivo.
+            </h1>
+            <h1 class="slide-title" data-lang="en">
+              Data Governance Agent: <span class="accent-blue">Zero-PII governance</span> at live scale.
+            </h1>
+          </header>
+
+          <div class="s1-grid">
+            <!-- LEFT HERO CARD -->
+            <div class="hero-card">
+              <div>
+                <div class="hero-label" data-lang="es">VALIDADO EN CAMPO &nbsp;·&nbsp; MULTI-CLOUD &amp; ON-PREM</div>
+                <div class="hero-label" data-lang="en">FIELD-PROVEN &nbsp;·&nbsp; MULTI-CLOUD &amp; ON-PREM</div>
+
+                <div class="hero-metric" data-lang="es">&lt; 6 seg</div>
+                <div class="hero-metric" data-lang="en">&lt; 6 sec</div>
+
+                <p class="hero-sub" data-lang="es">
+                  descubrimiento <em>zero-copy</em> en vivo sobre<br />BigQuery, MySQL y PostgreSQL.
+                </p>
+                <p class="hero-sub" data-lang="en">
+                  live <em>zero-copy</em> metadata sync across<br />BigQuery, MySQL &amp; PostgreSQL.
+                </p>
+
+                <div class="logo-pills">
+                  <span class="pill pill-green">CMI</span>
+                  <span class="pill pill-blue">Cashea</span>
+                  <span class="pill pill-yellow">Grupo Ramos</span>
+                  <span class="pill pill-lavender" data-lang="es">Cuentas Ecuador</span>
+                  <span class="pill pill-lavender" data-lang="en">Ecuador Accounts</span>
+                </div>
+              </div>
+
+              <div class="compare-bars">
+                <div>
+                  <div class="bar-group-label" data-lang="es">
+                    <span>Auditoría manual en Excel (estática · sin guardrails PII)</span>
+                  </div>
+                  <div class="bar-group-label" data-lang="en">
+                    <span>Manual Excel audits (static · no live PII guardrails)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill-legacy"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="bar-group-label strong" data-lang="es">
+                    <span>Data Governance Agent (BigQuery · Dataplex · DLP · SQL)</span>
+                  </div>
+                  <div class="bar-group-label strong" data-lang="en">
+                    <span>Data Governance Agent (BigQuery · Dataplex · DLP · SQL)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill-live"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT 3 PILLAR CARDS -->
+            <div class="pillars-stack">
+              <article class="pillar-card c-red">
+                <div class="pillar-num">01</div>
+                <div class="pillar-content">
+                  <h3 data-lang="es">Discovery Zero-Trust Multi-Cloud</h3>
+                  <h3 data-lang="en">Zero-Trust Multi-Cloud Discovery</h3>
+                  <p data-lang="es">
+                    Arranca desconectado (0 tablas); sincroniza estrictamente el dataset o base que eliges en GCP, MySQL (TLS) y PostgreSQL.
+                  </p>
+                  <p data-lang="en">
+                    Starts disconnected (0 tables); syncs strictly the datasets or tables you pick across GCP, MySQL (TLS) &amp; PostgreSQL.
+                  </p>
+                </div>
+              </article>
+
+              <article class="pillar-card c-blue">
+                <div class="pillar-num">02</div>
+                <div class="pillar-content">
+                  <h3 data-lang="es">Motor SQL y Zero-PII Determinista</h3>
+                  <h3 data-lang="en">Deterministic Zero-PII &amp; SQL Engine</h3>
+                  <p data-lang="es">
+                    Ejecuta BigQuery Dry Run real de costos, bloquea DDL/DML y enmascara PII automáticamente como <span class="inline-code">[MASKED-DLP]</span>.
+                  </p>
+                  <p data-lang="en">
+                    Runs live BigQuery Dry Run cost checks, blocks DDL/DML &amp; masks sensitive fields as <span class="inline-code">[MASKED-DLP]</span>.
+                  </p>
+                </div>
+              </article>
+
+              <article class="pillar-card c-green">
+                <div class="pillar-num">03</div>
+                <div class="pillar-content">
+                  <h3 data-lang="es">5 Perfiles, 1 Sola Plataforma</h3>
+                  <h3 data-lang="en">5 Personas, 1 Live Cockpit</h3>
+                  <p data-lang="es">
+                    Cambio en vivo desde un combobox: Arquitecto, Data Steward, Agile Lead, CDO y FinOps — sin cerrar sesión.
+                  </p>
+                  <p data-lang="en">
+                    Instant combobox switch: Architect, Data Steward, Agile Lead, CDO &amp; FinOps — zero re-login required.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Anita Quevedo &nbsp;·&nbsp; Cloud Engineer &nbsp;·&nbsp; Google Cloud LATAM</span>
+            <div class="footer-right">
+              <span data-lang="es">APIs reales: BigQuery · Dataplex · Cloud DLP · Lineage · LookML</span>
+              <span data-lang="en">Live APIs: BigQuery · Dataplex · Cloud DLP · Lineage · LookML</span>
+              <span class="page-num">01 / 02</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 2 — CLOSING, ADOPTION & REUSABILITY CTA (13:00 -> 15:00)   -->
+      <!-- ================================================================ -->
+      <section class="slide" id="slide-2" aria-label="Slide 2 — Adoption and CTA">
+        <div class="google-ribbon">
+          <div class="seg-blue"></div>
+          <div class="seg-red"></div>
+          <div class="seg-yellow"></div>
+          <div class="seg-green"></div>
+        </div>
+        <div class="pastel-ribbon">
+          <div class="seg-blue"></div>
+          <div class="seg-red"></div>
+          <div class="seg-yellow"></div>
+          <div class="seg-green"></div>
+        </div>
+
+        <div class="slide-body">
+          <header class="slide-header">
+            <div class="eyebrow-row">
+              <div class="eyebrow">
+                <span class="gc-dots" aria-hidden="true">
+                  <span class="d-b"></span><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>
+                </span>
+                <span data-lang="es">ADOPCIÓN EN LATAM &amp; REUTILIZACIÓN PARA CEs &nbsp;·&nbsp; MULTI-INDUSTRIA</span>
+                <span data-lang="en">LATAM FIELD ADOPTION &amp; CE REUSABILITY &nbsp;·&nbsp; MULTI-INDUSTRY</span>
+              </div>
+              <span class="slot-badge green" data-lang="es">DISPONIBLE HOY EN CLOUD RUN</span>
+              <span class="slot-badge green" data-lang="en">LIVE TODAY ON CLOUD RUN</span>
+            </div>
+
+            <h1 class="slide-title" data-lang="es">
+              Listo para tu próxima cuenta — <span class="accent-blue">despliega en 1 comando.</span>
+            </h1>
+            <h1 class="slide-title" data-lang="en">
+              Ready for your next customer demo — <span class="accent-blue">deploy in 1 command.</span>
+            </h1>
+          </header>
+
+          <div class="s2-cards">
+            <!-- LEFT CARD: REAL TRACTION -->
+            <article class="adopt-card left-card">
+              <div>
+                <span class="card-badge green" data-lang="es">PROBADO EN CAMPO</span>
+                <span class="card-badge green" data-lang="en">PROVEN IN THE FIELD</span>
+
+                <h2 data-lang="es">Tracción Real en LATAM</h2>
+                <h2 data-lang="en">Enterprise Traction (LATAM)</h2>
+
+                <ul class="adopt-list" data-lang="es">
+                  <li>Activo con <strong>CMI</strong> (Alimentos/Energía), <strong>Cashea</strong> (Fintech), <strong>Grupo Ramos</strong> (Retail) y cuentas de <strong>Ecuador</strong>.</li>
+                  <li>Desbloquea <em>deals</em> de <strong>Data &amp; AI Agents</strong> frenados por preguntas de CISO, privacidad y PII.</li>
+                  <li><strong>100% APIs reales de GCP:</strong> BigQuery, Dataplex DQ, Cloud DLP/SDP, Lineage y LookML automático.</li>
+                  <li><strong>Híbrido real:</strong> descubrimiento <em>zero-copy</em> en GCP + MySQL (SSL/TLS) + Cloud SQL PostgreSQL.</li>
+                </ul>
+
+                <ul class="adopt-list" data-lang="en">
+                  <li>Active with <strong>CMI</strong> (Food/Energy), <strong>Cashea</strong> (Fintech), <strong>Grupo Ramos</strong> (Retail) &amp; <strong>Ecuador</strong> accounts.</li>
+                  <li>Unblocks <strong>Data &amp; AI Agent</strong> deals stalled by CISO, privacy &amp; PII exposure concerns.</li>
+                  <li><strong>100% live GCP APIs:</strong> BigQuery, Dataplex DQ, Cloud DLP/SDP, Lineage &amp; auto-LookML.</li>
+                  <li><strong>Hybrid ready:</strong> <em>zero-copy</em> metadata discovery across GCP + MySQL (TLS) + PostgreSQL.</li>
+                </ul>
+              </div>
+
+              <div class="card-footer-tags">
+                <span class="tag-chip">CMI</span>
+                <span class="tag-chip">Cashea</span>
+                <span class="tag-chip">Grupo Ramos</span>
+                <span class="tag-chip" data-lang="es">Ecuador · Multi-Industria</span>
+                <span class="tag-chip" data-lang="en">Ecuador · Cross-Industry</span>
+              </div>
+            </article>
+
+            <!-- RIGHT CARD: REUSABLE CE KIT -->
+            <article class="adopt-card right-card">
+              <div>
+                <span class="card-badge blue" data-lang="es">REUTILIZABLE PARA CEs</span>
+                <span class="card-badge blue" data-lang="en">REUSABLE FOR ALL CEs</span>
+
+                <h2 data-lang="es">Kit de Despliegue Self-Service</h2>
+                <h2 data-lang="en">Self-Service Accelerator Kit</h2>
+
+                <ul class="adopt-list" data-lang="es">
+                  <li>Despliegue en <strong>1 comando</strong> en Cloud Run (<span class="inline-code">./scripts/deploy.sh</span>) — cero datos quemados.</li>
+                  <li>Se adapta al instante a <strong>cualquier proyecto GCP</strong>, dataset o base SQL del cliente.</li>
+                  <li>Botón <strong>“Desconectar Todo”</strong> en 1 clic para reiniciar la demo limpia en 0 tablas.</li>
+                  <li><strong>5 perfiles de gobierno</strong> en 1 combobox: CDO, Steward, Arquitecto, Agile Lead y FinOps.</li>
+                </ul>
+
+                <ul class="adopt-list" data-lang="en">
+                  <li><strong>1-command</strong> Cloud Run deploy (<span class="inline-code">./scripts/deploy.sh</span>) — zero hardcoded data.</li>
+                  <li>Adapts automatically to <strong>any customer GCP project</strong>, dataset or SQL database.</li>
+                  <li><strong>1-click “Reset Demo”</strong> returns cleanly to disconnected state (0 tables) between calls.</li>
+                  <li><strong>5 governance personas</strong> in 1 hub: CDO, Steward, Architect, Agile Lead &amp; FinOps.</li>
+                </ul>
+              </div>
+
+              <div class="card-footer-tags">
+                <span class="tag-chip">Cloud Run v2</span>
+                <span class="tag-chip">ADC Native</span>
+                <span class="tag-chip">Zero-PII Guardrails</span>
+                <span class="tag-chip" data-lang="es">Reset 1-Clic</span>
+                <span class="tag-chip" data-lang="en">1-Click Reset</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- FULL-WIDTH BLUE PASTEL CTA BAR -->
+          <div class="cta-bar">
+            <span data-lang="es">Demo en Vivo v2:</span>
+            <span data-lang="en">Live Demo v2:</span>
+            <a
+              href="https://gobierno-datos-agent-version2-6qwmj7xhpa-uc.a.run.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >gobierno-datos-agent-version2-6qwmj7xhpa-uc.a.run.app</a>
+            <span class="cta-sep">·</span>
+            <span data-lang="es">Multi-Cloud / On-Prem Hub</span>
+            <span data-lang="en">Multi-Cloud / On-Prem Hub</span>
+            <span class="cta-sep">·</span>
+            <span class="cta-email">anitaquevedo@google.com</span>
+          </div>
+
+          <footer class="slide-footer">
+            <span>TechWISE 2026 &nbsp;·&nbsp; The Showlution &nbsp;·&nbsp; Data Governance Agent v2</span>
+            <div class="footer-right">
+              <span data-lang="es">¿PII frenando un deal? Escríbeme y lo conectamos juntos</span>
+              <span data-lang="en">PII stalling a deal? Ping me and let's connect it live</span>
+              <span class="page-num">02 / 02</span>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- SPEAKER NOTES DRAWER (Hidden when presenting / printing / exporting) -->
+  <aside class="notes-drawer" id="notes-drawer" aria-label="Notas del presentador">
+    <div class="notes-header">
+      <span id="notes-title">SLIDE 1 — OPENING HOOK (90 SEG | 00:00 → 01:30)</span>
+      <button class="hud-btn" onclick="toggleNotes()" style="padding: 2px 8px;">✕</button>
+    </div>
+    <p class="notes-text" id="notes-body"></p>
+  </aside>
+
+  <!-- INTERACTIVE PRESENTATION HUD -->
+  <nav class="hud-bar" id="hud-bar" aria-label="Controles de presentación">
+    <button class="hud-btn" onclick="prevSlide()" title="Anterior (←)">←</button>
+    <span class="hud-counter" id="slide-counter">1 / 2</span>
+    <button class="hud-btn" onclick="nextSlide()" title="Siguiente (→)">→</button>
+    <span class="hud-divider"></span>
+    <button class="hud-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+    <button class="hud-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    <span class="hud-divider"></span>
+    <button class="hud-btn" id="btn-notes" onclick="toggleNotes()" title="Notas del presentador (P)">📝 Notas</button>
+    <button class="hud-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶ Fullscreen</button>
+    <button class="hud-btn" onclick="window.print()" title="Exportar PDF 16:9">🖨️ PDF</button>
+    <span class="hud-divider"></span>
+    <a
+      class="hud-btn demo-link"
+      href="https://gobierno-datos-agent-version2-6qwmj7xhpa-uc.a.run.app"
+      target="_blank"
+      rel="noopener noreferrer"
+    >🚀 Abrir Demo</a>
+  </nav>
+
+  <script>
+    const SPEAKER_NOTES = {
+      1: {
+        title: "SLIDE 1 — OPENING HOOK (90 SEG | 00:00 → 01:30)",
+        text: "“Acabamos de ver casos y Data Agents increíbles. Pero el lunes, con el CDO o el CISO en LATAM, siempre llega la pregunta que frena el deal: ¿cómo pongo un agente en producción si tengo PII expuesta, calidad dudosa y bases en MySQL/PostgreSQL on-prem? Eso nos pasó en CMI, Cashea, Grupo Ramos y cuentas de Ecuador. Hoy no les traigo más slides: les muestro en vivo el Data Governance Agent en Cloud Run. Tres principios: (1) arranca desconectado y solo sincroniza lo que eliges en < 6 seg, (2) Zero-PII determinista con BigQuery Dry Run + [MASKED-DLP], y (3) 5 perfiles en un solo combobox. Salgamos de los slides y veámoslo en vivo.”"
+      },
+      2: {
+        title: "SLIDE 2 — CLOSING & CE CALL TO ACTION (2 MIN | 13:00 → 15:00)",
+        text: "“Para cerrar, tres ideas: (1) Está probado en campo con CMI, Cashea, Grupo Ramos y cuentas de Ecuador — desbloqueando deals frenados por CISO/PII. (2) Habilita las demos que vieron antes que yo: sin gobierno, un agente expone datos y alucina a escala. (3) Cualquier CE en LATAM puede desplegarlo hoy en 1 comando (./scripts/deploy.sh), sin datos quemados y con reset en 1 clic. Ahí tienen la URL en vivo y mi correo (anitaquevedo@google.com). Feliz de escuchar su feedback.”"
+      }
+    };
+
+    let currentSlide = 1;
+    let currentLang = "es";
+
+    function updateScale() {
+      if (document.body.classList.contains("export-mode")) return;
+      const scaler = document.getElementById("scaler");
+      const pad = document.fullscreenElement ? 0 : 48;
+      const scaleX = (window.innerWidth - pad) / 1280;
+      const scaleY = (window.innerHeight - pad) / 720;
+      const scale = Math.min(scaleX, scaleY);
+      scaler.style.transform = `scale(${scale})`;
+    }
+
+    function showSlide(n) {
+      currentSlide = Math.max(1, Math.min(2, n));
+      document.getElementById("slide-1").classList.toggle("active", currentSlide === 1);
+      document.getElementById("slide-2").classList.toggle("active", currentSlide === 2);
+      document.getElementById("slide-counter").textContent = `${currentSlide} / 2`;
+      const note = SPEAKER_NOTES[currentSlide];
+      document.getElementById("notes-title").textContent = note.title;
+      document.getElementById("notes-body").textContent = note.text;
+    }
+
+    function nextSlide() { showSlide(currentSlide === 1 ? 2 : 1); }
+    function prevSlide() { showSlide(currentSlide === 2 ? 1 : 2); }
+
+    function setLang(lang) {
+      currentLang = lang === "en" ? "en" : "es";
+      document.body.classList.remove("lang-es", "lang-en");
+      document.body.classList.add(`lang-${currentLang}`);
+      document.documentElement.lang = currentLang;
+      document.getElementById("btn-es").classList.toggle("active", currentLang === "es");
+      document.getElementById("btn-en").classList.toggle("active", currentLang === "en");
+    }
+
+    function toggleNotes() {
+      const drawer = document.getElementById("notes-drawer");
+      const btn = document.getElementById("btn-notes");
+      drawer.classList.toggle("open");
+      btn.classList.toggle("active", drawer.classList.contains("open"));
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        showSlide(2);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        showSlide(1);
+      } else if (e.key === "1") {
+        showSlide(1);
+      } else if (e.key === "2") {
+        showSlide(2);
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      } else if (e.key.toLowerCase() === "p") {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === "l") {
+        setLang(currentLang === "es" ? "en" : "es");
+      }
+    });
+
+    window.addEventListener("resize", updateScale);
+    document.addEventListener("fullscreenchange", () => {
+      updateScale();
+      const hud = document.getElementById("hud-bar");
+      hud.style.opacity = document.fullscreenElement ? "0.25" : "1";
+    });
+
+    // Support ?lang=en|es and ?export=1|2 for deterministic 1920x1080 headless rendering
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lang")) setLang(params.get("lang"));
+    const exp = params.get("export");
+    if (exp === "1" || exp === "2") {
+      document.body.classList.add("export-mode");
+      showSlide(parseInt(exp, 10));
+    } else {
+      showSlide(1);
+      updateScale();
+    }
+  </script>
+</body>
+</html>

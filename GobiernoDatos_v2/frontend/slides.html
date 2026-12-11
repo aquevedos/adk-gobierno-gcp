@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechWise Slides (ES / EN) | Agentic Data Governance Hub</title>
+  <meta name="description" content="Bilingual 12-slide interactive TechWise presentation deck for Agentic Data Governance Hub on Google Cloud.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/slides.css">
+</head>
+<body>
+  <div class="deck-shell" id="deck-shell">
+    <!-- Top Presenter Bar -->
+    <header class="deck-topbar">
+      <div class="brand-cluster">
+        <div class="gcp-dots" aria-hidden="true">
+          <span class="dot-blue"></span>
+          <span class="dot-red"></span>
+          <span class="dot-yellow"></span>
+          <span class="dot-green"></span>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-kicker" id="ui-brand-kicker">TECHWISE DECK • GOOGLE CLOUD</span>
+          <strong class="brand-title" id="ui-brand-title">Agentic Data Governance Hub</strong>
+        </div>
+      </div>
+
+      <!-- Slide Dots / Quick Jump -->
+      <div class="slide-dots" id="slide-dots" role="tablist" aria-label="Slide Navigation"></div>
+
+      <div class="topbar-actions">
+        <!-- 15-Minute Countdown Timer -->
+        <div class="timer-pill" role="region" aria-label="TechWise 15 Minute Timer">
+          <span class="timer-clock" id="timer-display">15:00</span>
+          <button type="button" class="icon-btn" id="btn-timer-toggle" title="Start / Pause Timer" aria-label="Start or pause timer">▶</button>
+          <button type="button" class="icon-btn" id="btn-timer-reset" title="Reset Timer" aria-label="Reset timer">↺</button>
+        </div>
+
+        <!-- Speaker Notes Toggle -->
+        <button type="button" class="pill-btn pill-yellow" id="btn-toggle-notes">
+          <span id="ui-notes-label">🎤 Notas</span>
+        </button>
+
+        <!-- Overview Grid Toggle -->
+        <button type="button" class="pill-btn pill-purple" id="btn-overview">
+          <span id="ui-overview-label">⊞ Índice</span>
+        </button>
+
+        <!-- Language Switcher ES / EN -->
+        <div class="lang-switch" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" id="btn-lang-es" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en">EN</button>
+        </div>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" class="pill-btn pill-soft" id="btn-fullscreen" title="Fullscreen (F)">⛶</button>
+
+        <!-- Links to Pitch & Live Hub -->
+        <a href="/pitch" class="pill-btn pill-soft" id="ui-pitch-link">📄 Brief</a>
+        <a href="/" class="pill-btn pill-blue" id="ui-hub-link">🚀 Live Hub</a>
+      </div>
+    </header>
+
+    <!-- Slide Progress Line -->
+    <div class="deck-progress-track" aria-hidden="true">
+      <div class="deck-progress-fill" id="deck-progress-fill"></div>
+    </div>
+
+    <!-- Main 16:9 Slide Stage -->
+    <main class="stage-area">
+      <button type="button" class="nav-arrow nav-prev" id="btn-prev" aria-label="Previous slide">‹</button>
+
+      <article class="slide-canvas" id="slide-canvas" aria-live="polite">
+        <div class="slide-meta-bar">
+          <div class="slide-badges">
+            <span class="slide-num-pill" id="slide-num-pill">SLIDE 01 / 12</span>
+            <span class="slide-time-pill" id="slide-time-pill">00:00 – 01:00</span>
+            <span class="slide-tag-pill" id="slide-tag-pill">INTRO</span>
+          </div>
+          <span class="slide-hint" id="ui-kbd-hint">← / → Navegar • N Notas • O Índice • F Pantalla completa</span>
+        </div>
+
+        <header class="slide-header" id="slide-header">
+          <h1 class="slide-title" id="slide-title"></h1>
+          <p class="slide-subtitle" id="slide-subtitle"></p>
+        </header>
+
+        <div class="slide-body" id="slide-body"></div>
+      </article>
+
+      <button type="button" class="nav-arrow nav-next" id="btn-next" aria-label="Next slide">›</button>
+    </main>
+
+    <!-- Collapsible Speaker Notes Drawer -->
+    <aside class="notes-drawer" id="notes-drawer" aria-label="Speaker Notes">
+      <div class="notes-inner">
+        <div class="notes-head">
+          <strong class="notes-title" id="ui-notes-title">🎤 Guion del Presentador (Speaker Notes)</strong>
+          <span class="notes-time" id="notes-time-budget"></span>
+        </div>
+        <p class="notes-text" id="notes-text"></p>
+      </div>
+    </aside>
+
+    <!-- Bottom Presenter Footer -->
+    <footer class="deck-footer">
+      <div class="footer-left" id="footer-slide-label"></div>
+      <div class="footer-controls">
+        <button type="button" class="ctrl-btn" id="btn-footer-prev">← Anterior</button>
+        <span class="footer-counter" id="footer-counter">1 / 12</span>
+        <button type="button" class="ctrl-btn ctrl-primary" id="btn-footer-next">Siguiente →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide Index / Overview Modal -->
+  <div class="overview-modal hidden" id="overview-modal" role="dialog" aria-modal="true" aria-labelledby="overview-modal-title">
+    <div class="overview-panel">
+      <div class="overview-head">
+        <h2 id="overview-modal-title">Mapa de Presentación TechWise (12 Slides)</h2>
+        <button type="button" class="pill-btn pill-soft" id="btn-close-overview">✕</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <script src="/js/slides.js"></script>
+</body>
+</html>

@@ -14,33 +14,44 @@ azure:
   synapse_workspace: synapse-enterprise-workspace
   tenant_id: tenant-uuid-placeholder
 gcp:
-  bigquery_datasets:
-  - chicago_taxi_trips
-  - costos
+  bigquery_datasets: []
+  connected: true
   credentials_type: APPLICATION_DEFAULT_CREDENTIALS
   dataplex_lake: enterprise-data-lake
-  dlp_inspection_template: projects/agente-newyork/locations/global/inspectTemplates/default-pii-template
+  dlp_inspection_template: projects/gobiernodatos/locations/global/inspectTemplates/default-pii-template
   enabled: true
   location: us-central1
   project_id: gobiernodatos
+  synced_datasets: []
+  synced_projects:
+  - gobiernodatos
 onprem:
   enabled: true
   mysql:
     connected: true
-    database: bdcomercial
-    host: mysql-1c645071-google-beed.j.aivencloud.com
-    port: 10283
+    database: bdcomercial2
+    host: mysql-38d14897-aquevedos91-455e.f.aivencloud.com
+    port: 24555
+    synced_tables:
+    - clientes
+    - detalles_ventas
+    - productos
+    - promociones
+    - resumen_comercial_consolidado
+    - vendedores
+    - ventas
     user: avnadmin
   oracle:
     host: 10.0.1.60
     port: 1521
     service_name: ORCL_ERP
   postgresql:
-    connected: true
+    connected: false
     database: bdanita
     host: 34.71.91.85
     port: 5432
     schema: bdanita
+    synced_tables: []
     user: postgres
 saas:
   enabled: false

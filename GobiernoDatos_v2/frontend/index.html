@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="/css/style.css?v=30.0">
+  <link rel="stylesheet" href="/css/style.css?v=40.0">
   
   <!-- Google Identity Services SDK para Google OAuth 2.0 -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -31,118 +31,133 @@
 <body>
 
   <!-- ==========================================================================
-       VENTANA DE LOGIN (ROLE-BASED PORTAL PASTEL)
+       VENTANA DE LOGIN (ADMIN LDAP + GOOGLE OAUTH 2.0 + ROLES PASTEL GCP)
        ========================================================================== -->
   <div id="login-overlay" class="login-overlay" style="display: flex;">
-    <div class="login-card">
-      <div class="login-header">
-        <div class="login-icon">🌐</div>
+    <div class="login-card" style="max-width: 520px;">
+      <div class="login-header" style="text-align: center;">
+        <div class="gcp-dots-bar" aria-hidden="true">
+          <span style="background: #4285F4;"></span>
+          <span style="background: #EA4335;"></span>
+          <span style="background: #FBBC04;"></span>
+          <span style="background: #34A853;"></span>
+        </div>
+        <div class="login-icon" style="margin: 0.35rem auto 0.5rem;">🌐</div>
         <h2 class="login-title">Agentic Data Governance Hub</h2>
-        <p class="login-subtitle">Selecciona tu Rol de Gobierno o ingresa con tu correo corporativo.</p>
+        <p class="login-subtitle">Plataforma de Gobierno de Datos Google Cloud • Ingreso rápido con Admin LDAP o Google OAuth 2.0</p>
       </div>
 
-      <div>
-        <div class="role-selector-title">Acceso Rápido por Rol:</div>
-        <div class="roles-grid">
-          <button type="button" class="role-option-btn" data-email="cdo@empresa.com" onclick="quickSelectLoginRole('cdo@empresa.com', '123', 'CDO')">
-            <span class="role-avatar">👔</span>
-            <div>
-              <div class="role-name">El Estratega</div>
-              <div class="role-desc">CDO / Valor & ROI</div>
-            </div>
-          </button>
-
-          <button type="button" class="role-option-btn" data-email="governance@empresa.com" onclick="quickSelectLoginRole('governance@empresa.com', '123', 'Agile Lead')">
-            <span class="role-avatar">📋</span>
-            <div>
-              <div class="role-name">El Gestor</div>
-              <div class="role-desc">Agile Lead / RACI</div>
-            </div>
-          </button>
-
-          <button type="button" class="role-option-btn selected" data-email="steward@empresa.com" onclick="quickSelectLoginRole('steward@empresa.com', '123', 'Data Steward')">
-            <span class="role-avatar">🛡️</span>
-            <div>
-              <div class="role-name">El Guardián</div>
-              <div class="role-desc">Steward / Calidad / DLP</div>
-            </div>
-          </button>
-
-          <button type="button" class="role-option-btn" data-email="architect@empresa.com" onclick="quickSelectLoginRole('architect@empresa.com', '123', 'Lead Data Architect')">
-            <span class="role-avatar">🏗️</span>
-            <div>
-              <div class="role-name">El Arquitecto</div>
-              <div class="role-desc">Ingeniero / DB / Linaje</div>
-            </div>
-          </button>
-
-          <button type="button" class="role-option-btn" data-email="billing@empresa.com" onclick="quickSelectLoginRole('billing@empresa.com', '123', 'FinOps Lead')">
-            <span class="role-avatar">💳</span>
-            <div>
-              <div class="role-name">El Administrador</div>
-              <div class="role-desc">Billing / Cuotas & FinOps</div>
-            </div>
-          </button>
-
-        </div>
-      </div>
-
-      <form id="login-form" style="display: flex; flex-direction: column; gap: 0.85rem;">
-        <div class="form-group">
-          <label class="form-label" for="login-email">Correo Corporativo:</label>
-          <input type="email" id="login-email" class="form-input" value="steward@empresa.com" required placeholder="tu.correo@empresa.com">
+      <!-- BLOQUE 1: ACCESO PRINCIPAL ADMIN LDAP (CAMBIO DINÁMICO DE PERFILES DENTRO DE LA APP) -->
+      <form id="admin-ldap-form" onsubmit="handleAdminLdapLogin(event)" class="admin-ldap-box">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; gap: 0.5rem; flex-wrap: wrap;">
+          <span class="stat-metric-badge badge-blue" style="font-weight: 700;">🔑 Admin LDAP Corporativo</span>
+          <span class="stat-metric-badge badge-emerald" style="font-size: 0.68rem;">✔ Cambio de Perfil En Vivo</span>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="login-password">Contraseña:</label>
-          <input type="password" id="login-password" class="form-input" value="123" required placeholder="••••••••">
+        <div class="form-group" style="margin-bottom: 0.65rem;">
+          <label class="form-label" for="admin-ldap-input" style="font-weight: 700;">LDAP o Correo Admin GCP:</label>
+          <input
+            type="text"
+            id="admin-ldap-input"
+            class="form-input"
+            value="admin@anitaquevedo.altostrat.com"
+            required
+            autocomplete="username"
+            placeholder="admin@anitaquevedo.altostrat.com o anitaquevedo"
+            style="font-family: 'JetBrains Mono', monospace; font-size: 0.84rem;"
+          >
         </div>
 
-        <div style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-app); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm);">
-          💡 <em>Contraseña demo para todos los roles: <code>123</code></em>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label class="form-label" for="admin-initial-profile" style="font-weight: 700;">Perfil Inicial (cambiable luego con Combobox):</label>
+          <select id="admin-initial-profile" class="form-input" style="font-weight: 600;">
+            <option value="arquitecto_ingeniero" selected>🏗️ Arquitecto / Ingeniero de Datos (SQL, Conectores, Calidad, SDP, Linaje, LookML)</option>
+            <option value="guardian_dato">🛡️ Guardián del Dato (Data Steward / Calidad / SDP / Etiquetado)</option>
+            <option value="gestor_programa">📋 Gestor del Programa (Agile Lead / RACI / Policy as Code)</option>
+            <option value="estratega_ejecutivo">👔 Estratega Ejecutivo (CDO / ROI & Estrategia)</option>
+            <option value="administrador_billing">💳 Administrador de Facturación (Billing / Cuotas & FinOps)</option>
+          </select>
         </div>
 
-        <button type="submit" class="btn-login">
-          <span>Ingresar a mi Espacio de Trabajo</span>
+        <button type="submit" id="btn-admin-ldap-submit" class="btn-login" style="width: 100%;">
+          <span>⚡ Ingresar con Admin LDAP</span>
           <span>➔</span>
         </button>
-
-        <!-- Contenedor Real de Google OAuth 2.0 (GSI) & Acceso Directo -->
-        <div style="margin: 0.5rem 0 0 0; text-align: center;">
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-            <div style="flex: 1; height: 1px; background: rgba(0,0,0,0.1);"></div>
-            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">O AUTENTÍCATE CON GOOGLE OAUTH</span>
-            <div style="flex: 1; height: 1px; background: rgba(0,0,0,0.1);"></div>
-          </div>
-          
-          <div style="display: flex; justify-content: center; width: 100%; min-height: 44px;">
-            <div id="google-signin-btn-container"></div>
-          </div>
-          
-          <div id="google-signin-fallback-msg" style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.4rem;">
-            Cargando configuración de OAuth...
-          </div>
-
-          <!-- Botón de Acceso Directo Google Cloud -->
-          <button type="button" class="btn-secondary" onclick="triggerGoogleDirectAuth()" style="width: 100%; margin-top: 0.65rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--pastel-blue-bg); border: 1.5px solid var(--pastel-blue-border); color: var(--pastel-blue-text); font-weight: 700; font-size: 0.82rem; padding: 0.55rem; border-radius: var(--radius-sm); transition: all 0.2s ease;">
-            <span>☁️</span> Iniciar con Cuenta de Google (Acceso Directo)
-          </button>
-
-          <!-- Ayuda de Acceso colapsable (opcional y limpia) -->
-          <details style="margin-top: 0.75rem; text-align: left; font-size: 0.72rem; color: var(--text-muted);">
-            <summary style="cursor: pointer; font-weight: 600; color: var(--text-muted); padding: 0.2rem 0; user-select: none;">
-              ℹ️ Opciones de inicio de sesión y ayuda
-            </summary>
-            <div style="margin-top: 0.4rem; padding: 0.5rem 0.7rem; background: var(--bg-app); border: 1px solid var(--border-light); border-radius: var(--radius-sm); line-height: 1.45; color: var(--text-main);">
-              <ul style="margin: 0; padding-left: 1.1rem;">
-                <li><b>Google Identity (Popup):</b> Requiere que el dominio esté en los <i>Orígenes autorizados de JavaScript</i> en Google Cloud Console.</li>
-                <li><b>Acceso Directo Google:</b> Permite ingresar con tu correo corporativo sin bloqueos de dominio.</li>
-                <li><b>Acceso Rápido por Rol:</b> Haz clic en cualquier tarjeta de rol superior con contraseña <code>123</code>.</li>
-              </ul>
-            </div>
-          </details>
-        </div>
       </form>
+
+      <!-- BLOQUE 2: GOOGLE OAUTH 2.0 (GSI OFICIAL) -->
+      <div style="margin: 0.75rem 0 0.25rem; text-align: center;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
+          <div style="flex: 1; height: 1px; background: rgba(66,133,244,0.2);"></div>
+          <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.03em;">O CONTINÚA CON GOOGLE OAUTH 2.0</span>
+          <div style="flex: 1; height: 1px; background: rgba(66,133,244,0.2);"></div>
+        </div>
+
+        <div style="display: flex; justify-content: center; width: 100%; min-height: 44px;">
+          <div id="google-signin-btn-container"></div>
+        </div>
+
+        <div id="google-signin-fallback-msg" style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.35rem;">
+          Inicializando Google Identity Services...
+        </div>
+      </div>
+
+      <!-- BLOQUE 3: ACCESO ALTERNATIVO POR ROL DEMO (COLAPSABLE) -->
+      <details style="margin-top: 0.65rem; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0.6rem 0.8rem; background: var(--bg-app);">
+        <summary style="cursor: pointer; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); user-select: none;">
+          👥 Acceso alternativo con credenciales demo por Rol individual
+        </summary>
+
+        <div style="margin-top: 0.75rem;">
+          <div class="roles-grid" style="margin-bottom: 0.75rem;">
+            <button type="button" class="role-option-btn selected" data-email="architect@empresa.com" onclick="quickSelectLoginRole('architect@empresa.com', '123', 'Lead Data Architect')">
+              <span class="role-avatar">🏗️</span>
+              <div>
+                <div class="role-name">El Arquitecto</div>
+                <div class="role-desc">Ingeniero / SQL / Linaje</div>
+              </div>
+            </button>
+            <button type="button" class="role-option-btn" data-email="steward@empresa.com" onclick="quickSelectLoginRole('steward@empresa.com', '123', 'Data Steward')">
+              <span class="role-avatar">🛡️</span>
+              <div>
+                <div class="role-name">El Guardián</div>
+                <div class="role-desc">Steward / Calidad / DLP</div>
+              </div>
+            </button>
+            <button type="button" class="role-option-btn" data-email="governance@empresa.com" onclick="quickSelectLoginRole('governance@empresa.com', '123', 'Agile Lead')">
+              <span class="role-avatar">📋</span>
+              <div>
+                <div class="role-name">El Gestor</div>
+                <div class="role-desc">Agile Lead / RACI</div>
+              </div>
+            </button>
+            <button type="button" class="role-option-btn" data-email="cdo@empresa.com" onclick="quickSelectLoginRole('cdo@empresa.com', '123', 'CDO')">
+              <span class="role-avatar">👔</span>
+              <div>
+                <div class="role-name">El Estratega</div>
+                <div class="role-desc">CDO / Valor & ROI</div>
+              </div>
+            </button>
+            <button type="button" class="role-option-btn" data-email="billing@empresa.com" onclick="quickSelectLoginRole('billing@empresa.com', '123', 'FinOps Lead')">
+              <span class="role-avatar">💳</span>
+              <div>
+                <div class="role-name">El Administrador</div>
+                <div class="role-desc">Billing / Cuotas & FinOps</div>
+              </div>
+            </button>
+          </div>
+
+          <form id="login-form" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.5rem;">
+              <input type="email" id="login-email" class="form-input" value="architect@empresa.com" required placeholder="tu.correo@empresa.com">
+              <input type="password" id="login-password" class="form-input" value="123" required placeholder="Contraseña (123)">
+            </div>
+            <button type="submit" class="btn-secondary" style="width: 100%; font-weight: 700;">
+              Ingresar con Rol Demo ➔
+            </button>
+          </form>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -152,43 +167,60 @@
       <div class="brand-icon">🌐</div>
       <div>
         <h1 class="brand-name">Agentic Data Governance Hub</h1>
-        <p class="brand-sub">Knowledge Catalog • Dataplex • Cloud DLP • Multi-Cloud & Hybrid</p>
+        <p class="brand-sub">Knowledge Catalog • Dataplex • Cloud DLP • BigQuery • Looker Semantic</p>
       </div>
     </div>
 
     <div style="display: flex; align-items: center; gap: 1rem;">
       <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-        <span id="gcp-header-badge" class="stat-metric-badge badge-blue" style="border: 1px solid var(--gcp-pastel-blue-border); font-weight: 700; cursor: pointer;" onclick="openGCPConfigModal()" title="Clic para configurar Proyecto GCP y Despliegue">☁️ GCP Project: agente-newyork (us-central1)</span>
+        <span id="gcp-header-badge" class="stat-metric-badge badge-blue" style="border: 1px solid var(--gcp-pastel-blue-border); font-weight: 700; cursor: pointer;" onclick="openGCPConfigModal()" title="Clic para configurar Proyecto GCP y Despliegue">☁️ GCP Project: gobiernodatos (us-central1)</span>
         <span class="stat-metric-badge badge-emerald" style="font-weight: 700;">⚡ GCP Real Execution</span>
-        <span class="stat-metric-badge badge-blue">● BigQuery</span>
-        <span id="mysql-header-badge" class="stat-metric-badge badge-amber">● MySQL Online (No Conectado)</span>
-        <span id="postgres-header-badge" class="stat-metric-badge badge-amber">● Cloud SQL PostgreSQL (No Conectado)</span>
+        <span id="gcp-live-badge" class="stat-metric-badge badge-amber" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')" title="Clic para conectar / sincronizar BigQuery">○ BigQuery (Desconectado)</span>
+        <span id="mysql-header-badge" class="stat-metric-badge badge-amber" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')">○ MySQL (Desconectado)</span>
+        <span id="postgres-header-badge" class="stat-metric-badge badge-purple" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')">○ Cloud SQL PostgreSQL (Desconectado)</span>
+        <a href="/pitch" class="stat-metric-badge badge-blue" style="text-decoration: none; font-weight: 700;" title="Abrir Sustentación Bilingüe TechWise (15 min)">🏆 TechWise Pitch (ES/EN)</a>
+        <a href="/slides" class="stat-metric-badge badge-purple" style="text-decoration: none; font-weight: 700;" title="Abrir Presentación Interactiva tipo Slides TechWise (ES/EN)">🎞️ TechWise Slides (ES/EN)</a>
       </div>
 
       <!-- User Identity Card -->
       <div class="user-identity-card" id="header-user-card" style="display: none;">
-        <span class="user-avatar-small" id="header-user-avatar">🛡️</span>
+        <span class="user-avatar-small" id="header-user-avatar">🏗️</span>
         <div>
-          <div class="user-name-small" id="header-user-name">Lucía Morales</div>
-          <span class="user-role-badge badge-blue" id="header-user-role">Data Steward</span>
+          <div class="user-name-small" id="header-user-name">Anita Quevedo (Admin)</div>
+          <span class="user-role-badge badge-blue" id="header-user-role">Data Architect</span>
         </div>
         <button class="btn-logout" onclick="logoutUser()" title="Cerrar Sesión">🚪 Salir</button>
       </div>
     </div>
   </header>
 
-  <!-- Role Workspace Banner -->
+  <!-- Role Workspace Banner + In-App Profile Switcher Combobox -->
   <section class="role-workspace-banner">
     <div class="role-banner-left">
-      <div class="role-banner-avatar" id="role-banner-avatar">🛡️</div>
+      <div class="role-banner-avatar" id="role-banner-avatar">🏗️</div>
       <div>
         <h2 class="role-banner-title" id="role-banner-title">Espacio de Trabajo</h2>
         <p class="role-banner-mission" id="role-banner-mission">🎯 Misión del Rol de Gobierno.</p>
       </div>
     </div>
 
-    <div style="display: flex; gap: 0.5rem; align-items: center;">
-      <button class="btn-secondary" onclick="logoutUser()" style="font-size: 0.8rem;">👥 Cambiar de Rol</button>
+    <div class="profile-switcher-bar" id="admin-profile-switcher-wrap">
+      <label for="admin-profile-switcher" class="profile-switcher-label">
+        <span>🎭 Perfil Activo:</span>
+      </label>
+      <select
+        id="admin-profile-switcher"
+        class="profile-switcher-select"
+        onchange="switchWorkspaceProfileFromCombobox(this.value)"
+        aria-label="Cambiar perfil de gobierno en vivo"
+      >
+        <option value="arquitecto_ingeniero">🏗️ Arquitecto / Ingeniero de Datos</option>
+        <option value="guardian_dato">🛡️ Guardián del Dato (Data Steward)</option>
+        <option value="gestor_programa">📋 Gestor del Programa (Agile Lead)</option>
+        <option value="estratega_ejecutivo">👔 Estratega Ejecutivo (CDO)</option>
+        <option value="administrador_billing">💳 Administrador de Facturación (FinOps)</option>
+      </select>
+      <button class="btn-secondary" onclick="logoutUser()" style="font-size: 0.78rem; padding: 0.42rem 0.75rem;" title="Cerrar sesión actual">🚪 Salir</button>
     </div>
   </section>
 
@@ -224,34 +256,34 @@
           <!-- Tabs injected strictly according to authenticated role by auth.js -->
         </nav>
 
-        <!-- Sidebar Multi-Cloud Connectivity Card (GCP & Onpremise Connected / AWS & Azure Disabled) -->
+        <!-- Sidebar Multi-Cloud Connectivity Card (Dynamic — starts Disconnected until connected in Discovery) -->
         <div class="sidebar-cloud-status-card">
           <div class="sidebar-cloud-title">
             <span>🌐 Conectividad de Fuentes</span>
           </div>
           <div class="sidebar-cloud-list">
-            <div class="cloud-status-item active" title="Conexión activa a Google Cloud BigQuery & Dataplex">
+            <div id="sidebar-cloud-gcp" class="cloud-status-item disabled" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')" title="Clic para conectar Google Cloud BigQuery & Dataplex">
               <div style="display: flex; align-items: center;">
-                <span class="cloud-status-dot green"></span>
+                <span class="cloud-status-dot gray"></span>
                 <span class="cloud-status-name">☁️ GCP BigQuery</span>
               </div>
-              <span class="cloud-status-badge badge-green">Conectado</span>
+              <span class="cloud-status-badge badge-gray">Desconectado</span>
             </div>
-            <div class="cloud-status-item active" title="Conexión activa a On-Premises MySQL / Cloud SQL Postgres">
+            <div id="sidebar-cloud-onprem" class="cloud-status-item disabled" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')" title="Clic para conectar On-Premises MySQL / Cloud SQL Postgres">
               <div style="display: flex; align-items: center;">
-                <span class="cloud-status-dot green"></span>
+                <span class="cloud-status-dot gray"></span>
                 <span class="cloud-status-name">🏢 On-Premises (SQL)</span>
               </div>
-              <span class="cloud-status-badge badge-green">Conectado</span>
+              <span class="cloud-status-badge badge-gray">Desconectado</span>
             </div>
-            <div class="cloud-status-item disabled" title="AWS deshabilitado. Actualmente solo se han conectado GCP y On-Premise.">
+            <div class="cloud-status-item disabled" title="AWS deshabilitado. Actualmente solo se conectan GCP y On-Premise.">
               <div style="display: flex; align-items: center;">
                 <span class="cloud-status-dot gray"></span>
                 <span class="cloud-status-name">🔶 AWS (Redshift/S3)</span>
               </div>
               <span class="cloud-status-badge badge-gray">Deshabilitado</span>
             </div>
-            <div class="cloud-status-item disabled" title="Azure deshabilitado. Actualmente solo se han conectado GCP y On-Premise.">
+            <div class="cloud-status-item disabled" title="Azure deshabilitado. Actualmente solo se conectan GCP y On-Premise.">
               <div style="display: flex; align-items: center;">
                 <span class="cloud-status-dot gray"></span>
                 <span class="cloud-status-name">🔷 Azure (Synapse)</span>
@@ -269,9 +301,29 @@
     <section id="pane-chat" class="tab-content-pane active">
       <div class="chat-workspace-grid">
         <div class="chat-box-card">
-          <div class="chat-box-header">
-            <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">Asistente Inteligente de Gobierno</div>
-            <span class="stat-metric-badge badge-emerald">● Motor Agéntico Activo</span>
+          <div class="chat-box-header" style="flex-wrap: wrap; gap: 0.5rem;">
+            <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">💬 Asistente Inteligente de Gobierno & SQL BigQuery</div>
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+              <button type="button" class="btn-secondary" style="font-size: 0.74rem; padding: 0.3rem 0.65rem; background: var(--gcp-pastel-blue-bg); border-color: var(--gcp-pastel-blue-border); color: var(--gcp-pastel-blue-text); font-weight: 700;" onclick="toggleInlineSqlWorkbench()">
+                ⚡ Validador SQL Dry Run
+              </button>
+              <span class="stat-metric-badge badge-emerald">● Motor Agéntico Activo</span>
+            </div>
+          </div>
+
+          <!-- Inline SQL Dry Run Workbench (Collapsible) -->
+          <div id="inline-sql-workbench" class="sql-workbench-drawer" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; flex-wrap: wrap; gap: 0.4rem;">
+              <strong style="font-size: 0.8rem; color: var(--gcp-pastel-blue-text);">⚡ BigQuery SQL Dry Run + Preview Gobernado (Zero-PII & FinOps)</strong>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                <button type="button" class="btn-secondary" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;" onclick="loadSampleGovernedSql('customer')">Tabla customer</button>
+                <button type="button" class="btn-secondary" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;" onclick="loadSampleGovernedSql('resumen')">Resumen Financiero</button>
+                <button type="button" class="btn-secondary" style="font-size: 0.72rem; padding: 0.25rem 0.65rem; background: var(--gcp-pastel-blue-bg); border-color: var(--gcp-pastel-blue-border); color: var(--gcp-pastel-blue-text); font-weight: 700;" onclick="runInlineSqlDryRun(false)">▶ Dry Run</button>
+                <button type="button" class="btn-primary" style="font-size: 0.72rem; padding: 0.25rem 0.7rem;" onclick="runInlineSqlDryRun(true)">⚡ Preview Gobernado</button>
+              </div>
+            </div>
+            <textarea id="inline-sql-input" rows="3" class="form-input" style="width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;" placeholder="SELECT customer_id, city, state, predicted_credit_amount FROM `gobiernodatos.governed_data_curated.customer` LIMIT 20">SELECT customer_id, city, state, predicted_credit_amount FROM `gobiernodatos.governed_data_curated.customer` LIMIT 20</textarea>
+            <div id="inline-sql-result" style="margin-top: 0.5rem; font-size: 0.78rem;"></div>
           </div>
 
           <div class="chat-history" id="chat-history-container">
@@ -284,7 +336,7 @@
             </div>
 
             <div class="input-container">
-              <input type="text" id="chat-input" class="form-input" style="flex: 1;" placeholder="Pregunta sobre calidad, linaje, PII, ROI o solicita acciones...">
+              <input type="text" id="chat-input" class="form-input" style="flex: 1;" placeholder="Pregunta sobre calidad, linaje, PII, LookML, SQL Dry Run o solicita acciones...">
               <button id="chat-send-btn" class="btn-send">
                 <span>Consultar 🚀</span>
               </button>
@@ -813,49 +865,181 @@
 
     <!-- 2C. GCP QUOTAS & LIMITS MONITOR PANE -->
     <section id="pane-quotas" class="tab-content-pane">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="font-size: 1.5rem;">⚡</span>
-            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">Control de Cuotas & Límites de Consumo GCP</h2>
-            <span class="stat-metric-badge badge-blue" id="quotas-total-badge">7 Cuotas Rastreadas</span>
-            <span class="stat-metric-badge badge-amber" id="quotas-warning-badge">2 En Advertencia</span>
-            <span class="stat-metric-badge badge-rose" id="quotas-critical-badge">1 Crítica</span>
+      <div class="quotas-shell">
+        <!-- Header Band -->
+        <header class="quotas-header-card">
+          <div class="quotas-gcp-accent-bar" aria-hidden="true">
+            <span class="gcp-seg-blue"></span>
+            <span class="gcp-seg-red"></span>
+            <span class="gcp-seg-yellow"></span>
+            <span class="gcp-seg-green"></span>
           </div>
-          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
-            Monitorea en tiempo real la saturación de APIs, núcleos vCPU, memoria y límites diarios para prevenir errores de cuota saturada.
-          </p>
+          <div class="quotas-header-inner">
+            <div class="quotas-header-copy">
+              <div class="quotas-eyebrow">FINOPS LEAD · ADMINISTRADOR DEL BILLING Y CUOTAS GCP</div>
+              <div class="quotas-title-row">
+                <h2 class="quotas-main-title">Cuotas y límites GCP</h2>
+                <span id="quotas-source-badge" class="quotas-source-pill is-fallback">
+                  <span class="q-dot"></span>Cargando fuente...
+                </span>
+              </div>
+              <p class="quotas-subtitle">
+                Límites reales leídos desde las APIs de Google Cloud y consumo medido en Cloud Monitoring. Cuando una cuota no publica métrica de consumo se indica <strong>«Sin telemetría»</strong> en lugar de estimarlo.
+              </p>
+              <div class="quotas-meta-line">
+                <span id="quotas-updated-label" class="quotas-updated-text"></span>
+                <a id="quotas-console-link" class="quotas-console-anchor" href="https://console.cloud.google.com/iam-admin/quotas" target="_blank" rel="noopener noreferrer">
+                  Abrir IAM &amp; Admin → Quotas ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="quotas-header-controls">
+              <div class="quotas-control-group">
+                <label class="quotas-control-label" for="quotas-project-select">
+                  Proyecto GCP <span id="quotas-project-count-label" class="quotas-project-count-pill"></span>
+                </label>
+                <div class="quotas-project-pill-wrap">
+                  <span class="quotas-project-dot" aria-hidden="true"></span>
+                  <select id="quotas-project-select" class="quotas-select-project" aria-label="Proyecto GCP">
+                    <option value="gobiernodatos">gobiernodatos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="quotas-control-group">
+                <label class="quotas-control-label" for="quotas-window-select">Ventana</label>
+                <select id="quotas-window-select" class="quotas-select-compact" aria-label="Ventana de Cloud Monitoring">
+                  <option value="1h">Última 1 h</option>
+                  <option value="24h">Últimas 24 h</option>
+                  <option value="7d" selected>Últimos 7 días</option>
+                </select>
+              </div>
+
+              <div class="quotas-header-btns">
+                <button type="button" class="btn-secondary quotas-btn-export" onclick="exportQuotasCSV()" title="Exportar cuotas filtradas en CSV">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <path d="M7 10l5 5 5-5"></path>
+                    <path d="M12 15V3"></path>
+                  </svg>
+                  <span>CSV</span>
+                </button>
+                <button type="button" id="quotas-refresh-btn" class="quotas-btn-refresh" onclick="refreshQuotasLive()">
+                  <svg class="q-refresh-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <path d="M16 16h5v5"></path>
+                  </svg>
+                  <span id="quotas-refresh-label">Refrescar cuotas</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Notices / API Remediation Banner -->
+        <div id="quotas-warnings-container" class="quotas-warnings-stack" style="display: none;"></div>
+
+        <!-- Interactive KPI Strip (never empty badges) -->
+        <div id="quotas-kpi-strip" class="quotas-kpi-strip" role="group" aria-label="Resumen y filtro rápido por estado de cuotas"></div>
+
+        <!-- Sub-navigation Tabs -->
+        <div class="quotas-subtabs-bar" role="tablist">
+          <button type="button" id="quotas-subtab-monitor" class="quotas-subtab active" role="tab" onclick="setQuotasSubTab('monitor')">
+            <span>Monitor de cuotas</span>
+            <span id="quotas-subtab-monitor-count" class="quotas-subtab-badge">0</span>
+          </button>
+          <button type="button" id="quotas-subtab-requests" class="quotas-subtab" role="tab" onclick="setQuotasSubTab('requests')">
+            <span>Solicitudes de aumento</span>
+            <span id="quotas-subtab-requests-count" class="quotas-subtab-badge">0</span>
+          </button>
         </div>
-        <button type="button" class="btn-primary" onclick="initQuotas()">
-          🔄 Refrescar Cuotas
-        </button>
-      </div>
 
-      <!-- Filtro de Cuotas por Servicio -->
-      <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
-        <button type="button" class="btn-secondary quota-filter-btn active" onclick="setQuotasFilter('all', this)">
-          Todos los Servicios
-        </button>
-        <button type="button" class="btn-secondary quota-filter-btn" onclick="setQuotasFilter('BigQuery', this)">
-          BigQuery
-        </button>
-        <button type="button" class="btn-secondary quota-filter-btn" onclick="setQuotasFilter('Compute Engine', this)">
-          Compute Engine
-        </button>
-        <button type="button" class="btn-secondary quota-filter-btn" onclick="setQuotasFilter('Vertex AI', this)">
-          Vertex AI
-        </button>
-        <button type="button" class="btn-secondary quota-filter-btn" onclick="setQuotasFilter('Cloud DLP', this)">
-          Cloud DLP (SDP)
-        </button>
-        <button type="button" class="btn-secondary quota-filter-btn" onclick="setQuotasFilter('Cloud Storage', this)">
-          Cloud Storage
-        </button>
-      </div>
+        <!-- SUB-TAB 1: MONITOR -->
+        <div id="quotas-monitor-section">
+          <!-- Service Filter Chips with Live Counts -->
+          <div id="quotas-service-chips" class="quotas-service-chips" role="group" aria-label="Filtrar cuotas por servicio Google Cloud"></div>
 
-      <!-- Cuotas Grid -->
-      <div id="quotas-cards-container" class="card-grid">
-        <!-- Rendered by billing.js -->
+          <!-- Search, Type, Sort & View Toggle Toolbar -->
+          <div class="quotas-toolbar">
+            <div class="quotas-search-box">
+              <svg class="quotas-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+              </svg>
+              <input
+                type="search"
+                id="quotas-search-input"
+                class="quotas-search-input"
+                placeholder="Buscar por nombre, métrica, ID o región..."
+                autocomplete="off"
+                aria-label="Buscar cuotas"
+              >
+              <button type="button" id="quotas-search-clear" class="quotas-search-clear" style="display: none;" aria-label="Limpiar búsqueda">×</button>
+            </div>
+
+            <div class="quotas-toolbar-right">
+              <select id="quotas-type-filter" class="quotas-select-compact" aria-label="Filtrar por tipo o ajustabilidad">
+                <option value="all">Tipo: Todas</option>
+                <option value="adjustable">Ampliables</option>
+                <option value="fixed">Fijas (no ampliables)</option>
+                <option value="RATE">Tasa (/min, /día)</option>
+                <option value="ALLOCATION">Asignación</option>
+                <option value="CONCURRENT">Concurrencia</option>
+                <option value="unlimited">Ilimitadas (∞)</option>
+              </select>
+
+              <select id="quotas-sort-select" class="quotas-select-compact" aria-label="Ordenar cuotas">
+                <option value="priority">Orden: Prioridad y uso</option>
+                <option value="usage_desc">Mayor saturación (%)</option>
+                <option value="limit_desc">Mayor límite efectivo</option>
+                <option value="name_asc">Nombre (A–Z)</option>
+                <option value="service_asc">Servicio (A–Z)</option>
+              </select>
+
+              <div class="quotas-view-toggle" role="group" aria-label="Modo de visualización">
+                <button type="button" id="quotas-view-cards-btn" class="quotas-view-btn active" onclick="setQuotasViewMode('cards')" title="Vista de tarjetas">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  </svg>
+                  <span>Tarjetas</span>
+                </button>
+                <button type="button" id="quotas-view-table-btn" class="quotas-view-btn" onclick="setQuotasViewMode('table')" title="Vista de tabla FinOps">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <path d="M3 10h18M3 15h18M9 10v10"></path>
+                  </svg>
+                  <span>Tabla</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="quotas-results-meta" class="quotas-results-meta"></div>
+
+          <!-- Cards Grid / Table Mount -->
+          <div id="quotas-cards-container" class="quotas-grid"></div>
+
+          <!-- Pagination -->
+          <div id="quotas-pagination-bar" class="quotas-pagination-bar"></div>
+        </div>
+
+        <!-- SUB-TAB 2: REQUESTS HISTORY -->
+        <div id="quotas-requests-section" style="display: none;">
+          <div class="quotas-requests-header">
+            <div>
+              <h3 class="quotas-requests-title">Historial de solicitudes y QuotaPreferences</h3>
+              <p id="quotas-requests-source-note" class="quotas-requests-sub"></p>
+            </div>
+            <button type="button" class="btn-secondary" onclick="refreshQuotasLive()">Actualizar historial</button>
+          </div>
+          <div id="quotas-requests-container"></div>
+        </div>
       </div>
     </section>
 
@@ -1094,13 +1278,19 @@
       <div class="pastel-card" style="margin-top: 1.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <h3 style="font-size: 1.05rem; font-weight: 700;">Escaneos Registrados en Google Cloud Dataplex (Console)</h3>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">Data Profile & Quality Scans en <code>projects/agentspace-demos-466121/locations/us-central1</code>.</p>
+            <h3 style="font-size: 1.05rem; font-weight: 700;">☁️ Escaneos Registrados en Google Cloud Dataplex (Console Live)</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+              Data Profile, Quality & Documentation Scans en <code id="dataplex-scans-project-path">projects/gobiernodatos/locations/us-central1</code>.
+            </p>
           </div>
-          <button class="btn-secondary" onclick="loadRealDataplexConsoleScans()">🔄 Refrescar desde GCP</button>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="dataplex-scans-filter" class="form-input" style="min-width: 190px; font-size: 0.78rem; padding: 0.35rem 0.6rem;" placeholder="🔍 Filtrar escaneos..." oninput="filterDataplexScansTable(this.value)">
+            <button class="btn-primary" style="font-size: 0.78rem;" onclick="triggerCreateRealDataplexScan()">➕ Crear DataScan en GCP</button>
+            <button class="btn-secondary" style="font-size: 0.78rem;" onclick="loadRealDataplexConsoleScans(true)">🔄 Refrescar GCP</button>
+          </div>
         </div>
 
-        <div style="overflow-x: auto;">
+        <div style="overflow-x: auto; max-height: 420px; overflow-y: auto;">
           <table class="table-clean">
             <thead>
               <tr>
@@ -1139,18 +1329,43 @@
 
     <!-- 8. LINEAGE PANE (PERFIL 4: ARQUITECTO E INGENIERO) -->
     <section id="pane-lineage" class="tab-content-pane">
-      <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-        <div style="display: flex; gap: 0.75rem; align-items: center;">
-          <label for="lineage-asset-select" style="font-size: 0.85rem; font-weight: 600;">Seleccionar Activo:</label>
-          <select id="lineage-asset-select" onchange="renderLineageForAsset(this.value)" class="form-input" style="min-width: 300px;">
-            <!-- Options injected by JS -->
-          </select>
+      <div class="lineage-header-row">
+        <div>
+          <div class="lineage-kicker">DATA ARCHITECT / ENGINEER / CUSTODIAN</div>
+          <h2 class="lineage-title">Linaje e impacto</h2>
+          <p class="lineage-subtitle">Origen y destino de cada tabla según el historial de BigQuery.</p>
         </div>
-        <button class="btn-secondary" onclick="triggerSimulateSchemaChange()">⚡ Simular Cambio de Esquema</button>
+        <div id="lineage-project-pill" class="lineage-project-pill" style="display: none;" title="Proyecto GCP del activo seleccionado">
+          <span class="lineage-project-dot"></span>
+          <span id="lineage-project-pill-text"></span>
+        </div>
       </div>
 
-      <div class="pastel-card" id="lineage-graph-container">
-        <!-- SVG Lineage Injected by lineage.js -->
+      <div class="lineage-toolbar">
+        <div class="lineage-selector-group">
+          <label for="lineage-asset-select" class="lineage-selector-label">Seleccionar activo:</label>
+          <select id="lineage-asset-select" onchange="renderLineageForAsset(this.value)" class="form-input lineage-asset-select">
+            <!-- Options injected by lineage.js -->
+          </select>
+        </div>
+        <div class="lineage-actions-group">
+          <button type="button" class="lineage-action-btn" onclick="refreshCurrentLineage()" title="Reconsultar historial real de BigQuery">Actualizar</button>
+          <button type="button" class="lineage-action-btn" onclick="exportLineageSvg()">Exportar grafo (SVG)</button>
+          <button type="button" class="lineage-action-btn" onclick="triggerSimulateSchemaChange()">Simular cambio de esquema</button>
+        </div>
+      </div>
+
+      <div class="lineage-workspace-card" id="lineage-graph-container">
+        <div id="lineage-canvas-meta" class="lineage-canvas-meta"></div>
+        <div id="lineage-svg-container" class="lineage-svg-stage">
+          <!-- SVG Lineage Injected by lineage.js -->
+        </div>
+        <div id="lineage-impact-summary">
+          <!-- Summary Box Injected by lineage.js -->
+        </div>
+        <div id="lineage-impact-results" style="display: none;">
+          <!-- Impact Analysis Results Injected by lineage.js -->
+        </div>
       </div>
     </section>
 
@@ -1163,7 +1378,12 @@
             Conexión en vivo a bases de datos externas (MySQL Online / FreeMySQLDatabase, Azure SQL, PostgreSQL), profiling e indexación en Knowledge Catalog.
           </p>
         </div>
-        <button class="btn-secondary" onclick="loadConnectorsStatus()">🔄 Refrescar Conectores</button>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="btn-secondary" style="background: var(--gcp-pastel-red-bg); border-color: var(--gcp-pastel-red-border); color: var(--gcp-pastel-red-text); font-weight: 700;" onclick="disconnectConnector('all')" title="Desconecta GCP, MySQL y PostgreSQL y limpia las tablas sincronizadas">
+            ⏏️ Desconectar Todo / Reiniciar Demo
+          </button>
+          <button type="button" class="btn-secondary" onclick="loadConnectorsStatus()">🔄 Refrescar Conectores</button>
+        </div>
       </div>
 
       <!-- EXTERNAL DATABASE CONNECTION & DISCOVERY WIZARD -->
@@ -1183,13 +1403,13 @@
             <div>
               <label class="form-label" for="ext-engine" style="font-weight: 700; color: var(--text-main);">Motor de Base de Datos:</label>
               <select id="ext-engine" class="form-input" style="width: 100%; font-weight: 700; color: var(--pastel-blue-text); background: var(--pastel-blue-bg);" onchange="onEngineChange()">
-                <option value="mysql">🐬 MySQL Online (Puerto 10283 / 3306)</option>
+                <option value="mysql">🐬 MySQL Online / Aiven Cloud (Puerto 24555 / 3306)</option>
                 <option value="postgres">🐘 Google Cloud SQL PostgreSQL (Puerto 5432)</option>
               </select>
             </div>
             <div>
               <label class="form-label" for="ext-host" style="font-weight: 700; color: var(--text-main);">Host / IP / Nombre Conexión GCP:</label>
-              <input type="text" id="ext-host" class="form-input" style="width: 100%; font-family: monospace; font-size: 0.84rem;" value="" placeholder="ej. 34.71.91.85 ó agentspace-demos-466121:us-central1:postgresql-example">
+              <input type="text" id="ext-host" class="form-input" style="width: 100%; font-family: monospace; font-size: 0.84rem;" value="" placeholder="ej. mysql-...aivencloud.com ó 34.71.91.85">
             </div>
           </div>
 
@@ -1198,11 +1418,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1.5fr 1.5fr; gap: 0.75rem;">
               <div>
                 <label class="form-label" for="ext-port" style="font-weight: 700; color: var(--text-main);">Puerto:</label>
-                <input type="number" id="ext-port" class="form-input" style="width: 100%; text-align: center; font-family: monospace;" value="" placeholder="5432 / 10283">
+                <input type="number" id="ext-port" class="form-input" style="width: 100%; text-align: center; font-family: monospace;" value="" placeholder="24555 / 5432">
               </div>
               <div>
                 <label class="form-label" for="ext-db" style="font-weight: 700; color: var(--text-main);">Base de Datos:</label>
-                <input type="text" id="ext-db" class="form-input" style="width: 100%;" value="" placeholder="ej. bdanita / postgres">
+                <input type="text" id="ext-db" class="form-input" style="width: 100%;" value="" placeholder="ej. bdcomercial2 / bdanita">
               </div>
               <div>
                 <label class="form-label" for="ext-schema" style="font-weight: 700; color: var(--text-main);">Esquema(s) / Schema(s):</label>
@@ -1256,13 +1476,409 @@
       </div>
     </section>
 
+    <!-- 9B. KNOWLEDGE STUDIO (L400): PDF -> OKF VISUAL PIPELINE + MULTI-PRODUCTO GCP + SDP + INSIGHTS GRAPH -->
+    <section id="pane-knowledge-studio" class="tab-content-pane">
+      <!-- HEADER COMPACTO & EXPLICATIVO (COLORES PASTEL GOOGLE CLOUD) -->
+      <div class="pastel-card" style="background: linear-gradient(135deg, #e8f0fe 0%, #ffffff 48%, #e6f4ea 100%); border: 1.5px solid var(--gcp-pastel-blue-border); border-top: 4px solid var(--gcp-blue); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 0.9rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="max-width: 720px;">
+            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+              <span class="stat-metric-badge badge-blue" style="font-weight: 800; font-size: 0.66rem;">✨ L400 Knowledge Studio</span>
+              <span class="stat-metric-badge badge-emerald" style="font-weight: 700; font-size: 0.66rem;">Open Knowledge Format (OKF v0.2)</span>
+              <span class="stat-metric-badge" style="background: var(--gcp-pastel-yellow-bg); color: var(--gcp-pastel-yellow-text); border: 1px solid var(--gcp-pastel-yellow-border); font-weight: 700; font-size: 0.66rem;">🛡️ Enmascaramiento Cloud DLP</span>
+            </div>
+            <h2 style="font-size: 1.26rem; font-weight: 800; color: var(--text-main); margin: 0;">
+              🧠 Knowledge Studio: <span style="color: var(--gcp-blue);">PDF → OKF</span> &amp; Escáner Multi-Producto
+            </h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0 0; line-height: 1.4;">
+              Convierte <strong>PDFs, DOCX, CSV o Markdown</strong> en archivos <strong>OKF v0.2</strong> (<code>/OKF/glossary</code>) paso a paso, escanea <strong>todos los productos GCP</strong> (no solo BigQuery) y visualiza el <strong>grafo de relaciones</strong> listo para <strong>Knowledge Catalog</strong>.
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+            <button type="button" id="ks-btn-sync-catalog" class="btn-primary" style="font-size: 0.78rem; padding: 0.52rem 1rem; background: #34A853; border-color: #34A853; font-weight: 700;" onclick="ksSyncAllToCatalog();">
+              📥 Indexar TODO en Knowledge Catalog
+            </button>
+          </div>
+        </div>
+        <div id="ks-sync-banner" style="display: none; margin-top: 0.7rem;"></div>
+      </div>
+
+      <!-- 4 PESTAÑAS CLARAS CON SUBTÍTULO -->
+      <div class="ks-subtabs-bar" role="tablist" aria-label="Flujos de Knowledge Studio">
+        <button type="button" class="btn-secondary ks-subtab-btn ks-tab-active" data-ks-tab="pdf_okf" onclick="ksSwitchSubtab('pdf_okf')">
+          <span>📄 1. PDF → OKF <small style="opacity:0.8;font-weight:500;">(Gráfico)</small></span>
+          <span id="ks-glossary-count-badge" class="ks-pill-counter">0</span>
+        </button>
+        <button type="button" class="btn-secondary ks-subtab-btn" data-ks-tab="coverage" onclick="ksSwitchSubtab('coverage')">
+          <span>☁️ 2. Escanear TODO GCP &amp; SDP</span>
+          <span id="ks-coverage-count-badge" class="ks-pill-counter">—</span>
+        </button>
+        <button type="button" class="btn-secondary ks-subtab-btn" data-ks-tab="insights" onclick="ksSwitchSubtab('insights')">
+          <span>🕸️ 3. Grafo Insights (Joins)</span>
+          <span id="ks-insights-count-badge" class="ks-pill-counter">—</span>
+        </button>
+        <button type="button" class="btn-secondary ks-subtab-btn" data-ks-tab="okf" onclick="ksSwitchSubtab('okf')">
+          <span>📦 4. Bundle OKF &amp; Terraform</span>
+          <span id="ks-docs-count-badge" class="ks-pill-counter">0</span>
+        </button>
+        <button type="button" class="btn-secondary ks-subtab-btn" data-ks-tab="semantic" onclick="ksSwitchSubtab('semantic')" style="background: #faf5ff; color: #6b21a8; border-color: #e9d5ff;">
+          <span>🔎 5. Probar Semántica <small style="opacity:0.85;font-weight:500;">(Vertex AI)</small></span>
+        </button>
+      </div>
+
+      <!-- ====================================================================
+           TAB 1 (DEFAULT HERO): PDF -> MARKDOWN -> SPLIT -> /OKF/glossary
+           Replica interactivamente el diagrama L400 "Glossary: Parsing"
+           ==================================================================== -->
+      <div id="ks-panel-pdf_okf">
+        <!-- DIAGRAMA INTERACTIVO SVG (estilo L400 slide "Glossary: Parsing") -->
+        <div class="pastel-card" style="background: #ffffff; border: 1.5px solid var(--gcp-pastel-blue-border); border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.95rem; box-shadow: 0 4px 16px rgba(66,133,244,0.06);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
+            <div>
+              <h3 style="font-size: 1.08rem; font-weight: 800; margin: 0; color: #202124; letter-spacing: -0.01em;">
+                Glossary &amp; PDF: <span style="color: #4285F4;">Parsing → Open Knowledge Format</span>
+              </h3>
+              <p id="ks-diagram-status-text" style="font-size: 0.74rem; color: var(--text-muted); margin: 0.12rem 0 0 0;">
+                👆 Sube un PDF/DOCX/CSV abajo o elige un PDF real de tu Cloud Storage. Haz clic en cualquier nodo del gráfico para ver su resultado.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn-secondary" style="font-size: 0.72rem; padding: 0.32rem 0.7rem; background: #faf5ff; color: #6b21a8; border-color: #d8b4fe; font-weight: 700;" onclick="ksSwitchSubtab('semantic')">
+                🔎 Probar búsqueda semántica
+              </button>
+              <button type="button" class="btn-secondary" style="font-size: 0.72rem; padding: 0.32rem 0.65rem; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border-color: var(--gcp-pastel-green-border); font-weight: 700;" onclick="ksSyncGlossaryToCatalog()">
+                🔄 Enviar al Glosario KC
+              </button>
+              <a id="ks-btn-dl-okf-glossary" href="/api/knowledge-studio/glossary/download-zip" class="btn-primary" style="font-size: 0.72rem; padding: 0.34rem 0.75rem; text-decoration: none; background: #4285F4; border-color: #4285F4;">
+                ⬇️ Descargar <code>/OKF/glossary.zip</code>
+              </a>
+              <button type="button" class="btn-secondary" style="font-size: 0.7rem; padding: 0.3rem 0.55rem; color: var(--gcp-pastel-red-text); border-color: var(--gcp-pastel-red-border); background: var(--gcp-pastel-red-bg);" onclick="ksClearGlossaryTerms()" title="Limpiar términos actuales">
+                🧹 Limpiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG del flujo PDF -> pdf-to-markdown -> Markdown -> Term & Definition -> glossary-to-okf -> /OKF/glossary -->
+          <div id="ks-pipeline-svg-host" style="width: 100%; overflow-x: auto; padding: 0.2rem 0;"></div>
+        </div>
+
+        <!-- ZONA DE ACCIÓN SIMPLE: ARRASTRAR PDF O ELEGIR PDF REAL DE CLOUD STORAGE -->
+        <div class="ks-upload-grid" style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 0.9rem; margin-bottom: 0.95rem;">
+          <!-- Caja A: Drag & Drop desde tu PC -->
+          <div id="ks-dropzone" class="ks-dropzone">
+            <div style="font-size: 1.9rem; line-height: 1; margin-bottom: 0.35rem;">📕 ➔ 📦</div>
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--gcp-pastel-blue-text);">
+              Sube o arrastra tu archivo PDF / DOCX / CSV / MD aquí
+            </div>
+            <div style="font-size: 0.73rem; color: var(--text-muted); margin: 0.22rem 0 0.65rem 0;">
+              También acepta <code>.json</code> (incluido <code>insights_final.json</code>), <code>.yaml</code>, <code>.txt</code> o <code>.zip</code> OKF (máx. 15 MB)
+            </div>
+            <input type="file" id="ks-glossary-file-input" accept=".pdf,.docx,.md,.markdown,.txt,.csv,.tsv,.json,.yaml,.yml,.zip" style="display: none;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; align-items: center;">
+              <button type="button" id="ks-btn-pick-pdf" class="btn-primary" style="font-size: 0.79rem; padding: 0.48rem 1.05rem; background: #4285F4; border-color: #4285F4; font-weight: 700;" onclick="document.getElementById('ks-glossary-file-input').click()">
+                📂 Elegir archivo y generar OKF
+              </button>
+              <button type="button" class="btn-secondary" style="font-size: 0.74rem; padding: 0.44rem 0.8rem; background: var(--gcp-pastel-yellow-bg); color: var(--gcp-pastel-yellow-text); border-color: var(--gcp-pastel-yellow-border); font-weight: 700;" onclick="ksRunSampleGlossaryDemo()">
+                ✨ Probar con ejemplo (1 clic)
+              </button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 0.65rem; font-size: 0.72rem; color: var(--text-muted);">
+              <label style="display: inline-flex; align-items: center; gap: 0.3rem;">
+                Dominio:
+                <select id="ks-glossary-domain" class="form-input" style="padding: 0.16rem 0.4rem; font-size: 0.71rem; width: auto; background: #fff;">
+                  <option value="general">General</option>
+                  <option value="finanzas">Finanzas / KPIs</option>
+                  <option value="ventas">Ventas / RevOps</option>
+                  <option value="clientes">Clientes / CRM</option>
+                  <option value="operaciones">Operaciones</option>
+                  <option value="compliance">Compliance / SOP</option>
+                </select>
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                <input type="checkbox" id="ks-glossary-dlp-check" checked> 🛡️ Enmascarar PII (Cloud DLP)
+              </label>
+            </div>
+          </div>
+
+          <!-- Caja B: PDFs y Docs REALES ya detectados en Cloud Storage (1 clic -> OKF) -->
+          <div class="pastel-card" style="background: linear-gradient(135deg, #e6f4ea 0%, #ffffff 55%); border: 1.5px solid var(--gcp-pastel-green-border); border-radius: 12px; padding: 0.9rem 1.05rem; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                <span style="font-weight: 800; font-size: 0.84rem; color: var(--gcp-pastel-green-text);">🪣 Tus PDFs y Docs reales en Cloud Storage</span>
+                <button type="button" id="ks-btn-refresh-gcs-chips" class="btn-secondary" style="font-size: 0.66rem; padding: 0.16rem 0.48rem;" onclick="ksLoadGcsQuickChips(true)">🔄 Actualizar</button>
+              </div>
+              <p style="font-size: 0.71rem; color: var(--text-muted); margin: 0 0 0.5rem 0;">
+                Haz clic en cualquier archivo real de tu proyecto GCP para descargarlo, aplicar <code>pdf-to-markdown</code> + DLP y generar su <strong>OKF</strong> al instante:
+              </p>
+              <div id="ks-gcs-quick-chips" style="display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 125px; overflow-y: auto;"></div>
+            </div>
+            <details style="margin-top: 0.55rem; border-top: 1px dashed var(--gcp-pastel-green-border); padding-top: 0.45rem;">
+              <summary style="cursor: pointer; font-size: 0.72rem; font-weight: 700; color: var(--gcp-pastel-blue-text);">✍️ O pegar términos manualmente (Markdown / CSV / Texto)</summary>
+              <textarea id="ks-glossary-raw-text" class="form-input" rows="3" style="width: 100%; margin-top: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; background: #fff;" placeholder="- **ACV**: Valor anualizado de un contrato activo.&#10;- **Gross Margin**: Porcentaje de utilidad bruta."></textarea>
+              <div style="display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: 0.35rem;">
+                <button type="button" id="ks-btn-glossary-parse-text" class="btn-primary" style="font-size: 0.71rem; padding: 0.28rem 0.7rem;" onclick="ksParseGlossaryRawText()">🧩 Convertir texto → OKF</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- INSPECTOR INTERACTIVO DE RESULTADOS (Markdown / Términos / OKF / Docs ingeridos) -->
+        <div id="ks-glossary-workspace"></div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 2: COBERTURA MULTI-PRODUCTO GCP & SDP (Foto 3)
+           ==================================================================== -->
+      <div id="ks-panel-coverage" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div id="ks-coverage-kpis" style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;"></div>
+          <button type="button" id="ks-btn-scan-all" class="btn-primary" style="font-size: 0.76rem; padding: 0.42rem 0.9rem; background: #4285F4; border-color: #4285F4;" onclick="ksRunMultiproductScan();">
+            🔄 Re-escanear 7 fuentes GCP
+          </button>
+        </div>
+
+        <div id="ks-coverage-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;"></div>
+
+        <div id="ks-coverage-details" style="display: none;">
+          <!-- Explorador Cloud Storage -->
+          <div class="pastel-card" style="background: #FFFFFF; border: 1.5px solid var(--gcp-pastel-green-border); border-radius: 12px; padding: 0.95rem 1.1rem; margin-bottom: 0.95rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+              <div>
+                <h3 style="font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--gcp-pastel-green-text);">🪣 Explorador Cloud Storage (PDF, DOCX, Markdown, CSV, JSON, YAML, Parquet)</h3>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Cada archivo tiene botón directo <strong>⚡ Generar OKF</strong> o <strong>📥 Solo Ingestar</strong>.</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+                <label style="font-size: 0.73rem; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="checkbox" id="ks-gcs-only-docs" checked onchange="if (KSState.selectedBucket) ksBrowseGcsBucket(KSState.selectedBucket);">
+                  Solo documentos
+                </label>
+                <button type="button" id="ks-btn-scan-all-gcs" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.72rem; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border-color: var(--gcp-pastel-green-border); font-weight: 700;" onclick="ksScanAllGcsBuckets()">
+                  🔎 Escanear TODOS los Buckets
+                </button>
+              </div>
+            </div>
+            <div id="ks-gcs-buckets-list" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem;"></div>
+            <div id="ks-gcs-objects-container"></div>
+          </div>
+
+          <!-- Perfiles Reales SDP Discovery -->
+          <div id="ks-sdp-profiles-container" style="margin-bottom: 0.95rem;"></div>
+
+          <!-- Detalle Cloud SQL, Vertex AI, Secrets, SDP Configs & Knowledge Catalog -->
+          <div id="ks-other-products-list"></div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 3: GRAFO INSIGHTS (USAGE-BASED + INFERRED JOINS — Foto 1)
+           ==================================================================== -->
+      <div id="ks-panel-insights" style="display: none;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; background: var(--gcp-pastel-blue-bg); border: 1px solid var(--gcp-pastel-blue-border); border-radius: 10px; padding: 0.65rem 0.9rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;">
+            <label style="font-size: 0.75rem; font-weight: 600; color: var(--gcp-pastel-blue-text);">
+              Historial BQ:
+              <select id="ks-insights-days" class="form-input" style="display: inline-block; width: auto; padding: 0.22rem 0.42rem; font-size: 0.74rem; margin-left: 0.25rem;">
+                <option value="7">7 días</option>
+                <option value="30" selected>30 días</option>
+                <option value="90">90 días</option>
+              </select>
+            </label>
+            <label style="font-size: 0.73rem; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; color: var(--text-main);">
+              <input type="checkbox" id="ks-insights-live-bq" checked>
+              Incluir tablas BigQuery en vivo
+            </label>
+            <button type="button" id="ks-btn-insights-scan" class="btn-primary" style="font-size: 0.75rem; padding: 0.38rem 0.85rem;" onclick="ksRunInsightsScan()">
+              🔍 Escanear Insights (BQ + Multi-Cloud)
+            </button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+            <label class="btn-secondary" style="font-size: 0.73rem; padding: 0.34rem 0.7rem; cursor: pointer; background: #fff;">
+              📤 Importar <code>insights_final.json</code>
+              <input type="file" accept=".json" style="display: none;" onchange="ksImportInsightsFile(this)">
+            </label>
+            <a href="/api/knowledge-studio/insights/export-json" class="btn-secondary" style="font-size: 0.73rem; padding: 0.34rem 0.7rem; text-decoration: none; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border-color: var(--gcp-pastel-green-border); font-weight: 700;">
+              💾 Exportar <code>insights_final.json</code>
+            </a>
+          </div>
+        </div>
+
+        <div class="ks-split-grid">
+          <div id="ks-graph-legend" style="background: #FFFFFF; border: 1.5px solid var(--border-light); border-radius: 12px; padding: 0.85rem; box-shadow: 0 2px 10px rgba(32,33,36,0.05);"></div>
+          <div id="ks-graph-svg-wrap"></div>
+        </div>
+
+        <div id="ks-graph-inspector" style="margin-top: 0.65rem;"></div>
+        <div id="ks-graph-notes" style="margin-top: 0.35rem;"></div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 4: BUNDLE OKF v0.2 COMPLETO & TERRAFORM IaC
+           ==================================================================== -->
+      <div id="ks-panel-okf" style="display: none;">
+        <div class="pastel-card" style="background: linear-gradient(135deg, #f3e8fd 0%, #FFFFFF 55%); border: 1.5px solid #d7aefb; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1rem;">
+          <h3 style="font-size: 0.94rem; font-weight: 800; margin: 0 0 0.25rem 0; color: #7627bb;">📦 Empaquetar Context Set Completo — Open Knowledge Format (OKF v0.2)</h3>
+          <p style="font-size: 0.76rem; color: var(--text-muted); margin: 0 0 0.75rem 0;">
+            Combina tus <strong>tablas sincronizadas</strong> + <strong>PDFs/DOCX</strong> + <strong>glosario <code>/OKF/glossary</code></strong> + <strong>snapshot SDP</strong> en un paquete <code>bundle/</code> + <code>_links.yaml</code> validado y listo para publicar en <strong>Knowledge Catalog</strong>.
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; align-items: end;">
+            <div>
+              <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Context Set ID:</label>
+              <input type="text" id="ks-okf-id" class="form-input" value="enterprise-governance-context" style="width: 100%; font-family: monospace; font-size: 0.76rem;">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Título en Knowledge Catalog:</label>
+              <input type="text" id="ks-okf-title" class="form-input" value="Enterprise Data Governance Context Set" style="width: 100%; font-size: 0.76rem;">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Location:</label>
+              <select id="ks-okf-location" class="form-input" style="width: 100%; font-size: 0.76rem;">
+                <option value="us" selected>us</option>
+                <option value="us-central1">us-central1</option>
+                <option value="global">global</option>
+              </select>
+            </div>
+            <button type="button" id="ks-btn-okf-gen" class="btn-primary" style="font-size: 0.78rem; padding: 0.5rem 1rem; white-space: nowrap; background: #7627bb; border-color: #7627bb;" onclick="ksGenerateOkfBundle()">
+              ✨ Generar &amp; Validar Bundle OKF
+            </button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.6rem; font-size: 0.74rem;">
+            <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+              <input type="checkbox" id="ks-okf-inc-tables" checked> Tablas sincronizadas (<code>Table Context</code>)
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+              <input type="checkbox" id="ks-okf-inc-docs" checked> PDFs / DOCX ingeridos
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+              <input type="checkbox" id="ks-okf-inc-glossary" checked> Glosario <code>/OKF/glossary</code>
+            </label>
+            <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+              <input type="checkbox" id="ks-okf-inc-mp" checked> Snapshot Multi-Producto &amp; SDP
+            </label>
+          </div>
+        </div>
+
+        <div id="ks-okf-output" style="margin-bottom: 1rem;"></div>
+
+        <!-- Terraform IaC declarativo (Platform CE GitOps) -->
+        <div class="pastel-card" style="background: #FFFFFF; border: 1.5px solid var(--gcp-pastel-green-border); border-radius: 12px; padding: 0.95rem 1.15rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <h3 style="font-size: 0.88rem; font-weight: 700; margin: 0; color: var(--gcp-pastel-green-text);">🏗️ Terraform IaC Declarativo (Platform CE · GitOps)</h3>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Habilita <code>secretmanager.googleapis.com</code> (corrige alerta roja en SDP), Entry Group en Knowledge Catalog e IAM <code>roles/dataplex.contentUser</code>.</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+              <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.72rem; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border-color: var(--gcp-pastel-green-border); font-weight: 700;" onclick="ksLoadTerraformIac()">
+                🔄 Ver HCL (.tf)
+              </button>
+              <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.72rem;" onclick="ksCopyTerraformIac()">
+                📋 Copiar .tf
+              </button>
+            </div>
+          </div>
+          <pre id="ks-terraform-code" style="display: none; margin-top: 0.65rem; background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.8rem; font-size: 0.71rem; line-height: 1.45; max-height: 290px; overflow: auto; font-family: 'JetBrains Mono', monospace;"></pre>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 5: PRUEBA EN VIVO DE BÚSQUEDA SEMÁNTICA (Vertex AI Embeddings)
+           Demuestra Sin OKF vs. Con OKF con similitud vectorial real (768 dims)
+           ==================================================================== -->
+      <div id="ks-panel-semantic" style="display: none;">
+        <div class="pastel-card" style="background: linear-gradient(135deg, #faf5ff 0%, #ffffff 50%, #e8f0fe 100%); border: 1.5px solid #e9d5ff; border-top: 4px solid #9333ea; border-radius: 14px; padding: 1.05rem 1.25rem; margin-bottom: 0.95rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.7rem;">
+            <div>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+                <span class="stat-metric-badge" style="background: #faf5ff; color: #6b21a8; border: 1px solid #d8b4fe; font-weight: 800; font-size: 0.66rem;">🧠 Vertex AI Embeddings</span>
+                <span class="stat-metric-badge badge-emerald" style="font-weight: 700; font-size: 0.66rem;">⚖️ Prueba Sin OKF vs. Con OKF</span>
+                <span id="ks-sem-engine-badge" class="stat-metric-badge badge-blue" style="font-weight: 700; font-size: 0.66rem;">Listo para probar</span>
+              </div>
+              <h3 style="font-size: 1.08rem; font-weight: 800; margin: 0; color: #202124;">
+                🔎 Prueba de Búsqueda Semántica sobre tu PDF (<span style="color: #9333ea;">/OKF/glossary</span>)
+              </h3>
+              <p style="font-size: 0.77rem; color: var(--text-muted); margin: 0.2rem 0 0 0; line-height: 1.4;">
+                Escribe una pregunta <strong>con tus propias palabras</strong> (sin usar el título exacto ni el nombre de la tabla) para comprobar cómo <strong>Vertex AI</strong> encuentra la ficha OKF, su fórmula SQL, las tablas de BigQuery y los joins verificados. También funciona directo en el <strong>💬 Asistente (Chat)</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <input
+              type="text"
+              id="ks-semantic-query-input"
+              class="form-input"
+              maxlength="500"
+              placeholder="Ej: ¿Cuánto gasta una persona cada vez que compra?  o  ¿Qué significa AOV?"
+              style="flex: 1; min-width: 260px; background: #ffffff; border: 1.5px solid #d8b4fe; font-size: 0.85rem; padding: 0.56rem 0.85rem; border-radius: 10px;"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();ksRunSemanticSearch();}"
+            >
+            <button
+              type="button"
+              id="ks-btn-semantic-search"
+              class="btn-primary"
+              style="background: #9333ea; border-color: #9333ea; font-size: 0.82rem; padding: 0.56rem 1.15rem; font-weight: 700; border-radius: 10px;"
+              onclick="ksRunSemanticSearch()"
+            >
+              🔎 Buscar con Embeddings
+            </button>
+          </div>
+
+          <div style="margin-top: 0.65rem;">
+            <div style="font-size: 0.7rem; font-weight: 700; color: #6b21a8; margin-bottom: 0.3rem;">
+              ✨ Preguntas trampa (1 clic — sin usar las palabras exactas del título):
+            </div>
+            <div id="ks-semantic-chips" style="display: flex; flex-wrap: wrap; gap: 0.38rem;"></div>
+          </div>
+        </div>
+
+        <div id="ks-semantic-results"></div>
+      </div>
+    </section>
+
     <!-- 10. LOOKER SEMANTIC LAYER & METRIC GOVERNANCE PANE -->
     <section id="pane-looker" class="tab-content-pane">
       <div style="margin-bottom: 1.25rem;">
-        <h2 style="font-size: 1.2rem; font-weight: 700;">📊 Gobernanza Semántica de Looker & Catálogo de Métricas de Negocio</h2>
+        <h2 style="font-size: 1.2rem; font-weight: 700;">📊 Gobernanza Semántica LookML & Catálogo de Métricas de Negocio</h2>
         <p style="font-size: 0.82rem; color: var(--text-muted);">
-          Gobernanza oficial de métricas (MRR, Margen, Churn, CAC), dimensiones LookML y linaje hacia tableros ejecutivos y agentes de IA.
+          Genera modelos LookML gobernados (<code>.view.lkml</code> y <code>.model.lkml</code>) con protección <code>required_access_grants</code> para columnas PII y gobierna métricas oficiales (MRR, Margen, Churn, LTV).
         </p>
+      </div>
+
+      <!-- INTERACTIVE LOOKML GENERATOR STUDIO -->
+      <div class="pastel-card" style="margin-bottom: 1.35rem; border-top: 4px solid var(--gcp-blue);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
+          <div>
+            <h3 style="font-size: 1.02rem; font-weight: 700; margin: 0;">🛠️ Generador Interactivo de Modelos LookML (BigQuery & MySQL)</h3>
+            <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem;">
+              Selecciona cualquier tabla gobernada del catálogo para generar automáticamente dimensiones, medidas y restricciones de acceso PII.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" style="font-size: 0.76rem;" onclick="copyActiveLookMLCode()">📋 Copiar LookML</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.76rem;" onclick="downloadActiveLookMLFile()">⬇️ Descargar .lkml</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.85rem;">
+          <select id="looker-asset-select" class="form-input" style="flex: 1; min-width: 280px; font-weight: 600;" onchange="generateLookMLInStudio(this.value)">
+            <option value="">Cargando activos gobernados...</option>
+          </select>
+          <button type="button" class="btn-primary" onclick="generateLookMLInStudio(document.getElementById('looker-asset-select').value)">
+            ⚡ Generar LookML
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 0.45rem; margin-bottom: 0.6rem; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="lookml-tab-view" class="catalog-cloud-pill active" onclick="switchLookMLCodeTab('view')">📄 Vista (.view.lkml)</button>
+          <button type="button" id="lookml-tab-model" class="catalog-cloud-pill" onclick="switchLookMLCodeTab('model')">🧩 Modelo & Explore (.model.lkml)</button>
+          <span id="lookml-studio-meta" class="stat-metric-badge badge-blue" style="margin-left: auto;">Listo para generar</span>
+        </div>
+
+        <pre id="lookml-studio-code" class="lookml-code-viewer"># Selecciona una tabla gobernada para generar su vista y modelo LookML...</pre>
+      </div>
+
+      <div style="margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin: 0;">📈 Métricas Semánticas Certificadas en Capa Looker</h3>
+        <button type="button" class="btn-secondary" style="font-size: 0.76rem;" onclick="loadLookerMetrics()">🔄 Actualizar Métricas</button>
       </div>
 
       <div class="card-grid" id="looker-metrics-grid">
@@ -1355,8 +1971,8 @@
             </div>
           </div>
           <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
-            <span class="stat-metric-badge badge-emerald" title="Google Cloud BigQuery Conectado">● GCP BigQuery (Conectado)</span>
-            <span class="stat-metric-badge badge-emerald" title="On-Premises MySQL / Postgres Conectado">● On-Premises (Conectado)</span>
+            <span id="catalog-badge-gcp" class="stat-metric-badge badge-amber" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')" title="Estado Google Cloud BigQuery">○ GCP BigQuery (Desconectado)</span>
+            <span id="catalog-badge-onprem" class="stat-metric-badge badge-amber" style="cursor: pointer;" onclick="navigateToTab('pane-connectors')" title="Estado On-Premises MySQL / Postgres">○ On-Premises (Desconectado)</span>
             <span class="stat-metric-badge badge-gray" style="opacity: 0.65; cursor: not-allowed;" title="AWS Deshabilitado">🔒 AWS Redshift (Deshabilitado)</span>
             <span class="stat-metric-badge badge-gray" style="opacity: 0.65; cursor: not-allowed;" title="Azure Deshabilitado">🔒 Azure Synapse (Deshabilitado)</span>
           </div>
@@ -1368,54 +1984,79 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem;">
           <strong style="font-size: 0.85rem; color: var(--text-main);">🔍 Filtrar por Nube / Motor de Origen:</strong>
           <div style="font-size: 0.72rem; color: var(--text-muted);">
-            <em>Fuentes activas: Google Cloud Platform y On-Premises (MySQL / Cloud SQL Postgres)</em>
+            <em>Alcance estricto: Solo se muestran tablas sincronizadas desde Conectores & Discovery</em>
           </div>
         </div>
 
         <!-- Visual Cloud Filter Pills (AWS & Azure Disabled) -->
-        <div class="cloud-pills-filter-bar" style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.85rem;">
+        <div class="cloud-pills-filter-bar" style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.65rem;">
           <button type="button" class="catalog-cloud-pill active" data-cloud="all" onclick="selectCatalogCloudFilter('all', this)">
-            <span>🌟 Todas Conectadas (GCP & On-Prem)</span>
+            <span>🌟 Todas Sincronizadas (GCP &amp; On-Prem)</span>
           </button>
           <button type="button" class="catalog-cloud-pill" data-cloud="GCP" onclick="selectCatalogCloudFilter('GCP', this)">
-            <span>☁️ Google Cloud (BigQuery)</span>
+            <span>☁️ Google Cloud (Multi-Producto)</span>
           </button>
           <button type="button" class="catalog-cloud-pill" data-cloud="On-Premises" onclick="selectCatalogCloudFilter('On-Premises', this)">
             <span>🏢 On-Premises (MySQL / Postgres)</span>
           </button>
-          <button type="button" class="catalog-cloud-pill disabled-pill" data-cloud="AWS" onclick="handleDisabledCloudClick('AWS')" title="Opción deshabilitada: Actualmente solo hemos conectado GCP y On-Premise">
+          <button type="button" class="catalog-cloud-pill disabled-pill" data-cloud="AWS" onclick="handleDisabledCloudClick('AWS')" title="Opción deshabilitada: Actualmente solo se conectan GCP y On-Premise">
             <span>🔒 🔶 AWS Redshift (Deshabilitado)</span>
           </button>
-          <button type="button" class="catalog-cloud-pill disabled-pill" data-cloud="Azure" onclick="handleDisabledCloudClick('Azure')" title="Opción deshabilitada: Actualmente solo hemos conectado GCP y On-Premise">
+          <button type="button" class="catalog-cloud-pill disabled-pill" data-cloud="Azure" onclick="handleDisabledCloudClick('Azure')" title="Opción deshabilitada: Actualmente solo se conectan GCP y On-Premise">
             <span>🔒 🔷 Azure Synapse (Deshabilitado)</span>
+          </button>
+          <button type="button" class="btn-secondary" style="margin-left: auto; font-size: 0.72rem; padding: 0.28rem 0.7rem; background: var(--gcp-pastel-green-bg); color: var(--gcp-pastel-green-text); border-color: var(--gcp-pastel-green-border); font-weight: 700;" onclick="navigateToTab('pane-knowledge-studio')">
+            🧠 Escanear PDFs / GCS / Vertex AI
           </button>
         </div>
 
+        <!-- Visual Service Filter Pills (Multi-Producto Knowledge Studio) -->
+        <div class="ks-service-filter-bar" id="catalog-service-pills" style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem;">
+          <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-right: 0.2rem;">Producto:</span>
+          <button type="button" class="ks-service-pill active" data-service="all" onclick="selectCatalogServiceFilter('all', this)">Todos</button>
+          <button type="button" class="ks-service-pill" data-service="bigquery" onclick="selectCatalogServiceFilter('bigquery', this)">📊 BigQuery</button>
+          <button type="button" class="ks-service-pill" data-service="gcs" onclick="selectCatalogServiceFilter('gcs', this)">🪣 Cloud Storage</button>
+          <button type="button" class="ks-service-pill" data-service="docs" onclick="selectCatalogServiceFilter('docs', this)">📄 PDF / OKF Docs</button>
+          <button type="button" class="ks-service-pill" data-service="sql" onclick="selectCatalogServiceFilter('sql', this)">🐘 SQL / Cloud SQL</button>
+          <button type="button" class="ks-service-pill" data-service="vertex" onclick="selectCatalogServiceFilter('vertex', this)">🤖 Vertex AI</button>
+          <button type="button" class="ks-service-pill" data-service="secrets" onclick="selectCatalogServiceFilter('secrets', this)">🔐 Secrets (Meta)</button>
+          <button type="button" class="ks-service-pill" data-service="kc" onclick="selectCatalogServiceFilter('kc', this)">📚 KC Entry Groups</button>
+        </div>
+
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-          <div style="flex: 1; min-width: 250px;">
-            <input type="text" id="catalog-search-input" class="form-input" style="width: 100%;" placeholder="🔍 Buscar por tabla, columna, descripción o dominio...">
+          <div style="flex: 1; min-width: 220px;">
+            <input type="text" id="catalog-search-input" class="form-input" style="width: 100%;" placeholder="🔍 Buscar por tabla, bucket, PDF/OKF, columna, dataset o dominio...">
           </div>
-          <select id="filter-cloud" class="form-input" style="min-width: 230px;" onchange="onCatalogCloudSelectChange(this.value)">
-            <option value="all">🌟 Todas las Conectadas (GCP & On-Prem)</option>
-            <option value="GCP">☁️ Google Cloud Platform [Conectado]</option>
+          <select id="filter-project" class="form-input" style="min-width: 190px;" onchange="onCatalogProjectSelectChange(this.value)">
+            <option value="all" selected>☁️ Todos los Sincronizados</option>
+          </select>
+          <select id="filter-cloud" class="form-input" style="min-width: 210px;" onchange="onCatalogCloudSelectChange(this.value)">
+            <option value="all">🌟 Todas las Conectadas (GCP &amp; On-Prem)</option>
+            <option value="GCP">☁️ Google Cloud Platform [Multi-Producto]</option>
             <option value="On-Premises">🏢 On-Premises (MySQL / Postgres) [Conectado]</option>
             <option value="AWS" disabled style="color: #94a3b8; background: #f8fafc;">🔶 Amazon Web Services (AWS) [🔒 Deshabilitado]</option>
             <option value="Azure" disabled style="color: #94a3b8; background: #f8fafc;">🔷 Microsoft Azure [🔒 Deshabilitado]</option>
           </select>
-          <select id="filter-domain" class="form-input" style="min-width: 170px;" onchange="onCatalogDomainSelectChange(this.value)">
+          <select id="filter-domain" class="form-input" style="min-width: 165px;" onchange="onCatalogDomainSelectChange(this.value)">
             <option value="all">Todos los Dominios</option>
             <option value="clientes">Clientes y Fidelización</option>
             <option value="finanzas">Finanzas y Facturación</option>
             <option value="operaciones">Operaciones y Logística</option>
             <option value="ventas">Ventas y Omnicanalidad</option>
+            <option value="ia_rag">IA / RAG / Docs &amp; Vertex</option>
+            <option value="compliance">Compliance &amp; Secrets</option>
           </select>
           <button class="btn-primary" onclick="openCreateTermModal()">+ Glosario</button>
         </div>
       </div>
 
+      <div id="catalog-results-summary" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;"></div>
+
       <div class="card-grid" id="assets-grid">
         <!-- Asset Cards Rendered by catalog.js -->
       </div>
+
+      <div id="catalog-pagination-bar" style="display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.25rem; align-items: center;"></div>
     </section>
 
     <!-- 13. METADATA MANAGEMENT & TAGGING PANE (KNOWLEDGE CATALOG & SDP) -->
@@ -1423,7 +2064,7 @@
       <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
         <div style="flex: 1; min-width: 280px;">
           <label class="form-label" for="tagging-asset-select" style="font-weight: 700; color: var(--pastel-blue-text);">
-            🎯 Seleccionar Activo a Gobernar y Etiquetar (MySQL / BigQuery):
+            🎯 Seleccionar Activo a Gobernar y Etiquetar (BigQuery / MySQL):
           </label>
           <select id="tagging-asset-select" class="form-input" style="width: 100%; font-weight: 600;" onchange="loadAssetTags(this.value)">
             <!-- Asset options dynamically loaded -->
@@ -1432,7 +2073,7 @@
 
         <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
           <button class="btn-secondary" onclick="document.getElementById('registered-tag-templates-modal').style.display='flex'">
-            📋 Ver Plantillas Registradas (Tag Templates)
+            📋 Ver Plantillas & Aspect Types (Dataplex)
           </button>
         </div>
       </div>
@@ -1446,18 +2087,18 @@
     </div>
   </div>
 
-  <!-- MODAL: Ver Plantillas Registradas de Knowledge Catalog -->
+  <!-- MODAL: Ver Plantillas Registradas de Knowledge Catalog & Dataplex Aspect Types -->
   <div id="registered-tag-templates-modal" class="modal-backdrop" style="display: none;">
-    <div class="modal-card" style="max-width: 680px;">
+    <div class="modal-card" style="max-width: 720px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="color: var(--text-main); font-size: 1.15rem; font-weight: 700;">📋 Plantillas Oficiales de Knowledge Catalog (Tag Templates)</h3>
+        <h3 style="color: var(--text-main); font-size: 1.15rem; font-weight: 700;">📋 Plantillas & Aspect Types de Dataplex Universal Catalog</h3>
         <button class="btn-secondary" onclick="closeAllModals()" style="padding: 0.2rem 0.5rem;">✕</button>
       </div>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">
-        Plantillas registradas en <code>projects/agentspace-demos-466121/locations/us-central1/tagTemplates</code>:
+        Aspect Types en vivo desde <code id="tag-templates-project-path">projects/gobiernodatos/locations/global/aspectTypes</code> y Tag Templates de gobierno:
       </p>
 
-      <div id="tag-templates-catalog-list" style="margin-top: 1rem; max-height: 380px; overflow-y: auto;">
+      <div id="tag-templates-catalog-list" style="margin-top: 1rem; max-height: 400px; overflow-y: auto;">
         <!-- Injected by tagging.js -->
       </div>
 
@@ -1471,7 +2112,7 @@
   <div id="metadata-modal" class="modal-backdrop" style="display: none;">
     <div class="modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 id="modal-asset-title" style="color: var(--text-main); font-size: 1.15rem; font-weight: 700;">Editar Metadatos</h3>
+        <h3 id="metadata-modal-title" style="color: var(--text-main); font-size: 1.15rem; font-weight: 700;">Editar Metadatos</h3>
         <button class="btn-secondary" onclick="closeAllModals()" style="padding: 0.2rem 0.5rem;">✕</button>
       </div>
 
@@ -1501,6 +2142,86 @@
           <button class="btn-secondary" onclick="closeAllModals()">Cancelar</button>
           <button class="btn-primary" onclick="saveMetadataEdits()">💾 Guardar en Catálogo</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Detalle Técnico de Esquema / LookML -->
+  <div id="asset-detail-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card" style="max-width: 780px; border-top: 4px solid var(--gcp-blue);">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <h3 id="modal-asset-title" style="color: var(--text-main); font-size: 1.12rem; font-weight: 700; margin: 0;">Detalle Técnico del Activo</h3>
+        <button class="btn-secondary" onclick="closeAllModals()" style="padding: 0.2rem 0.55rem;">✕</button>
+      </div>
+      <div id="modal-asset-body" style="margin-top: 1rem; max-height: 70vh; overflow-y: auto;"></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+        <button class="btn-primary" onclick="closeAllModals()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SQL Dry Run & FinOps / PII Validator -->
+  <div id="sql-dryrun-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card" style="max-width: 740px; border-top: 4px solid var(--gcp-green);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="color: var(--text-main); font-size: 1.12rem; font-weight: 700; margin: 0;">⚡ BigQuery SQL Dry Run & Guardrail de Gobierno</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.15rem 0 0;">Estima bytes escaneados, costo USD y valida Zero-PII Exposure sin ejecutar carga real.</p>
+        </div>
+        <button class="btn-secondary" onclick="closeAllModals()" style="padding: 0.2rem 0.55rem;">✕</button>
+      </div>
+
+      <div style="margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <label class="form-label" for="sql-dryrun-project" style="font-weight: 700;">Proyecto GCP:</label>
+          <input type="text" id="sql-dryrun-project" class="form-input" style="width: 100%; font-family: 'JetBrains Mono', monospace;" value="gobiernodatos">
+        </div>
+        <div>
+          <label class="form-label" for="sql-dryrun-textarea" style="font-weight: 700;">Consulta SQL (Solo lectura SELECT / WITH):</label>
+          <textarea id="sql-dryrun-textarea" rows="5" class="form-input" style="width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;"></textarea>
+        </div>
+        <div id="sql-dryrun-results"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+          <button class="btn-secondary" onclick="closeAllModals()">Cerrar</button>
+          <button class="btn-primary" onclick="executeModalSqlDryRun()">▶ Ejecutar Dry Run en BigQuery</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Agregar Término al Glosario de Negocio -->
+  <div id="create-glossary-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card" style="max-width: 560px; border-top: 4px solid var(--gcp-yellow);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: var(--text-main); font-size: 1.1rem; font-weight: 700; margin: 0;">📖 Nuevo Término en Glosario de Negocio</h3>
+        <button class="btn-secondary" onclick="closeAllModals()" style="padding: 0.2rem 0.55rem;">✕</button>
+      </div>
+      <form id="create-glossary-form" onsubmit="submitCreateGlossaryTerm(event)" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.8rem;">
+        <div>
+          <label class="form-label" for="glossary-term-input" style="font-weight: 700;">Término Oficial:</label>
+          <input type="text" id="glossary-term-input" class="form-input" style="width: 100%;" required placeholder="Ej. Customer Lifetime Value (LTV)">
+        </div>
+        <div>
+          <label class="form-label" for="glossary-domain-input" style="font-weight: 700;">Dominio de Negocio:</label>
+          <select id="glossary-domain-input" class="form-input" style="width: 100%;">
+            <option value="Clientes y Fidelización">Clientes y Fidelización</option>
+            <option value="Finanzas y Facturación">Finanzas y Facturación</option>
+            <option value="Ventas y Omnicanalidad">Ventas y Omnicanalidad</option>
+            <option value="Operaciones y Logística">Operaciones y Logística</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="glossary-definition-input" style="font-weight: 700;">Definición Gobernada:</label>
+          <textarea id="glossary-definition-input" rows="3" class="form-input" style="width: 100%;" required placeholder="Definición oficial, fórmula y reglas de negocio..."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+          <button type="button" class="btn-secondary" onclick="closeAllModals()">Cancelar</button>
+          <button type="submit" class="btn-primary">💾 Guardar en Glosario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: Configurar Proyecto GCP y Despliegue Serverless (Google Cloud & Pastel UI) -->
   <div id="gcp-config-modal" class="modal-backdrop" style="display: none;">
     <div class="modal-card" style="max-width: 650px; border-top: 4px solid var(--gcp-pastel-blue-border);">
@@ -1563,66 +2284,130 @@
     </div>
   </div>
 
+  <!-- Modal: Detalle de Cuota, Regiones y Terraform IaC -->
+  <div id="quota-detail-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="quota-detail-title">
+    <div class="modal-card qd-modal-card">
+      <div class="qd-modal-header">
+        <div style="min-width: 0;">
+          <h3 id="quota-detail-title" style="font-size: 1.08rem; font-weight: 800; color: var(--gcp-dark-navy); line-height: 1.3;">Detalle de Cuota GCP</h3>
+          <div id="quota-detail-subtitle" class="qd-modal-subtitle"></div>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeQuotaDetailModal()" aria-label="Cerrar detalle">✕</button>
+      </div>
+      <div id="quota-detail-body" class="qd-modal-body"></div>
+      <div id="quota-detail-footer" class="qd-modal-footer"></div>
+    </div>
+  </div>
+
   <!-- Modal: Solicitar Aumento de Cuota GCP -->
-  <div id="quota-increase-modal" class="modal-overlay" style="display: none;">
-    <div class="modal-card" style="max-width: 500px;">
+  <div id="quota-increase-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="quota-modal-title">
+    <div class="modal-card qm-modal-card">
       <div class="modal-header">
-        <h3 id="quota-modal-title" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">Solicitud de Ampliación de Cuota GCP</h3>
-        <button type="button" class="btn-icon" onclick="closeQuotaModal()">✕</button>
+        <div style="min-width: 0;">
+          <h3 id="quota-modal-title" style="font-size: 1.08rem; font-weight: 800; color: var(--gcp-dark-navy);">Solicitar aumento de cuota GCP</h3>
+          <div id="quota-modal-subtitle" class="qd-modal-subtitle"></div>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeQuotaModal()" aria-label="Cerrar modal">✕</button>
       </div>
 
-      <form id="quota-increase-form" onsubmit="submitQuotaIncreaseForm(event)" style="display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.75rem;">
+      <form id="quota-increase-form" onsubmit="submitQuotaIncreaseForm(event)" style="display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.85rem;">
         <input type="hidden" id="quota-modal-id" value="">
 
-        <div style="background: var(--bg-subtle); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
-          <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Límite Actual Asignado:</div>
-          <div id="quota-modal-current-limit" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">-</div>
+        <div class="qm-mode-switcher" role="group" aria-label="Tipo de modificación de cuota">
+          <button type="button" id="quota-mode-inc-btn" class="qm-mode-btn mode-inc active" onclick="setQuotaModalMode('increase')">
+            ↑ Solicitar aumento
+          </button>
+          <button type="button" id="quota-mode-dec-btn" class="qm-mode-btn mode-dec" onclick="setQuotaModalMode('decrease')">
+            ↓ Fijar tope menor (override)
+          </button>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="quota-modal-new-limit">Nuevo Límite Solicitado (<span id="quota-modal-unit-label">unidades</span>):</label>
-          <input type="number" id="quota-modal-new-limit" class="form-input" required min="1" step="any" placeholder="Ej: 15">
+          <label class="form-label" for="quota-modal-region">Región / Dimensión objetivo</label>
+          <select id="quota-modal-region" class="form-input"></select>
+        </div>
+
+        <div class="qm-current-box">
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 700; color: var(--gcp-pastel-blue-text); text-transform: uppercase; letter-spacing: 0.04em;">Límite efectivo actual</div>
+            <div id="quota-modal-current-limit" class="qm-current-val">—</div>
+          </div>
+          <div id="quota-modal-current-raw" class="qm-current-raw"></div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="quota-modal-justification">Justificación Operativa / Negocio:</label>
-          <textarea id="quota-modal-justification" class="form-input" rows="3" required placeholder="Explica la razón del incremento (ej. Ingesta masiva o nuevos modelos Vertex AI en producción)..."></textarea>
+          <label class="form-label" for="quota-modal-new-limit">Nuevo límite deseado (<span id="quota-modal-unit-label">unidades</span>)</label>
+          <input type="number" id="quota-modal-new-limit" class="form-input" required min="0" step="1" placeholder="Ingresa el nuevo límite numérico">
+          <div class="qm-presets-row">
+            <div id="quota-modal-presets" class="qm-presets-btns">
+              <button type="button" class="qm-preset-btn" onclick="applyQuotaPreset(1.25)">+25%</button>
+              <button type="button" class="qm-preset-btn" onclick="applyQuotaPreset(1.5)">+50%</button>
+              <button type="button" class="qm-preset-btn" onclick="applyQuotaPreset(2)">2×</button>
+            </div>
+            <span id="quota-modal-preview" class="qm-preview-text"></span>
+          </div>
+        </div>
+
+        <label id="quota-modal-below-usage-wrap" class="qm-check-row qm-below-usage-warn" for="quota-modal-below-usage" style="display: none;">
+          <input type="checkbox" id="quota-modal-below-usage">
+          <span>
+            <strong>Confirmar límite por debajo del consumo actual</strong>
+            <span id="quota-modal-below-usage-text" class="qm-check-hint" style="color: inherit;"></span>
+          </span>
+        </label>
+
+        <div class="form-group">
+          <label class="form-label" for="quota-modal-justification">Justificación operativa / FinOps (mín. 10 caracteres)</label>
+          <textarea id="quota-modal-justification" class="form-input" rows="3" required minlength="10" maxlength="1000" placeholder="Explica el caso de uso, control de costos o proyecto productivo que justifica el cambio..."></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="quota-modal-email">Correo de Contacto FinOps / GCP Admin:</label>
+          <label class="form-label" for="quota-modal-email">Correo de contacto FinOps / GCP Admin</label>
           <input type="email" id="quota-modal-email" class="form-input" value="billing@empresa.com" required>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
-          <button type="button" class="btn-secondary" onclick="closeQuotaModal()">Cancelar</button>
-          <button type="submit" class="btn-primary" style="background: var(--gcp-blue); border-color: var(--gcp-blue);">
-            <span>⚡ Enviar Solicitud a GCP</span>
+        <label class="qm-check-row" for="quota-modal-submit-gcp">
+          <input type="checkbox" id="quota-modal-submit-gcp" checked>
+          <span>
+            <strong id="quota-modal-submit-title">Aplicar / enviar directamente a Google Cloud API</strong>
+            <span id="quota-modal-submit-hint" class="qm-check-hint"></span>
+          </span>
+        </label>
+
+        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 0.25rem; flex-wrap: wrap;">
+          <button type="button" id="quota-modal-reset-btn" class="qm-reset-override-btn" style="display: none;" onclick="resetCurrentQuotaOverride()">
+            ↺ Restablecer valor por defecto
           </button>
+          <button type="button" class="btn-secondary" onclick="closeQuotaModal()">Cancelar</button>
+          <button type="submit" id="quota-modal-submit-btn" class="quotas-btn-refresh">Enviar solicitud</button>
         </div>
       </form>
+
+      <div id="quota-modal-result" class="qm-result-box" style="display: none;"></div>
     </div>
   </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- Scripts con Cache-Busting Forzado v=30.0 -->
-  <script src="/js/app.js?v=30.0"></script>
-  <script src="/js/auth.js?v=30.0"></script>
-  <script src="/js/profiles.js?v=30.0"></script>
-  <script src="/js/chat.js?v=30.0"></script>
-  <script src="/js/catalog.js?v=30.0"></script>
-  <script src="/js/dlp.js?v=30.0"></script>
-  <script src="/js/quality.js?v=30.0"></script>
-  <script src="/js/lineage.js?v=30.0"></script>
-  <script src="/js/stewards.js?v=30.0"></script>
-  <script src="/js/connectors.js?v=30.0"></script>
-  <script src="/js/policies.js?v=30.0"></script>
-  <script src="/js/looker.js?v=30.0"></script>
-  <script src="/js/tagging.js?v=30.0"></script>
-  <script src="/js/billing.js?v=30.0"></script>
-  <script src="/js/billing_agent.js?v=30.0"></script>
+  <!-- Scripts con Cache-Busting Forzado v=39.0 -->
+  <script src="/js/app.js?v=36.0"></script>
+  <script src="/js/auth.js?v=39.0"></script>
+  <script src="/js/profiles.js?v=36.0"></script>
+  <script src="/js/chat.js?v=36.0"></script>
+  <script src="/js/catalog.js?v=39.0"></script>
+  <script src="/js/dlp.js?v=36.0"></script>
+  <script src="/js/quality.js?v=36.0"></script>
+  <script src="/js/lineage.js?v=36.0"></script>
+  <script src="/js/stewards.js?v=36.0"></script>
+  <script src="/js/connectors.js?v=37.0"></script>
+  <script src="/js/knowledge_studio.js?v=41.0"></script>
+  <script src="/js/policies.js?v=36.0"></script>
+  <script src="/js/looker.js?v=36.0"></script>
+  <script src="/js/tagging.js?v=36.0"></script>
+  <script src="/js/billing.js?v=36.0"></script>
+  <script src="/js/quotas.js?v=36.0"></script>
+  <script src="/js/billing_agent.js?v=36.0"></script>
 
 </body>
 </html>

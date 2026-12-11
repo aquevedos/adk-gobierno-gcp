@@ -1,14 +1,14 @@
 {
   "discovery": {
     "summary": {
-      "total_tables_profiled": 390,
-      "high_sensitivity_count": 33,
-      "moderate_sensitivity_count": 180,
-      "low_sensitivity_count": 177,
-      "high_risk_count": 32,
-      "moderate_risk_count": 181,
-      "low_risk_count": 177,
-      "total_infotypes_detected": 8,
+      "total_tables_profiled": 434,
+      "high_sensitivity_count": 44,
+      "moderate_sensitivity_count": 198,
+      "low_sensitivity_count": 192,
+      "high_risk_count": 43,
+      "moderate_risk_count": 199,
+      "low_risk_count": 192,
+      "total_infotypes_detected": 9,
       "unique_infotypes_list": [
         "CREDIT_CARD_NUMBER",
         "EMAIL_ADDRESS",
@@ -17,9 +17,10 @@
         "LOCATION_GEO",
         "PERSON_NAME",
         "PHONE_NUMBER",
+        "POLICY_TAG_PROTECTED",
         "TAX_ID_RFC_SSN"
       ],
-      "last_global_scan": "2026-08-26 16:56 UTC"
+      "last_global_scan": "2026-12-02 21:26 UTC"
     },
     "profiles": [
       {
@@ -248,7 +249,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -269,7 +270,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -289,7 +290,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -307,7 +308,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -325,7 +326,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -345,7 +346,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -365,7 +366,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -383,7 +384,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -401,7 +402,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -421,7 +422,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -430,7 +431,7 @@
         "name": "Customer (governed_data_sdp_scan)",
         "cloud": "GCP",
         "service": "BigQuery",
-        "resource_location": "agentspace-demos-466121.governed_data_sdp_scan.customer",
+        "resource_location": "gobiernodatos.governed_data_sdp_scan.customer",
         "sensitivity_level": "MODERATE",
         "data_risk_level": "MODERATE",
         "predicted_infotypes": [
@@ -441,7 +442,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -461,7 +462,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -481,7 +482,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -502,7 +503,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -522,7 +523,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -542,7 +543,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -563,7 +564,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -581,7 +582,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -601,7 +602,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -622,7 +623,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -643,7 +644,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -663,7 +664,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -683,7 +684,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -701,7 +702,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -721,7 +722,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -739,7 +740,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -759,7 +760,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -777,7 +778,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -798,7 +799,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -819,7 +820,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -837,7 +838,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -855,7 +856,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -873,7 +874,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -891,7 +892,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -912,7 +913,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -933,7 +934,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -954,7 +955,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -972,7 +973,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -993,7 +994,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1011,7 +1012,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1032,7 +1033,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1050,7 +1051,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1068,7 +1069,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1086,7 +1087,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1106,7 +1107,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1127,7 +1128,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1147,7 +1148,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1167,7 +1168,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1187,7 +1188,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1208,7 +1209,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1229,7 +1230,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1249,7 +1250,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1269,7 +1270,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1289,7 +1290,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1311,7 +1312,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1331,7 +1332,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1351,7 +1352,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1369,7 +1370,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1387,7 +1388,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1407,7 +1408,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1425,7 +1426,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1447,7 +1448,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1468,7 +1469,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1489,7 +1490,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1510,7 +1511,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1530,7 +1531,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1552,7 +1553,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1570,7 +1571,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1592,7 +1593,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1613,7 +1614,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1635,7 +1636,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1656,7 +1657,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1674,7 +1675,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1692,7 +1693,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1713,7 +1714,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1731,7 +1732,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1754,7 +1755,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -1774,7 +1775,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1794,7 +1795,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1814,7 +1815,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1834,7 +1835,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1854,7 +1855,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1872,7 +1873,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1890,7 +1891,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1910,7 +1911,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1930,7 +1931,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1950,7 +1951,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -1968,7 +1969,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -1989,7 +1990,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2007,7 +2008,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2025,7 +2026,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2045,7 +2046,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2066,7 +2067,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2084,7 +2085,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2104,7 +2105,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2124,7 +2125,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2146,7 +2147,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2168,7 +2169,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2191,7 +2192,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2209,7 +2210,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2229,7 +2230,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2249,7 +2250,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2270,7 +2271,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2290,7 +2291,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2310,7 +2311,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2333,7 +2334,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2351,7 +2352,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2373,7 +2374,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2393,7 +2394,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2414,7 +2415,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2432,7 +2433,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2450,7 +2451,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2471,7 +2472,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2494,7 +2495,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2514,7 +2515,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2532,7 +2533,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2550,7 +2551,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2571,7 +2572,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2594,7 +2595,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2614,7 +2615,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2632,7 +2633,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2650,7 +2651,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2671,7 +2672,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2694,7 +2695,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2714,7 +2715,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2732,7 +2733,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2750,7 +2751,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2771,7 +2772,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2792,7 +2793,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2810,7 +2811,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2831,7 +2832,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2841,16 +2842,18 @@
         "cloud": "GCP",
         "service": "BigQuery",
         "resource_location": "gobiernodatos.datosretail.order_items",
-        "sensitivity_level": "LOW",
-        "data_risk_level": "LOW",
-        "predicted_infotypes": [],
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "TAX_ID_RFC_SSN"
+        ],
         "columns_total": 5,
-        "sensitive_columns_count": 0,
+        "sensitive_columns_count": 1,
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
-        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
         "id": "prof_gcp_bq_datosretail_orders",
@@ -2867,7 +2870,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2887,7 +2890,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2907,7 +2910,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -2925,7 +2928,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2946,7 +2949,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -2964,7 +2967,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -2982,7 +2985,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3000,7 +3003,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3018,7 +3021,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3036,7 +3039,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3054,7 +3057,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3072,7 +3075,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3095,7 +3098,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -3113,7 +3116,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3133,7 +3136,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3151,7 +3154,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3169,7 +3172,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3189,7 +3192,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3209,7 +3212,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3229,7 +3232,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3250,7 +3253,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3268,7 +3271,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3286,7 +3289,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3306,7 +3309,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3327,7 +3330,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3348,7 +3351,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3366,7 +3369,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3384,7 +3387,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3402,7 +3405,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3420,7 +3423,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3438,7 +3441,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3456,7 +3459,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3474,7 +3477,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3494,7 +3497,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3512,7 +3515,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3530,7 +3533,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3548,7 +3551,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3568,7 +3571,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3586,7 +3589,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3604,7 +3607,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3626,7 +3629,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -3644,7 +3647,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3662,7 +3665,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3680,7 +3683,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3700,7 +3703,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3720,7 +3723,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3738,7 +3741,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3758,7 +3761,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3779,7 +3782,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3799,7 +3802,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3819,7 +3822,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3837,7 +3840,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3857,7 +3860,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3878,7 +3881,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3896,7 +3899,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3917,7 +3920,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3937,7 +3940,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3957,7 +3960,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -3975,7 +3978,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -3995,7 +3998,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4016,7 +4019,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4034,7 +4037,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4055,7 +4058,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4076,7 +4079,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4097,7 +4100,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4115,7 +4118,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4133,7 +4136,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4151,7 +4154,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4169,7 +4172,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4191,7 +4194,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -4212,7 +4215,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4232,7 +4235,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4252,7 +4255,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4272,7 +4275,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4290,7 +4293,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4310,7 +4313,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4331,7 +4334,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4349,7 +4352,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4371,7 +4374,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -4389,7 +4392,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4412,7 +4415,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -4432,7 +4435,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4450,7 +4453,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4471,7 +4474,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4492,7 +4495,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4513,7 +4516,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4531,7 +4534,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4549,7 +4552,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4567,7 +4570,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4585,7 +4588,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4603,7 +4606,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4621,7 +4624,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4641,7 +4644,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4661,7 +4664,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4679,7 +4682,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4697,7 +4700,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4715,7 +4718,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4733,7 +4736,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4751,7 +4754,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4769,7 +4772,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4787,7 +4790,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4807,7 +4810,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4827,7 +4830,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4847,7 +4850,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4867,7 +4870,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4887,7 +4890,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4907,7 +4910,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4927,7 +4930,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4947,7 +4950,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -4965,7 +4968,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -4983,7 +4986,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5001,7 +5004,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5021,7 +5024,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5039,7 +5042,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5057,7 +5060,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5077,7 +5080,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5097,7 +5100,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5115,7 +5118,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5133,7 +5136,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5153,7 +5156,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5171,7 +5174,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5191,7 +5194,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5209,7 +5212,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5229,7 +5232,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5247,7 +5250,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5265,7 +5268,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5283,7 +5286,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5303,7 +5306,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5323,7 +5326,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5343,7 +5346,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5363,7 +5366,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5383,7 +5386,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5403,7 +5406,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5423,7 +5426,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5443,7 +5446,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5461,7 +5464,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5481,7 +5484,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5501,7 +5504,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5521,7 +5524,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5541,7 +5544,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5561,7 +5564,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5579,7 +5582,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5599,7 +5602,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5617,7 +5620,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5635,7 +5638,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5653,7 +5656,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5674,7 +5677,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5694,7 +5697,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5712,7 +5715,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5732,7 +5735,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5752,7 +5755,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5772,7 +5775,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5792,7 +5795,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5812,7 +5815,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -5830,7 +5833,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5848,7 +5851,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5866,7 +5869,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5884,7 +5887,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5902,7 +5905,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5920,7 +5923,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5938,7 +5941,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -5959,7 +5962,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -5980,7 +5983,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -6001,7 +6004,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -6019,7 +6022,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6039,7 +6042,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6057,7 +6060,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6075,7 +6078,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6093,7 +6096,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6111,7 +6114,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6129,7 +6132,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6147,7 +6150,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6165,7 +6168,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6183,7 +6186,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6201,7 +6204,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6219,7 +6222,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6237,7 +6240,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6255,7 +6258,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6275,7 +6278,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6297,7 +6300,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -6315,7 +6318,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6333,7 +6336,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6351,7 +6354,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6372,7 +6375,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6390,7 +6393,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6408,7 +6411,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6426,7 +6429,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6446,7 +6449,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6464,7 +6467,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6484,7 +6487,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6502,7 +6505,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6520,7 +6523,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6538,7 +6541,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6558,7 +6561,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6576,7 +6579,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6594,7 +6597,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6612,7 +6615,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6630,7 +6633,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6648,7 +6651,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6670,7 +6673,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -6691,7 +6694,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6709,7 +6712,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6727,7 +6730,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6749,7 +6752,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -6769,7 +6772,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6787,7 +6790,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6805,7 +6808,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6823,7 +6826,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6841,7 +6844,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6859,7 +6862,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6877,7 +6880,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6895,7 +6898,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6913,7 +6916,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6931,7 +6934,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6949,7 +6952,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -6969,7 +6972,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -6989,7 +6992,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7009,7 +7012,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7031,7 +7034,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -7051,7 +7054,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7069,7 +7072,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7090,7 +7093,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7108,7 +7111,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7129,7 +7132,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7150,7 +7153,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7170,7 +7173,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7188,7 +7191,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7209,7 +7212,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7230,7 +7233,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7250,7 +7253,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7270,7 +7273,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7290,7 +7293,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7310,7 +7313,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7330,7 +7333,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7352,7 +7355,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
@@ -7370,7 +7373,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7388,7 +7391,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7406,7 +7409,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7424,7 +7427,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7442,7 +7445,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7460,7 +7463,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7478,7 +7481,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7496,7 +7499,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7514,7 +7517,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
       },
       {
@@ -7534,7 +7537,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7544,19 +7547,20 @@
         "cloud": "GCP",
         "service": "BigQuery",
         "resource_location": "gobiernodatos.gcp_billing_immutable_01D79A_F04D6B_3B368E_us.gcp_billing_export_focus_01D79A_F04D6B_3B368E",
-        "sensitivity_level": "MODERATE",
-        "data_risk_level": "MODERATE",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
         "predicted_infotypes": [
           "IP_ADDRESS",
-          "PERSON_NAME"
+          "PERSON_NAME",
+          "TAX_ID_RFC_SSN"
         ],
         "columns_total": 55,
-        "sensitive_columns_count": 2,
+        "sensitive_columns_count": 3,
         "free_text_risk": "LOW",
-        "encryption_type": "Google-Managed Key",
+        "encryption_type": "Customer-Managed Key (CMEK)",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
-        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
       },
       {
         "id": "prof_gcp_bq_facturacion_gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E",
@@ -7576,7 +7580,7 @@
         "free_text_risk": "LOW",
         "encryption_type": "Google-Managed Key",
         "status": "GENERATED",
-        "last_profile_date": "2026-08-26 16:56 UTC",
+        "last_profile_date": "2026-12-02 21:26 UTC",
         "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       },
       {
@@ -7600,6 +7604,912 @@
         "status": "GENERATED",
         "last_profile_date": "2026-08-26 16:56 UTC",
         "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_analytics_hub_publisher_customer_view",
+        "asset_id": "gcp_bq_analytics_hub_publisher_customer_view",
+        "name": "Customer View (analytics_hub_publisher)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.analytics_hub_publisher.customer_view",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 14,
+        "sensitive_columns_count": 7,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_analytics_hub_publisher_order_detail_view",
+        "asset_id": "gcp_bq_analytics_hub_publisher_order_detail_view",
+        "name": "Order Detail View (analytics_hub_publisher)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.analytics_hub_publisher.order_detail_view",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_analytics_hub_publisher_order_header_view",
+        "asset_id": "gcp_bq_analytics_hub_publisher_order_header_view",
+        "name": "Order Header View (analytics_hub_publisher)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.analytics_hub_publisher.order_header_view",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_analytics_hub_publisher_product_category_view",
+        "asset_id": "gcp_bq_analytics_hub_publisher_product_category_view",
+        "name": "Product Category View (analytics_hub_publisher)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.analytics_hub_publisher.product_category_view",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 3,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_analytics_hub_publisher_product_view",
+        "asset_id": "gcp_bq_analytics_hub_publisher_product_view",
+        "name": "Product View (analytics_hub_publisher)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.analytics_hub_publisher.product_view",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 4,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_customer",
+        "asset_id": "gcp_bq_governed_data_curated_customer",
+        "name": "Customer (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.customer",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 14,
+        "sensitive_columns_count": 7,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_customer_policy_demo",
+        "asset_id": "gcp_bq_governed_data_curated_customer_policy_demo",
+        "name": "Customer Policy Demo (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.customer_policy_demo",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "POLICY_TAG_PROTECTED",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 14,
+        "sensitive_columns_count": 8,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_customer_training_data",
+        "asset_id": "gcp_bq_governed_data_curated_customer_training_data",
+        "name": "Customer Training Data (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.customer_training_data",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 2,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_order_detail",
+        "asset_id": "gcp_bq_governed_data_curated_order_detail",
+        "name": "Order Detail (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.order_detail",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_order_header",
+        "asset_id": "gcp_bq_governed_data_curated_order_header",
+        "name": "Order Header (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.order_header",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_product",
+        "asset_id": "gcp_bq_governed_data_curated_product",
+        "name": "Product (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.product",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 4,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_product_category",
+        "asset_id": "gcp_bq_governed_data_curated_product_category",
+        "name": "Product Category (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.product_category",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 3,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_curated_sales",
+        "asset_id": "gcp_bq_governed_data_curated_sales",
+        "name": "Sales (governed_data_curated)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_curated.sales",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 21,
+        "sensitive_columns_count": 7,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_enriched_customer",
+        "asset_id": "gcp_bq_governed_data_enriched_customer",
+        "name": "Customer (governed_data_enriched)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_enriched.customer",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 13,
+        "sensitive_columns_count": 7,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_enriched_order_detail",
+        "asset_id": "gcp_bq_governed_data_enriched_order_detail",
+        "name": "Order Detail (governed_data_enriched)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_enriched.order_detail",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_enriched_order_header",
+        "asset_id": "gcp_bq_governed_data_enriched_order_header",
+        "name": "Order Header (governed_data_enriched)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_enriched.order_header",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_enriched_product",
+        "asset_id": "gcp_bq_governed_data_enriched_product",
+        "name": "Product (governed_data_enriched)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_enriched.product",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 4,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_enriched_product_category",
+        "asset_id": "gcp_bq_governed_data_enriched_product_category",
+        "name": "Product Category (governed_data_enriched)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_enriched.product_category",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 3,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_raw_customer",
+        "asset_id": "gcp_bq_governed_data_raw_customer",
+        "name": "Customer (governed_data_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_raw.customer",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "EMAIL_ADDRESS",
+          "IP_ADDRESS",
+          "LOCATION_GEO",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 12,
+        "sensitive_columns_count": 6,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_raw_customer_transaction",
+        "asset_id": "gcp_bq_governed_data_raw_customer_transaction",
+        "name": "Customer Transaction (governed_data_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_raw.customer_transaction",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 10,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_raw_product",
+        "asset_id": "gcp_bq_governed_data_raw_product",
+        "name": "Product (governed_data_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_raw.product",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS"
+        ],
+        "columns_total": 2,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_raw_product_category",
+        "asset_id": "gcp_bq_governed_data_raw_product_category",
+        "name": "Product Category (governed_data_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_raw.product_category",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS"
+        ],
+        "columns_total": 2,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_scan_quality_results_data_quality_metrics",
+        "asset_id": "gcp_bq_governed_data_scan_quality_results_data_quality_metrics",
+        "name": "Data Quality Metrics (governed_data_scan_quality_results)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_scan_quality_results.data_quality_metrics",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "IP_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 31,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_sdp_scan_customer_transaction",
+        "asset_id": "gcp_bq_governed_data_sdp_scan_customer_transaction",
+        "name": "Customer Transaction (governed_data_sdp_scan)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_sdp_scan.customer_transaction",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_sdp_scan_product",
+        "asset_id": "gcp_bq_governed_data_sdp_scan_product",
+        "name": "Product (governed_data_sdp_scan)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_sdp_scan.product",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_sdp_scan_product_category",
+        "asset_id": "gcp_bq_governed_data_sdp_scan_product_category",
+        "name": "Product Category (governed_data_sdp_scan)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.governed_data_sdp_scan.product_category",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_lab01_ventas_realtime_ventas_deadletter",
+        "asset_id": "gcp_bq_lab01_ventas_realtime_ventas_deadletter",
+        "name": "Ventas Deadletter (lab01_ventas_realtime)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab01_ventas_realtime.ventas_deadletter",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 4,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_lab01_ventas_realtime_ventas_streaming",
+        "asset_id": "gcp_bq_lab01_ventas_realtime_ventas_streaming",
+        "name": "Ventas Streaming (lab01_ventas_realtime)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab01_ventas_realtime.ventas_streaming",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 19,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_audit_dq_resultados_calidad_datos",
+        "asset_id": "gcp_bq_lab02_audit_dq_resultados_calidad_datos",
+        "name": "Resultados Calidad Datos (lab02_audit_dq)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_audit_dq.resultados_calidad_datos",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 5,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_audit_dq_sdp_hallazgos_infotypes",
+        "asset_id": "gcp_bq_lab02_audit_dq_sdp_hallazgos_infotypes",
+        "name": "Sdp Hallazgos Infotypes (lab02_audit_dq)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_audit_dq.sdp_hallazgos_infotypes",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 6,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_bronze_raw_clientes_raw",
+        "asset_id": "gcp_bq_lab02_bronze_raw_clientes_raw",
+        "name": "Clientes Raw (lab02_bronze_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_bronze_raw.clientes_raw",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 12,
+        "sensitive_columns_count": 5,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_bronze_raw_transacciones_raw",
+        "asset_id": "gcp_bq_lab02_bronze_raw_transacciones_raw",
+        "name": "Transacciones Raw (lab02_bronze_raw)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_bronze_raw.transacciones_raw",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 7,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_gold_governed_clientes_desidentificados_sdp",
+        "asset_id": "gcp_bq_lab02_gold_governed_clientes_desidentificados_sdp",
+        "name": "Clientes Desidentificados Sdp (lab02_gold_governed)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_gold_governed.clientes_desidentificados_sdp",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "EMAIL_ADDRESS",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 9,
+        "sensitive_columns_count": 4,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_gold_governed_resumen_financiero_clientes",
+        "asset_id": "gcp_bq_lab02_gold_governed_resumen_financiero_clientes",
+        "name": "Resumen Financiero Clientes (lab02_gold_governed)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_gold_governed.resumen_financiero_clientes",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_gold_governed_vw_clientes_seguridad_columnas",
+        "asset_id": "gcp_bq_lab02_gold_governed_vw_clientes_seguridad_columnas",
+        "name": "Vw Clientes Seguridad Columnas (lab02_gold_governed)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_gold_governed.vw_clientes_seguridad_columnas",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "PERSON_NAME",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 4,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_silver_clean_clientes_clean",
+        "asset_id": "gcp_bq_lab02_silver_clean_clientes_clean",
+        "name": "Clientes Clean (lab02_silver_clean)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_silver_clean.clientes_clean",
+        "sensitivity_level": "HIGH",
+        "data_risk_level": "HIGH",
+        "predicted_infotypes": [
+          "CREDIT_CARD_NUMBER",
+          "EMAIL_ADDRESS",
+          "PERSON_NAME",
+          "PHONE_NUMBER",
+          "TAX_ID_RFC_SSN"
+        ],
+        "columns_total": 13,
+        "sensitive_columns_count": 5,
+        "free_text_risk": "LOW",
+        "encryption_type": "Customer-Managed Key (CMEK)",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Aplicar Dynamic Data Masking obligatorio y monitoreo con Job Triggers."
+      },
+      {
+        "id": "prof_gcp_bq_lab02_silver_clean_transacciones_clean",
+        "asset_id": "gcp_bq_lab02_silver_clean_transacciones_clean",
+        "name": "Transacciones Clean (lab02_silver_clean)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.lab02_silver_clean.transacciones_clean",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 8,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_dataset_gobiernodatos_gobiernodatos_scan",
+        "asset_id": "gcp_bq_dataset_gobiernodatos_gobiernodatos_scan",
+        "name": "gobiernodatos_scan (Dataset GCP)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "gobiernodatos.gobiernodatos_scan.(Dataset activo sin tablas)",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 0,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_governed_data_sdp_scan_customer_agentspace-demos-466121",
+        "asset_id": "gcp_bq_governed_data_sdp_scan_customer_agentspace-demos-466121",
+        "name": "Customer (governed_data_sdp_scan)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "agentspace-demos-466121.governed_data_sdp_scan.customer",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 10,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_datosretail_customers_cmiagentes",
+        "asset_id": "gcp_bq_datosretail_customers_cmiagentes",
+        "name": "Customers (datosretail)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "cmiagentes.datosretail.customers",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "EMAIL_ADDRESS",
+          "PERSON_NAME"
+        ],
+        "columns_total": 5,
+        "sensitive_columns_count": 2,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_datosretail_order_items_cmiagentes",
+        "asset_id": "gcp_bq_datosretail_order_items_cmiagentes",
+        "name": "Order Items (datosretail)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "cmiagentes.datosretail.order_items",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 5,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_datosretail_orders_cmiagentes",
+        "asset_id": "gcp_bq_datosretail_orders_cmiagentes",
+        "name": "Orders (datosretail)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "cmiagentes.datosretail.orders",
+        "sensitivity_level": "LOW",
+        "data_risk_level": "LOW",
+        "predicted_infotypes": [],
+        "columns_total": 5,
+        "sensitive_columns_count": 0,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Activo verificado sin PII detectable. Certificado para consumo general."
+      },
+      {
+        "id": "prof_gcp_bq_datosretail_products_cmiagentes",
+        "asset_id": "gcp_bq_datosretail_products_cmiagentes",
+        "name": "Products (datosretail)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "cmiagentes.datosretail.products",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 5,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
+      },
+      {
+        "id": "prof_gcp_bq_datosretail_stores_cmiagentes",
+        "asset_id": "gcp_bq_datosretail_stores_cmiagentes",
+        "name": "Stores (datosretail)",
+        "cloud": "GCP",
+        "service": "BigQuery",
+        "resource_location": "cmiagentes.datosretail.stores",
+        "sensitivity_level": "MODERATE",
+        "data_risk_level": "MODERATE",
+        "predicted_infotypes": [
+          "PERSON_NAME"
+        ],
+        "columns_total": 4,
+        "sensitive_columns_count": 1,
+        "free_text_risk": "LOW",
+        "encryption_type": "Google-Managed Key",
+        "status": "GENERATED",
+        "last_profile_date": "2026-12-02 21:26 UTC",
+        "recommendation": "Clasificar con Tag Template de Gobernanza y verificar encriptación."
       }
     ]
   },
@@ -8819,6 +9729,117 @@
             "technique": "Tokenización Criptográfica Determinística",
             "target_column": "customer_id / identificador_primario",
             "action": "Reemplazar el ID con token reversible con clave Cloud KMS para preservar joins analíticos.",
+            "impact_on_utility": "Mantiene 100% de integridad referencial"
+          }
+        ]
+      },
+      "gcp_bq_governed_data_curated_customer": {
+        "asset_id": "gcp_bq_governed_data_curated_customer",
+        "asset_name": "Customer (governed_data_curated)",
+        "table_name": "customer",
+        "dataset": "governed_data_curated",
+        "project": "gobiernodatos",
+        "resource_path": "gobiernodatos.governed_data_curated.customer",
+        "execution_mode": "BIGQUERY_LIVE",
+        "total_records": 1000,
+        "total_rows_analyzed": 1000,
+        "evaluated_at": "2026-12-02 21:20 UTC",
+        "quasi_identifiers": [
+          "first_name",
+          "last_name",
+          "email"
+        ],
+        "sensitive_attributes": [
+          "credit_card_number",
+          "predicted_credit_amount"
+        ],
+        "k_anonymity": {
+          "min_k": 1,
+          "min_k_value": 1,
+          "median_k": 1,
+          "max_k": 1,
+          "vulnerable_records_k1": 1000,
+          "vulnerable_percentage_k1": 100.0,
+          "records_k_less_than_5": 1000,
+          "vulnerable_percentage_k5": 100.0,
+          "status": "REQUIRES_GENERALIZATION",
+          "equivalence_classes_count": 1000,
+          "distribution": [
+            {
+              "k_range": "k = 1 (Identificable Directo)",
+              "records": 1000,
+              "count": 1000,
+              "percentage": 100.0,
+              "pct": 100.0,
+              "risk": "Alto"
+            },
+            {
+              "k_range": "k = 2 - 4 (Riesgo Significativo)",
+              "records": 0,
+              "count": 0,
+              "percentage": 0.0,
+              "pct": 0.0,
+              "risk": "Medio"
+            },
+            {
+              "k_range": "k = 5 - 19 (Moderadamente Anónimo)",
+              "records": 0,
+              "count": 0,
+              "percentage": 0.0,
+              "pct": 0.0,
+              "risk": "Bajo"
+            },
+            {
+              "k_range": "k >= 20 (Altamente Protegido)",
+              "records": 0,
+              "count": 0,
+              "percentage": 0.0,
+              "pct": 0.0,
+              "risk": "Mínimo"
+            }
+          ]
+        },
+        "l_diversity": {
+          "min_l": 1,
+          "min_l_value": 1,
+          "sensitive_column": "credit_card_number",
+          "sensitive_attribute_evaluated": "credit_card_number",
+          "distinct_values_avg": 1.0,
+          "avg_distinct_sensitive_values": 1.0,
+          "homogeneous_classes_pct": 100.0,
+          "status": "MODERATE_DIVERSITY",
+          "risk_insight": "Diversidad mínima l=1 (promedio 1.0 valores distintos de `credit_card_number` por clase de equivalencia)."
+        },
+        "delta_presence": {
+          "reidentification_risk_pct": 100.0,
+          "reidentification_probability_pct": 100.0,
+          "status": "ALTO",
+          "risk_gauge": "ALTO",
+          "color": "#ea4335",
+          "benchmark_population": "BigQuery Data Warehouse (gobiernodatos.governed_data_curated)"
+        },
+        "recommendations": [
+          "Generalización (Bucketization) sobre first_name, last_name, email para elevar k-anonymity a k >= 5.",
+          "Aplicar Dynamic Data Masking (SHA-256 / Policy Tag) sobre credit_card_number, predicted_credit_amount en BigQuery.",
+          "Tokenización determinística con Cloud KMS sobre 'first_name' para preservar JOINs analíticos sin exponer PII."
+        ],
+        "anonymization_recommendations": [
+          {
+            "technique": "Generalización de Rangos (Bucketization)",
+            "target_column": "first_name, last_name, email",
+            "action": "Generalización (Bucketization) sobre first_name, last_name, email para elevar k-anonymity a k >= 5.",
+            "impact_on_utility": "Bajo (Conserva valor analítico para BI y ML)"
+          },
+          {
+            "technique": "Dynamic Data Masking (DDM) + Policy Tags",
+            "target_column": "credit_card_number, predicted_credit_amount",
+            "action": "Aplicar Dynamic Data Masking (SHA-256 / Policy Tag) sobre credit_card_number, predicted_credit_amount en BigQuery.",
+            "impact_on_utility": "Nulo para analistas autorizados; bloquea fuga de PII"
+          },
+          {
+            "technique": "Tokenización Criptográfica Determinística (Cloud KMS)",
+            "target_column": "first_name",
+            "action": "Tokenización determinística con Cloud KMS sobre 'first_name' para preservar JOINs analíticos sin exponer PII.",
             "impact_on_utility": "Mantiene 100% de integridad referencial"
           }
         ]

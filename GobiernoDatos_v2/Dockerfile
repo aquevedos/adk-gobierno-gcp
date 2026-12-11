@@ -12,6 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
+    poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -22,6 +23,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el código fuente completo de la plataforma
 COPY . .
+
+# Ejecutar como usuario no-root (manteniendo /app/config y /app/exports escribibles para sincronización y bundles OKF)
+RUN useradd --create-home --shell /usr/sbin/nologin appuser \
+    && mkdir -p /app/exports \
+    && chown -R appuser:appuser /app/config /app/exports
+USER appuser
 
 # Puerto expuesto por Cloud Run por defecto
 ENV PORT=8080

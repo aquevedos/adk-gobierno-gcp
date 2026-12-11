@@ -10,9 +10,9 @@ import yaml
 import dotenv
 dotenv.load_dotenv()
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import uvicorn
@@ -31,6 +31,7 @@ from modulos.conectores_multicloud import connector_factory, gcp_connector
 from modulos.conectores_multicloud.external_db_connector import external_db_connector
 from modulos.perfiles_gobierno import firestore_profile_service
 from modulos.modulo9_billing_control_cuotas import billing_manager, bigquery_agent_service
+from modulos.modulo10_knowledge_studio import knowledge_studio_manager
 from core_agent import agent_brain
 
 logging.basicConfig(level=logging.INFO)
@@ -42,11 +43,25 @@ app = FastAPI(
     version="3.6.0",
 )
 
+_extra_origins = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+_allowed_origins = [
+    "http://localhost:8085",
+    "http://127.0.0.1:8085",
+    "http://localhost:8001",
+    "http://127.0.0.1:8001",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    *_extra_origins,
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed_origins,
+    allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.(run\.app|cloudfunctions\.net|web\.app|firebaseapp\.com)$",
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -70,10 +85,25 @@ async def add_no_cache_header(request, call_next):
                 logger.warning(f"Error procesando usuario IAP '{clean_email}': {e}")
 
     response = await call_next(request)
-    if request.url.path.endswith(".js") or request.url.path.endswith(".css") or request.url.path == "/":
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.path.endswith(".js") or request.url.path.endswith(".css") or request.url.path in ("/", "/pitch", "/sustentacion", "/slides", "/techwise", "/presentacion", "/prestacion"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
+    if request.url.path in ("/pitch", "/sustentacion", "/slides", "/techwise", "/presentacion", "/prestacion"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data:; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'self';"
+        )
     return response
 
 FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
@@ -140,7 +170,7 @@ class PolicyGenerateRequest(BaseModel):
 class ExternalDBTestRequest(BaseModel):
     engine: str = "mysql"
     host: str
-    port: int = 10283
+    port: Optional[int] = None
     database: str
     schema: Optional[str] = "public, sistemas"
     user: str
@@ -151,7 +181,7 @@ class ExternalDBTestRequest(BaseModel):
 class ExternalDBDiscoverRequest(BaseModel):
     engine: str = "mysql"
     host: str
-    port: int = 10283
+    port: Optional[int] = None
     database: str
     schema: Optional[str] = "public, sistemas"
     user: str
@@ -166,7 +196,8 @@ class ThresholdUpdateRequest(BaseModel):
 
 
 class ImpactAnalysisRequest(BaseModel):
-    modified_columns: List[str]
+    modified_columns: List[str] = []
+    change_type: Optional[str] = "modify"
 
 
 class QualityDimensionAddRequest(BaseModel):
@@ -179,6 +210,8 @@ class QualityDimensionAddRequest(BaseModel):
 class SQLDryRunRequest(BaseModel):
     sql: str
     project_id: Optional[str] = None
+    execute_preview: bool = False
+    max_rows: int = 10
 
 
 class QuotaIncreaseRequest(BaseModel):
@@ -186,6 +219,23 @@ class QuotaIncreaseRequest(BaseModel):
     requested_limit: float
     justification: str
     contact_email: Optional[str] = "billing@empresa.com"
+    project_id: Optional[str] = None
+    region: Optional[str] = None
+    api_service: Optional[str] = None
+    dimensions: Optional[Dict[str, str]] = None
+    submit_to_gcp: bool = True
+    allow_below_usage: bool = False
+
+
+class QuotaOverrideResetRequest(BaseModel):
+    quota_id: str
+    project_id: Optional[str] = None
+    region: Optional[str] = None
+
+
+class QuotaEnableApiRequest(BaseModel):
+    project_id: Optional[str] = None
+    api_name: str = "cloudquotas.googleapis.com"
 
 
 class RecommendationApplyRequest(BaseModel):
@@ -273,68 +323,205 @@ class DeidentifyTemplateCreateRequest(BaseModel):
     created_by: Optional[str] = "Data Steward"
 
 
-# --- Autenticación Google OAuth 2.0 & Login por Rol ---
-from modulos.autenticacion_firestore import firestore_auth_manager
+# --- Autenticación Google OAuth 2.0, Admin LDAP & Login por Rol ---
+from modulos.autenticacion_firestore import firestore_auth_manager, is_admin_identity
+
 
 class GoogleOAuthRequest(BaseModel):
     credential: str
-    selected_role: Optional[str] = "Lead Data Architect"
+    selected_role: Optional[str] = "Data Architect / Engineer / Custodian"
+    profile_id: Optional[str] = "arquitecto_ingeniero"
+
+
+class AdminLdapLoginRequest(BaseModel):
+    ldap_or_email: str
+    profile_id: Optional[str] = "arquitecto_ingeniero"
+
+
+def _merge_user_with_profile(identity: Dict[str, Any], profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Combina la identidad real autenticada (Admin LDAP / OAuth) con los metadatos completos del perfil activo."""
+    merged = dict(profile)
+    auth_email = identity.get("authenticated_email") or identity.get("email") or profile.get("email", "")
+    is_admin = bool(identity.get("is_admin") or is_admin_identity(auth_email))
+    merged["authenticated_email"] = auth_email
+    merged["authenticated_name"] = identity.get("name") or profile.get("user_name") or auth_email.split("@")[0]
+    merged["email"] = auth_email
+    merged["picture"] = identity.get("picture", "")
+    merged["auth_provider"] = identity.get("auth_provider", "Role Portal")
+    merged["is_admin"] = is_admin
+    merged["can_switch_profiles"] = is_admin or bool(identity.get("can_switch_profiles", False))
+    merged["active_profile_id"] = profile.get("id", "arquitecto_ingeniero")
+    return merged
+
+
+def _set_session_cookie(response: JSONResponse, request: Request, session_id: str) -> None:
+    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    # TODO(security): En producción (Cloud Run) siempre se fuerza HTTPS; en localhost HTTP se permite cookie local para demo TECHWISE.
+    response.set_cookie(
+        key="governance_session",
+        value=session_id,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        max_age=24 * 3600,
+    )
+
+
+@app.post("/api/auth/ldap_login")
+async def admin_ldap_login(req: AdminLdapLoginRequest, request: Request):
+    """Inicio de sesión rápido y seguro con cuenta Admin LDAP para demostraciones TECHWISE."""
+    try:
+        user_info = firestore_auth_manager.authenticate_admin_ldap(req.ldap_or_email)
+        target_profile_id = req.profile_id or "arquitecto_ingeniero"
+        switch_res = firestore_profile_service.set_active_profile(target_profile_id)
+        if switch_res.get("status") == "error":
+            switch_res = firestore_profile_service.set_active_profile("arquitecto_ingeniero")
+        profile = switch_res.get("active_profile") or firestore_profile_service.get_active_profile()
+
+        user_doc = firestore_auth_manager.register_or_update_user(
+            user_info,
+            selected_role=profile.get("role", "Data Architect / Engineer / Custodian"),
+            active_profile_id=profile.get("id", "arquitecto_ingeniero"),
+        )
+        session_id = firestore_auth_manager.create_session(
+            email=user_doc["email"],
+            role=user_doc["role"],
+            is_admin=True,
+            active_profile_id=profile.get("id", "arquitecto_ingeniero"),
+        )
+        merged_user = _merge_user_with_profile(user_doc, profile)
+
+        response = JSONResponse(
+            content={
+                "status": "success",
+                "message": f"¡Bienvenido {merged_user['authenticated_name']}! Sesión Admin LDAP activa.",
+                "user": merged_user,
+                "data": {"user": merged_user},
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+        _set_session_cookie(response, request, session_id)
+        return response
+    except ValueError as ve:
+        raise HTTPException(status_code=401, detail=str(ve))
+    except Exception as e:
+        logger.error(f"Error en inicio de sesión Admin LDAP: {e}")
+        raise HTTPException(status_code=500, detail="Error interno al autenticar con Admin LDAP.")
 
 
 @app.post("/api/auth/google_login")
-async def google_login(req: GoogleOAuthRequest):
-    """Autentica a un usuario mediante Google OAuth 2.0 y registra el perfil en Firestore."""
+async def google_login(req: GoogleOAuthRequest, request: Request):
+    """Autentica mediante Google OAuth 2.0 y fusiona la identidad con el perfil de gobierno activo."""
     try:
-        user_info = firestore_auth_manager.verify_google_oauth_token(req.credential)
-        user_doc = firestore_auth_manager.register_or_update_user(user_info, req.selected_role)
-        session_id = firestore_auth_manager.create_session(user_doc["email"], user_doc["role"])
-        
-        # FIX: Ensure OAuth users automatically become the Architect profile
-        firestore_profile_service.set_active_profile("arquitecto_ingeniero")
-        
-        # Inyectar ID para que el frontend pueda cargar correctamente las pestañas y color pastel
-        user_doc["id"] = "arquitecto_ingeniero"
-        
-        response = JSONResponse(content={
-            "status": "success",
-            "message": f"¡Bienvenido {user_doc['name']}! Autenticado mediante Google OAuth 2.0 en Firestore.",
-            "data": {
-                "user": user_doc,
-                "session_id": session_id
-            }
-        })
-        response.set_cookie(key="governance_session", value=session_id, httponly=True, samesite="lax", secure=True)
+        user_info = await asyncio.to_thread(firestore_auth_manager.verify_google_oauth_token, req.credential)
+        target_profile_id = req.profile_id or "arquitecto_ingeniero"
+        switch_res = firestore_profile_service.set_active_profile(target_profile_id)
+        profile = switch_res.get("active_profile") or firestore_profile_service.get_active_profile()
+
+        user_doc = firestore_auth_manager.register_or_update_user(
+            user_info,
+            selected_role=profile.get("role", req.selected_role or "Data Architect / Engineer / Custodian"),
+            active_profile_id=profile.get("id", "arquitecto_ingeniero"),
+        )
+        is_admin = bool(user_doc.get("is_admin"))
+        session_id = firestore_auth_manager.create_session(
+            email=user_doc["email"],
+            role=user_doc["role"],
+            is_admin=is_admin,
+            active_profile_id=profile.get("id", "arquitecto_ingeniero"),
+        )
+        merged_user = _merge_user_with_profile(user_doc, profile)
+
+        response = JSONResponse(
+            content={
+                "status": "success",
+                "message": f"¡Bienvenido {merged_user['authenticated_name']}! Autenticado con Google OAuth 2.0.",
+                "data": {"user": merged_user},
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+        _set_session_cookie(response, request, session_id)
         return response
+    except ValueError as ve:
+        raise HTTPException(status_code=401, detail=str(ve))
     except Exception as e:
         logger.error(f"Error en inicio de sesión Google OAuth: {e}")
-        raise HTTPException(status_code=401, detail=str(e))
+        raise HTTPException(status_code=401, detail="No se pudo validar el token de Google OAuth.")
 
 
 @app.get("/api/auth/firestore_status")
 async def get_firestore_auth_status():
     """Retorna el estado de la base de datos Firestore y usuarios registrados."""
-    status = firestore_auth_manager.get_firestore_status()
+    status = await asyncio.to_thread(firestore_auth_manager.get_firestore_status)
     return JSONResponse(content={"status": "success", "data": status})
 
 
 @app.post("/api/auth/login")
-async def login_user(req: LoginRequest):
+async def login_user(req: LoginRequest, request: Request):
     user_profile = firestore_profile_service.authenticate_user(req.email, req.password)
     if not user_profile:
         raise HTTPException(status_code=401, detail="Credenciales incorrectas. Verifica tu correo y contraseña.")
-    
-    return JSONResponse(content={
-        "status": "success",
-        "message": f"Bienvenido, {user_profile.get('user_name')}",
-        "user": user_profile,
-        "token": f"token_{user_profile.get('id')}_auth"
-    })
+
+    is_admin = is_admin_identity(req.email)
+    identity = {
+        "email": req.email.strip().lower(),
+        "name": user_profile.get("user_name") or user_profile.get("name"),
+        "is_admin": is_admin,
+        "can_switch_profiles": is_admin,
+        "auth_provider": "Demo Role Portal",
+    }
+    session_id = firestore_auth_manager.create_session(
+        email=identity["email"],
+        role=user_profile.get("role", ""),
+        is_admin=is_admin,
+        active_profile_id=user_profile.get("id", "arquitecto_ingeniero"),
+    )
+    merged = _merge_user_with_profile(identity, user_profile)
+
+    response = JSONResponse(
+        content={
+            "status": "success",
+            "message": f"Bienvenido, {merged.get('authenticated_name')}",
+            "user": merged,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+    _set_session_cookie(response, request, session_id)
+    return response
+
+
+@app.post("/api/auth/logout")
+async def logout_user(request: Request):
+    """Invalida la sesión activa en el servidor y elimina la cookie HttpOnly."""
+    session_id = request.cookies.get("governance_session")
+    firestore_auth_manager.invalidate_session(session_id)
+    response = JSONResponse(
+        content={"status": "success", "message": "Sesión cerrada correctamente."},
+        headers={"Cache-Control": "no-store"},
+    )
+    response.delete_cookie("governance_session")
+    return response
 
 
 @app.get("/api/auth/current_user")
-async def get_current_user():
+async def get_current_user(request: Request):
+    session_id = request.cookies.get("governance_session")
+    sess = firestore_auth_manager.get_session(session_id)
     active = firestore_profile_service.get_active_profile()
-    return JSONResponse(content={"status": "success", "user": active})
+    if sess:
+        profile = firestore_profile_service.get_profile(sess.get("active_profile_id", "")) or active
+        identity = {
+            "email": sess.get("email"),
+            "name": "Anita Quevedo (Admin)" if "anitaquevedo" in (sess.get("email") or "") else (sess.get("email") or "").split("@")[0].title(),
+            "is_admin": bool(sess.get("is_admin")),
+            "can_switch_profiles": bool(sess.get("is_admin")),
+            "auth_provider": "Session Cookie",
+        }
+        return JSONResponse(
+            content={"status": "success", "authenticated": True, "user": _merge_user_with_profile(identity, profile)},
+            headers={"Cache-Control": "no-store"},
+        )
+    return JSONResponse(content={"status": "success", "authenticated": False, "user": active})
 
 
 # --- Endpoints de Chat & Agente ---
@@ -345,20 +532,20 @@ async def chat_with_agent(req: ChatRequest):
         return JSONResponse(content={"status": "success", "data": response})
     except Exception as e:
         logger.error(f"Error en chat: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error procesando la consulta en el Agente de Gobierno.")
 
 
 # --- MÓDULO PERFILES DE GOBIERNO & FIRESTORE ---
 @app.get("/api/profiles")
 async def list_profiles():
-    """Retorna los 4 perfiles de gobierno persistidos en Firestore."""
+    """Retorna los 5 perfiles de gobierno persistidos."""
     profiles = firestore_profile_service.get_all_profiles()
     active_profile = firestore_profile_service.get_active_profile()
     return JSONResponse(content={
         "status": "success",
         "active_profile_id": active_profile.get("id"),
         "total": len(profiles),
-        "data": profiles
+        "data": profiles,
     })
 
 
@@ -369,12 +556,28 @@ async def get_active_profile():
 
 
 @app.post("/api/profiles/switch")
-async def switch_profile(req: ProfileSwitchRequest):
-    """Cambia el perfil activo del agente y lo sincroniza con Firestore."""
+async def switch_profile(req: ProfileSwitchRequest, request: Request):
+    """Cambia el perfil activo del agente (combobox Admin) y preserva la identidad autenticada."""
+    session_id = request.cookies.get("governance_session")
+    sess = firestore_auth_manager.get_session(session_id)
+
     res = firestore_profile_service.set_active_profile(req.profile_id)
     if res.get("status") == "error":
         raise HTTPException(status_code=404, detail=res.get("message"))
-    return JSONResponse(content={"status": "success", "data": res})
+
+    profile = res.get("active_profile", {})
+    if sess:
+        firestore_auth_manager.update_session_profile(session_id, req.profile_id)
+        identity = {
+            "email": sess.get("email"),
+            "name": "Anita Quevedo (Admin)" if "anitaquevedo" in (sess.get("email") or "") else (sess.get("email") or "").split("@")[0].title(),
+            "is_admin": bool(sess.get("is_admin")),
+            "can_switch_profiles": bool(sess.get("is_admin")),
+            "auth_provider": "Admin LDAP / Google OAuth",
+        }
+        res["active_profile"] = _merge_user_with_profile(identity, profile)
+
+    return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/profiles/maturity_diagnosis")
@@ -386,15 +589,19 @@ async def calculate_maturity(req: MaturityDiagnosisRequest):
 
 @app.post("/api/profiles/sync_firestore")
 async def sync_profiles_to_firestore():
-    """Sincroniza todos los perfiles de gobierno hacia Cloud Firestore (incluyendo Administrador del Billing)."""
-    res = firestore_profile_service.sync_all_profiles_to_firestore()
+    """Sincroniza todos los perfiles de gobierno hacia Cloud Firestore."""
+    res = await asyncio.to_thread(firestore_profile_service.sync_all_profiles_to_firestore)
     return JSONResponse(content={"status": "success", "data": res})
 
 
 # --- MÓDULO 1: Knowledge Catalog & Metadatos ---
 @app.get("/api/catalog/assets")
-async def list_assets(cloud: Optional[str] = Query(None), domain: Optional[str] = Query(None)):
-    assets = catalog_manager.list_assets(cloud=cloud, domain=domain)
+async def list_assets(
+    cloud: Optional[str] = Query(None),
+    domain: Optional[str] = Query(None),
+    project_id: Optional[str] = Query(None),
+):
+    assets = catalog_manager.list_assets(cloud=cloud, domain=domain, project_id=project_id)
     return JSONResponse(content={"status": "success", "total": len(assets), "data": assets})
 
 
@@ -446,7 +653,7 @@ async def add_glossary_term(req: GlossaryTermRequest):
 # --- MÓDULO 1.1: Gobernanza y Gestión de Metadatos (Tagging & Tag Templates) ---
 @app.get("/api/tags/templates")
 async def get_tag_templates():
-    templates = catalog_manager.get_tag_templates()
+    templates = await asyncio.to_thread(catalog_manager.get_tag_templates)
     return JSONResponse(content={"status": "success", "total": len(templates), "data": templates})
 
 
@@ -580,12 +787,13 @@ async def create_custom_infotype(req: CustomInfoTypeCreateRequest):
 
 @app.post("/api/sdp/infotypes/custom/test")
 async def test_custom_infotype(req: CustomInfoTypeTestRequest):
-    test_result = sdp_manager.test_custom_infotype(
+    test_result = await asyncio.to_thread(
+        sdp_manager.test_custom_infotype,
         infotype_type=req.type,
         regex_pattern=req.regex_pattern,
         dictionary_words=req.dictionary_words,
         sample_text=req.sample_text,
-        hotwords=req.hotwords
+        hotwords=req.hotwords,
     )
     return JSONResponse(content=test_result)
 
@@ -712,10 +920,11 @@ async def evaluate_risk_analysis(asset_id: str, req: Optional[RiskAnalysisReques
     try:
         q_ids = req.quasi_identifiers if req else None
         s_attrs = req.sensitive_attributes if req else None
-        report = sdp_manager.evaluate_bigquery_risk_analysis(
+        report = await asyncio.to_thread(
+            sdp_manager.evaluate_bigquery_risk_analysis,
             asset_id=asset_id,
             quasi_identifiers=q_ids,
-            sensitive_attributes=s_attrs
+            sensitive_attributes=s_attrs,
         )
         return JSONResponse(content={"status": "success", "data": report})
     except ValueError as ve:
@@ -729,7 +938,7 @@ async def evaluate_risk_analysis(asset_id: str, req: Optional[RiskAnalysisReques
 @app.get("/api/sdp/risk_analysis/asset/{asset_id}")
 async def get_risk_analysis_for_asset(asset_id: str):
     try:
-        report = sdp_manager.evaluate_bigquery_risk_analysis(asset_id=asset_id)
+        report = await asyncio.to_thread(sdp_manager.evaluate_bigquery_risk_analysis, asset_id=asset_id)
         return JSONResponse(content={"status": "success", "data": report})
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
@@ -824,7 +1033,7 @@ async def apply_policy_tags(asset_id: str, req: PolicyTagRequest):
 # --- MÓDULO 3: Dataplex Data Quality ---
 @app.api_route("/api/quality/scan/{asset_id}", methods=["GET", "POST"])
 async def run_quality_scan(asset_id: str):
-    quality_result = quality_engine.evaluate_asset(asset_id)
+    quality_result = await asyncio.to_thread(quality_engine.evaluate_asset, asset_id)
     if not quality_result:
         raise HTTPException(status_code=404, detail="Asset no encontrado")
     return JSONResponse(content={"status": "success", "data": quality_result})
@@ -853,18 +1062,108 @@ async def add_quality_dimension(req: QualityDimensionAddRequest):
     return JSONResponse(content=res)
 
 
-
 @app.get("/api/quality/real_dataplex_scans")
-async def get_real_dataplex_scans():
-    scans = quality_engine.fetch_real_dataplex_scans()
-    return JSONResponse(content={"status": "success", "total": len(scans), "data": scans})
+async def get_real_dataplex_scans(
+    project_id: Optional[str] = Query(None),
+    refresh: bool = Query(False),
+):
+    cfg = connector_factory.load_config()
+    gcp_cfg = cfg.get("gcp", {})
+    gcp_connected = bool(gcp_cfg.get("connected", False))
+    synced_projects = [p.strip() for p in (gcp_cfg.get("synced_projects") or []) if p and p.strip()]
+    synced_datasets = [d.strip().lower() for d in (gcp_cfg.get("synced_datasets") or []) if d and d.strip()]
 
+    if not gcp_connected or not synced_projects:
+        return JSONResponse(content={
+            "status": "success",
+            "connected": False,
+            "project_id": project_id or quality_engine.project_id,
+            "location": quality_engine.location,
+            "total": 0,
+            "data": [],
+            "message": "Google Cloud Platform está desconectado. Conecta y sincroniza un proyecto en 🔌 Conectores & Discovery para ver sus DataScans de Dataplex.",
+        })
+
+    target_projects = [project_id] if (project_id and project_id in synced_projects) else synced_projects
+    all_scans: List[Dict[str, Any]] = []
+    for proj in target_projects:
+        proj_scans = await asyncio.to_thread(
+            quality_engine.fetch_real_dataplex_scans,
+            project_id=proj,
+            force_refresh=refresh,
+        )
+        all_scans.extend(proj_scans)
+
+    # Filtrar estrictamente contra los activos / datasets actualmente sincronizados
+    synced_assets = catalog_manager.list_assets(cloud="GCP")
+    synced_fqns = {
+        f"{(a.get('project_or_db') or a.get('project_id') or '').lower()}.{(a.get('dataset') or '').lower()}.{(a.get('table_name') or '').lower()}"
+        for a in synced_assets
+        if a.get("dataset") and a.get("table_name")
+    }
+    synced_ds_set = set(synced_datasets) | {
+        (a.get("dataset") or "").lower() for a in synced_assets if a.get("dataset")
+    }
+
+    filtered_scans = []
+    for s in all_scans:
+        res_l = (s.get("resource") or "").lower()
+        parts = res_l.split(".")
+        ds_part = parts[1] if len(parts) >= 2 else ""
+        if synced_datasets:
+            if ds_part in synced_datasets or res_l in synced_fqns:
+                filtered_scans.append(s)
+        elif synced_fqns:
+            if res_l in synced_fqns or (ds_part and ds_part in synced_ds_set):
+                filtered_scans.append(s)
+        else:
+            filtered_scans.append(s)
+
+    return JSONResponse(content={
+        "status": "success",
+        "connected": True,
+        "project_id": ", ".join(target_projects),
+        "synced_projects": synced_projects,
+        "synced_datasets": synced_datasets,
+        "location": quality_engine.location,
+        "total": len(filtered_scans),
+        "data": filtered_scans,
+    })
+
+
+@app.post("/api/quality/create_dataplex_scan/{asset_id}")
+async def create_real_dataplex_scan(asset_id: str):
+    """Crea un Data Quality Scan real en Google Cloud Dataplex para el asset BigQuery seleccionado."""
+    asset = catalog_manager.get_asset_by_id(asset_id)
+    if not asset:
+        raise HTTPException(status_code=404, detail="Asset no encontrado")
+    if asset.get("cloud") != "GCP":
+        raise HTTPException(status_code=400, detail="Dataplex DataScan nativo requiere un asset en BigQuery (GCP).")
+    dataset = asset.get("dataset")
+    table = asset.get("table_name")
+    proj = asset.get("project_or_db") or asset.get("project_id") or quality_engine.project_id
+    res = await asyncio.to_thread(
+        quality_engine.create_real_quality_scan_on_gcp,
+        dataset=dataset,
+        table=table,
+        project_id=proj,
+    )
+    return JSONResponse(content=res)
 
 
 # --- MÓDULO 4: Linaje de Datos & Impacto ---
 @app.get("/api/lineage/{asset_id}")
-async def get_lineage_graph(asset_id: str):
-    graph = lineage_graph_builder.build_graph(asset_id)
+async def get_lineage_graph(
+    asset_id: str,
+    refresh: bool = Query(False, description="Forzar reconsulta al historial de BigQuery"),
+    lookback_days: int = Query(180, ge=1, le=365, description="Ventana de días en INFORMATION_SCHEMA.JOBS"),
+):
+    graph = await asyncio.to_thread(
+        lineage_graph_builder.build_graph,
+        asset_id,
+        refresh=refresh,
+        lookback_days=lookback_days,
+    )
     if not graph:
         raise HTTPException(status_code=404, detail="Asset no encontrado")
     return JSONResponse(content={"status": "success", "data": graph})
@@ -872,7 +1171,14 @@ async def get_lineage_graph(asset_id: str):
 
 @app.post("/api/lineage/impact_analysis/{asset_id}")
 async def analyze_impact(asset_id: str, req: ImpactAnalysisRequest):
-    impact = lineage_graph_builder.analyze_schema_impact(asset_id, req.modified_columns)
+    impact = await asyncio.to_thread(
+        lineage_graph_builder.analyze_schema_impact,
+        asset_id,
+        req.modified_columns,
+        change_type=req.change_type or "modify",
+    )
+    if impact.get("status") == "error":
+        raise HTTPException(status_code=404, detail="Asset no encontrado")
     return JSONResponse(content={"status": "success", "data": impact})
 
 
@@ -954,6 +1260,8 @@ class GCPConfigRequest(BaseModel):
 
 @app.get("/api/config/gcp")
 async def get_gcp_config():
+    from backend.gcp_utils import get_active_location, get_active_project_id
+
     config_path = os.path.join(os.path.dirname(__file__), "..", "config", "connectors_config.yaml")
     cfg = {}
     if os.path.exists(config_path):
@@ -962,11 +1270,20 @@ async def get_gcp_config():
                 cfg = yaml.safe_load(f) or {}
         except Exception as e:
             logger.error(f"Error cargando connectors_config.yaml: {e}")
-    
-    dotenv.load_dotenv(override=True)
+
     gcp_cfg = cfg.get("gcp", {})
-    active_proj = os.getenv("GCP_HOST_PROJECT_ID") or os.getenv("GCP_PROJECT_ID") or gcp_cfg.get("project_id") or "cmiagentes"
-    active_loc = os.getenv("GCP_LOCATION") or gcp_cfg.get("location") or "us-central1"
+    active_proj = get_active_project_id()
+    active_loc = get_active_location()
+    governed_env = os.getenv("GCP_GOVERNED_PROJECTS", active_proj)
+    governed_projects = [p.strip() for p in governed_env.split(",") if p.strip()]
+    if active_proj not in governed_projects:
+        governed_projects.insert(0, active_proj)
+
+    admin_default_email = (
+        os.getenv("GCP_GCLOUD_ACCOUNT")
+        or (os.getenv("ADMIN_LDAP_EMAILS", "admin@anitaquevedo.altostrat.com").split(",")[0].strip())
+    )
+
     return JSONResponse(content={
         "status": "success",
         "data": {
@@ -974,14 +1291,22 @@ async def get_gcp_config():
             "location": active_loc,
             "credentials_type": gcp_cfg.get("credentials_type", "APPLICATION_DEFAULT_CREDENTIALS"),
             "dataplex_lake": gcp_cfg.get("dataplex_lake", "enterprise-data-lake"),
-            "dlp_inspection_template": gcp_cfg.get("dlp_inspection_template", f"projects/{active_proj}/locations/global/inspectTemplates/default-pii-template"),
-            "google_client_id": os.getenv("GOOGLE_CLIENT_ID", "")
+            "dlp_inspection_template": gcp_cfg.get(
+                "dlp_inspection_template",
+                f"projects/{active_proj}/locations/global/inspectTemplates/default-pii-template",
+            ),
+            "google_client_id": os.getenv("GOOGLE_CLIENT_ID", ""),
+            "admin_default_email": admin_default_email,
+            "gcp_gcloud_account": os.getenv("GCP_GCLOUD_ACCOUNT", admin_default_email),
+            "governed_projects": governed_projects,
         }
     })
 
 
 @app.post("/api/config/gcp")
 async def save_gcp_config(req: GCPConfigRequest):
+    from backend.gcp_utils import invalidate_gcp_cache
+
     config_path = os.path.join(os.path.dirname(__file__), "..", "config", "connectors_config.yaml")
     cfg = {}
     if os.path.exists(config_path):
@@ -991,10 +1316,11 @@ async def save_gcp_config(req: GCPConfigRequest):
         except Exception:
             cfg = {}
 
+    new_proj = req.project_id.strip()
+    new_loc = (req.location or "us-central1").strip()
     gcp_cfg = cfg.setdefault("gcp", {})
-    gcp_cfg["project_id"] = req.project_id.strip()
-    if req.location:
-        gcp_cfg["location"] = req.location.strip()
+    gcp_cfg["project_id"] = new_proj
+    gcp_cfg["location"] = new_loc
     if req.credentials_type:
         gcp_cfg["credentials_type"] = req.credentials_type.strip()
     if req.dataplex_lake:
@@ -1005,14 +1331,19 @@ async def save_gcp_config(req: GCPConfigRequest):
     try:
         with open(config_path, "w", encoding="utf-8") as f:
             yaml.safe_dump(cfg, f, default_flow_style=False)
-        
-        # Update in-memory connector project_id
+
+        os.environ["GCP_HOST_PROJECT_ID"] = new_proj
+        os.environ["GCP_PROJECT_ID"] = new_proj
+        os.environ["GCP_LOCATION"] = new_loc
+        invalidate_gcp_cache()
+
         if hasattr(gcp_connector, "project_id"):
-            gcp_connector.project_id = req.project_id.strip()
+            gcp_connector.project_id = new_proj
+        lineage_graph_builder.bq_resolver.invalidate_project(new_proj)
 
         return JSONResponse(content={
             "status": "success",
-            "message": f"¡Proyecto GCP actualizado exitosamente a '{req.project_id.strip()}'!",
+            "message": f"¡Proyecto GCP actualizado exitosamente a '{new_proj}' ({new_loc})!",
             "data": gcp_cfg
         })
     except Exception as e:
@@ -1103,136 +1434,294 @@ async def get_connectors():
     return JSONResponse(content={"status": "success", "data": status})
 
 
-@app.get("/api/connectors/gcp_real_projects")
-async def get_real_gcp_projects():
-    """Obtiene la lista real de proyectos GCP con permisos a nivel de la organización."""
-    import subprocess
-    import json
-    
-    dotenv.load_dotenv(override=True)
-    host_p = os.getenv("GCP_HOST_PROJECT_ID") or gcp_connector.project_id or "gobiernodatos"
+_gcp_projects_cache: Dict[str, Any] = {"ts": 0.0, "data": None}
+
+
+def _fetch_real_gcp_projects_sync(force_refresh: bool = False) -> List[Dict[str, Any]]:
+    import time
+    import requests
+    from backend.gcp_utils import get_active_project_id, get_gcp_access_token
+
+    now = time.monotonic()
+    if not force_refresh and _gcp_projects_cache["data"] is not None and (now - _gcp_projects_cache["ts"]) < 300:
+        return _gcp_projects_cache["data"]
+
+    host_p = get_active_project_id()
     governed_env_str = os.getenv("GCP_GOVERNED_PROJECTS", "")
-    default_governed_set = {p.strip() for p in governed_env_str.split(",") if p.strip()} if governed_env_str else {host_p, "agente-newyork"}
+    default_governed_set = (
+        {p.strip() for p in governed_env_str.split(",") if p.strip()}
+        if governed_env_str
+        else {host_p}
+    )
     default_governed_set.add(host_p)
 
-    try:
-        out = subprocess.check_output(["gcloud", "projects", "list", "--format=json"], text=True)
-        projects = json.loads(out)
-        real_projects = []
-        
-        # Ensure host_p is included
-        found_host = False
-        for p in projects:
-            if p.get("lifecycleState") == "ACTIVE":
-                proj_id = p.get("projectId")
-                proj_name = p.get("name") or proj_id
-                parent_type = p.get("parent", {}).get("type", "organization") if isinstance(p.get("parent"), dict) else "organization"
-                if proj_id == host_p:
-                    found_host = True
-                
-                is_default_checked = proj_id in default_governed_set
-                
-                entry = {
-                    "id": proj_id,
-                    "name": proj_name,
-                    "desc": f"Proyecto GCP ({parent_type.capitalize()})",
-                    "checked": is_default_checked
-                }
-                if proj_id == host_p:
-                    real_projects.insert(0, entry)
-                else:
-                    real_projects.append(entry)
+    token = get_gcp_access_token(host_p)
+    real_projects: List[Dict[str, Any]] = []
+    if token:
+        try:
+            resp = requests.get(
+                "https://cloudresourcemanager.googleapis.com/v1/projects",
+                headers={"Authorization": f"Bearer {token}"},
+                params={"filter": "lifecycleState:ACTIVE", "pageSize": 100},
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                projects = resp.json().get("projects", [])
+                found_host = False
+                for p in projects:
+                    if p.get("lifecycleState") != "ACTIVE":
+                        continue
+                    proj_id = p.get("projectId")
+                    if not proj_id:
+                        continue
+                    proj_name = p.get("name") or proj_id
+                    parent_type = (
+                        p.get("parent", {}).get("type", "organization")
+                        if isinstance(p.get("parent"), dict)
+                        else "organization"
+                    )
+                    if proj_id == host_p:
+                        found_host = True
+                    entry = {
+                        "id": proj_id,
+                        "name": proj_name,
+                        "desc": f"Proyecto GCP ({parent_type.capitalize()})",
+                        "checked": proj_id in default_governed_set,
+                    }
+                    if proj_id == host_p:
+                        real_projects.insert(0, entry)
+                    else:
+                        real_projects.append(entry)
+                if not found_host:
+                    real_projects.insert(0, {
+                        "id": host_p,
+                        "name": host_p,
+                        "desc": "Proyecto GCP Host Principal (.env)",
+                        "checked": True,
+                    })
+                _gcp_projects_cache["ts"] = now
+                _gcp_projects_cache["data"] = real_projects
+                return real_projects
+        except Exception as e:
+            logger.warning(f"Cloud Resource Manager API fallback: {e}")
 
-        if not found_host:
-            real_projects.insert(0, {
-                "id": host_p,
-                "name": host_p,
-                "desc": "Proyecto GCP Host Principal (.env)",
-                "checked": True
-            })
+    fallback = [
+        {"id": host_p, "name": host_p, "desc": "Proyecto GCP Host Principal (.env)", "checked": True},
+        {"id": "agente-newyork", "name": "agente-newyork", "desc": "Proyecto GCP Analytics", "checked": "agente-newyork" in default_governed_set},
+        {"id": "project-data-anita", "name": "project-data-anita", "desc": "Proyecto GCP Data Lake", "checked": "project-data-anita" in default_governed_set},
+    ]
+    return fallback
 
-        return JSONResponse(content={"status": "success", "total": len(real_projects), "data": real_projects})
-    except Exception as e:
-        logger.error(f"Error listando proyectos reales GCP: {e}")
-        fallback = [
-            {"id": host_p, "name": host_p, "desc": "Proyecto GCP Host Principal (.env)", "checked": True},
-            {"id": "cmiagentes", "name": "cmiagentes", "desc": "Proyecto GCP Analytics", "checked": True},
-            {"id": "agente-newyork", "name": "agente-newyork", "desc": "Proyecto GCP Analytics", "checked": True},
-            {"id": "project-data-anita", "name": "project-data-anita", "desc": "Proyecto GCP Data Lake", "checked": True}
-        ]
-        return JSONResponse(content={"status": "success", "total": len(fallback), "data": fallback})
 
+@app.get("/api/connectors/gcp_real_projects")
+async def get_real_gcp_projects(refresh: bool = Query(False)):
+    """Obtiene la lista real de proyectos GCP activos vía Cloud Resource Manager API (cacheado)."""
+    projects = await asyncio.to_thread(_fetch_real_gcp_projects_sync, refresh)
+    return JSONResponse(content={"status": "success", "total": len(projects), "data": projects})
 
 
 class GCPSyncRequest(BaseModel):
     project_id: Optional[str] = None
     project_ids: Optional[List[str]] = None
+    datasets: Optional[List[str]] = None
+
+
+class ConnectorDisconnectRequest(BaseModel):
+    connector: str = "all"
+
+
+def _list_gcp_project_datasets_sync(project_id: str) -> List[Dict[str, Any]]:
+    from backend.gcp_utils import get_bigquery_client
+    bq = get_bigquery_client(project_id)
+    out = []
+    for ds in bq.list_datasets(project=project_id, max_results=60):
+        out.append({
+            "dataset_id": ds.dataset_id,
+            "full_id": ds.full_dataset_id,
+            "project_id": project_id,
+        })
+    out.sort(key=lambda d: d["dataset_id"])
+    return out
+
+
+@app.get("/api/connectors/gcp_datasets")
+async def get_gcp_project_datasets(project_id: Optional[str] = Query(None)):
+    """Lista los datasets BigQuery reales de un proyecto GCP para selección granular en Discovery."""
+    from backend.gcp_utils import get_active_project_id
+    proj = (project_id or get_active_project_id()).strip()
+    try:
+        datasets = await asyncio.to_thread(_list_gcp_project_datasets_sync, proj)
+        return JSONResponse(content={"status": "success", "project_id": proj, "total": len(datasets), "data": datasets})
+    except Exception as e:
+        logger.warning(f"Error listando datasets de {proj}: {e}")
+        return JSONResponse(content={"status": "success", "project_id": proj, "total": 0, "data": [], "warning": str(e)[:200]})
+
+
+def _sync_real_gcp_projects_sync(
+    target_projects: List[str],
+    governed_by: str,
+    target_datasets: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    import datetime
+    import time
+
+    t0 = time.monotonic()
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
+    ds_filter = [d.strip() for d in (target_datasets or []) if d and d.strip()]
+    ds_filter_lower = {d.lower() for d in ds_filter}
+
+    catalog_manager._load_data()
+    existing_assets = list(catalog_manager.data.get("assets", []))
+    by_id = {a.get("id"): a for a in existing_assets if a.get("id")}
+
+    # ALCANCE ESTRICTO: Reemplazar TODOS los activos GCP previos (solo conservar fuentes no-GCP activas)
+    # para garantizar que NUNCA queden tablas fantasma de proyectos o datasets no sincronizados.
+    cleaned_assets = [
+        a for a in existing_assets
+        if (a.get("cloud") or "").upper() != "GCP" and not (a.get("id") or "").lower().startswith("gcp_")
+    ]
+
+    total_tables_synced = 0
+    total_datasets_synced = 0
+    synced_projects_summary = []
+    project_details = []
+    new_scanned_projects: Dict[str, Any] = {}
+
+    for proj in target_projects:
+        try:
+            real_tables = gcp_connector.fetch_real_bigquery_tables(project_id=proj)
+            if ds_filter_lower:
+                real_tables = [
+                    t for t in real_tables
+                    if (t.get("dataset") or "").strip().lower() in ds_filter_lower
+                ]
+            datasets_list = sorted({t["dataset"] for t in real_tables if t.get("dataset")})
+
+            for rt in real_tables:
+                old = by_id.get(rt.get("id"))
+                if old:
+                    if old.get("tag_templates"):
+                        rt["tag_templates"] = old["tag_templates"]
+                    if old.get("ai_readiness"):
+                        rt["ai_readiness"] = old["ai_readiness"]
+                rt["governed"] = True
+                rt["governance_status"] = "GOBERNADO_ACTIVO"
+                rt["governance_decided_by"] = governed_by
+                rt["governance_timestamp"] = now_iso
+                cleaned_assets.append(rt)
+
+            total_tables_synced += len(real_tables)
+            total_datasets_synced += len(datasets_list)
+
+            new_scanned_projects[proj] = {
+                "last_scan": now_iso,
+                "datasets_count": len(datasets_list),
+                "tables_count": len(real_tables),
+                "datasets_list": datasets_list,
+            }
+            lineage_graph_builder.bq_resolver.invalidate_project(proj)
+
+            datasets_summary = ", ".join(datasets_list[:8]) + ("..." if len(datasets_list) > 8 else "") if datasets_list else "Sin datasets coincidentes"
+            synced_projects_summary.append(f"'{proj}' ({len(datasets_list)} Datasets: {datasets_summary} | {len(real_tables)} Tablas)")
+            project_details.append({
+                "project_id": proj,
+                "datasets_count": len(datasets_list),
+                "tables_count": len(real_tables),
+                "datasets": datasets_list,
+                "status": "ok",
+            })
+        except Exception as err:
+            logger.error(f"Error escaneando proyecto {proj}: {err}")
+            project_details.append({
+                "project_id": proj,
+                "datasets_count": 0,
+                "tables_count": 0,
+                "error": str(err),
+                "status": "error",
+            })
+
+    catalog_manager.data["assets"] = catalog_manager._deduplicate_assets(cleaned_assets)
+    catalog_manager.data["scanned_projects"] = new_scanned_projects
+    catalog_manager._save_data()
+
+    # Marcar GCP como CONECTADO y persistir el alcance exacto sincronizado
+    connector_factory.update_gcp_connection(
+        connected=True,
+        synced_projects=target_projects,
+        synced_datasets=ds_filter,
+    )
+    catalog_manager.invalidate_config_cache()
+
+    elapsed_sec = round(time.monotonic() - t0, 2)
+    summary_str = " | ".join(synced_projects_summary)
+    return {
+        "status": "success",
+        "connected": True,
+        "synced_projects": target_projects,
+        "synced_datasets": ds_filter,
+        "project_details": project_details,
+        "synced_tables_count": total_tables_synced,
+        "datasets_count": total_datasets_synced,
+        "elapsed_seconds": elapsed_sec,
+        "governed_by": governed_by,
+        "message": (
+            f"¡Conexión y Sincronización Live BigQuery completada en {elapsed_sec}s! "
+            f"Alcance estricto: {len(target_projects)} proyecto(s) [{summary_str}]."
+        ),
+    }
 
 
 @app.post("/api/connectors/sync_real_gcp")
-async def sync_real_gcp(req: Optional[GCPSyncRequest] = None, project_id: Optional[str] = Query(None)):
-    import datetime
-    
-    # Determine target project IDs to scan
-    target_projects = []
+async def sync_real_gcp(
+    request: Request,
+    req: Optional[GCPSyncRequest] = None,
+    project_id: Optional[str] = Query(None),
+):
+    from backend.gcp_utils import get_active_project_id
+
+    target_projects: List[str] = []
+    target_datasets: List[str] = []
     if req and req.project_ids:
         target_projects = [p.strip() for p in req.project_ids if p.strip()]
     elif req and req.project_id:
         target_projects = [req.project_id.strip()]
     elif project_id:
         target_projects = [p.strip() for p in project_id.split(",") if p.strip()]
-    
+
+    if req and req.datasets:
+        target_datasets = [d.strip() for d in req.datasets if d and d.strip()]
+
     if not target_projects:
-        target_projects = [gcp_connector.project_id or "agente-newyork"]
+        target_projects = [get_active_project_id()]
 
-    total_tables_synced = 0
-    total_datasets_synced = 0
-    synced_projects_summary = []
-    now_iso = datetime.datetime.utcnow().isoformat() + "Z"
+    sess = firestore_auth_manager.get_session(request.cookies.get("governance_session"))
+    governed_by = (
+        f"{sess['email']} (Admin Gobierno)"
+        if sess and sess.get("email")
+        else "Anita Quevedo (Lead Data Architect)"
+    )
 
-    existing_assets = catalog_manager.data.get("assets", [])
-    # Remove mock/placeholder assets for all target projects to ensure NO INVENTED DATA
-    cleaned_assets = [a for a in existing_assets if a.get("project_or_db") not in target_projects and a.get("project_id") not in target_projects]
+    result = await asyncio.to_thread(_sync_real_gcp_projects_sync, target_projects, governed_by, target_datasets)
+    return JSONResponse(content=result)
 
-    for proj in target_projects:
-        try:
-            gcp_connector.project_id = proj
-            real_tables = gcp_connector.fetch_real_bigquery_tables()
-            datasets_list = sorted(list({t["dataset"] for t in real_tables if "dataset" in t}))
 
-            for rt in real_tables:
-                rt["governed"] = True
-                rt["governance_status"] = "GOBERNADO_ACTIVO"
-                rt["governance_decided_by"] = "Javier Mendoza (Lead Data Architect)"
-                rt["governance_timestamp"] = now_iso
-                cleaned_assets.append(rt)
-
-            total_tables_synced += len(real_tables)
-            total_datasets_synced += len(datasets_list)
-            
-            catalog_manager.data.setdefault("scanned_projects", {})[proj] = {
-                "last_scan": now_iso,
-                "datasets_count": len(datasets_list),
-                "tables_count": len(real_tables),
-                "datasets_list": datasets_list
-            }
-            
-            datasets_summary = ", ".join(datasets_list) if datasets_list else "Sin datasets"
-            synced_projects_summary.append(f"'{proj}' ({len(datasets_list)} Datasets: {datasets_summary}, {len(real_tables)} Tablas)")
-        except Exception as err:
-            logger.error(f"Error escaneando proyecto {proj}: {err}")
-
-    catalog_manager.data["assets"] = cleaned_assets
-    catalog_manager._save_data()
-
-    summary_str = " | ".join(synced_projects_summary)
+@app.post("/api/connectors/disconnect")
+async def disconnect_connectors(req: Optional[ConnectorDisconnectRequest] = None):
+    """Desconecta uno o todos los conectores (gcp, mysql, postgres, all) y limpia sus activos sincronizados."""
+    target = (req.connector if req else "all").strip().lower()
+    connector_factory.disconnect_connector(target)
+    removed = catalog_manager.clear_source_assets(target)
+    status = connector_factory.get_all_connectors_status()
     return JSONResponse(content={
         "status": "success",
-        "synced_projects": target_projects,
-        "synced_tables_count": total_tables_synced,
-        "datasets_count": total_datasets_synced,
-        "governed_by": "Javier Mendoza (Lead Data Architect)",
-        "message": f"¡Gobierno GCP Multi-Proyecto Replicado Exitosamente! Se escanearon {len(target_projects)} Proyecto(s) [{summary_str}]. Los datos están sincronizados para todos los perfiles (CDO, Gestor, Steward y Arquitecto)."
+        "disconnected": target,
+        "removed_assets": removed,
+        "connectors": status,
+        "message": (
+            f"Se desconectaron todas las fuentes y se limpiaron {removed} activo(s) del catálogo."
+            if target == "all"
+            else f"Conector '{target}' desconectado ({removed} activo(s) removidos del alcance sincronizado)."
+        ),
     })
 
 
@@ -1241,22 +1730,24 @@ async def sync_real_gcp(req: Optional[GCPSyncRequest] = None, project_id: Option
 async def test_external_db_connection(req: ExternalDBTestRequest):
     engine = (req.engine or "mysql").lower()
     if "postgres" in engine:
-        res = external_db_connector.test_postgres_connection(
+        res = await asyncio.to_thread(
+            external_db_connector.test_postgres_connection,
             host=req.host,
             port=req.port or 5432,
             database=req.database,
             user=req.user,
             password=req.password,
-            schema=req.schema or "public, sistemas"
+            schema=req.schema or "public, sistemas",
         )
     else:
-        res = external_db_connector.test_mysql_connection(
+        res = await asyncio.to_thread(
+            external_db_connector.test_mysql_connection,
             host=req.host,
-            port=req.port or 10283,
+            port=req.port or 3306,
             database=req.database,
             user=req.user,
             password=req.password,
-            ssl_enabled=req.ssl_enabled
+            ssl_enabled=req.ssl_enabled,
         )
     return JSONResponse(content={"status": "success", "data": res})
 
@@ -1264,7 +1755,8 @@ async def test_external_db_connection(req: ExternalDBTestRequest):
 @app.post("/api/connectors/external/discover")
 async def discover_external_db(req: ExternalDBDiscoverRequest):
     try:
-        res = external_db_connector.discover_and_catalog_database(
+        res = await asyncio.to_thread(
+            external_db_connector.discover_and_catalog_database,
             engine_type=req.engine,
             host=req.host,
             port=req.port,
@@ -1273,7 +1765,7 @@ async def discover_external_db(req: ExternalDBDiscoverRequest):
             password=req.password,
             schema_filter=req.schema or "public, sistemas",
             selected_tables=req.selected_tables,
-            csv_tables_content=req.csv_content
+            csv_tables_content=req.csv_content,
         )
         return JSONResponse(content={"status": "success", "data": res})
     except Exception as e:
@@ -1291,7 +1783,7 @@ async def list_business_quality_rules():
 
 @app.post("/api/quality/business_rules/evaluate")
 async def evaluate_business_quality_rules():
-    evaluation = business_quality_engine.evaluate_business_quality_rules()
+    evaluation = await asyncio.to_thread(business_quality_engine.evaluate_business_quality_rules)
     return JSONResponse(content={"status": "success", "data": evaluation})
 
 
@@ -1313,48 +1805,185 @@ async def generate_lookml_for_asset(asset_id: str):
     asset = catalog_manager.get_asset_by_id(asset_id)
     if not asset:
         raise HTTPException(status_code=404, detail="Asset no encontrado")
-    code = looker_governance_manager.generate_lookml_view(asset)
+    view_code = looker_governance_manager.generate_lookml_view(asset)
+    model_code = (
+        looker_governance_manager.generate_lookml_model(asset)
+        if hasattr(looker_governance_manager, "generate_lookml_model")
+        else ""
+    )
     return JSONResponse(content={
         "status": "success",
         "asset_id": asset_id,
         "table_name": asset.get("table_name"),
-        "lookml_code": code
+        "dataset": asset.get("dataset"),
+        "project_id": asset.get("project_or_db") or asset.get("project_id"),
+        "lookml_code": view_code,
+        "lookml_model_code": model_code,
     })
 
 
 # --- EJECUCIÓN & DRY RUN DE CONSULTAS SQL EN BIGQUERY GCP ---
+_FORBIDDEN_SQL_PATTERNS = (
+    r"\bDROP\b",
+    r"\bDELETE\b",
+    r"\bTRUNCATE\b",
+    r"\bUPDATE\b",
+    r"\bINSERT\b",
+    r"\bMERGE\b",
+    r"\bALTER\b",
+    r"\bCREATE\b",
+    r"\bGRANT\b",
+    r"\bREVOKE\b",
+)
+
+_PII_COLUMN_HINTS = (
+    "email", "correo", "dni", "rfc", "curp", "ssn", "phone", "telefono",
+    "celular", "card", "tarjeta", "iban", "password", "salario", "salary",
+    "address", "direccion", "passport", "pasaporte", "birth", "nacimiento",
+    "first_name", "last_name", "nombre", "apellido", "ip_address", "ip_origen",
+)
+
+
+def _clean_bigquery_error(err: Exception) -> str:
+    import re
+    raw = str(err or "").strip()
+    if not raw:
+        return "Error de sintaxis o permisos en BigQuery."
+    first_line = raw.splitlines()[0]
+    for marker in ("Location:", "Job ID:", "[{'@type'"):
+        if marker in first_line:
+            first_line = first_line.split(marker)[0].strip()
+    m = re.search(r"(?:400|403|404)\s+[^;]+;\s*reason:\s*[^,]+,\s*message:\s*(.+)", first_line)
+    if m:
+        return m.group(1).strip()[:280]
+    m2 = re.search(r"POST\s+https://[^:]+:\s*(.+)", first_line)
+    if m2:
+        return m2.group(1).strip()[:280]
+    return first_line[:280]
+
+
+def _execute_sql_dry_run_sync(
+    sql: str,
+    project_id: Optional[str],
+    execute_preview: bool = False,
+    max_rows: int = 10,
+) -> Dict[str, Any]:
+    import re
+    from backend.gcp_utils import get_active_project_id, get_bigquery_client
+    from google.cloud import bigquery
+
+    cleaned_sql = (sql or "").strip().rstrip(";")
+    if not cleaned_sql:
+        raise ValueError("La consulta SQL no puede estar vacía.")
+    for pat in _FORBIDDEN_SQL_PATTERNS:
+        if re.search(pat, cleaned_sql, flags=re.IGNORECASE):
+            raise ValueError(
+                "Por política de Gobierno de Datos (Solo Lectura), solo se permiten consultas SELECT / WITH en SQL Dry Run."
+            )
+
+    proj = (project_id or get_active_project_id()).strip()
+    bq = get_bigquery_client(proj)
+    job_cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=True)
+    dry_job = bq.query(cleaned_sql, job_config=job_cfg)
+
+    bytes_proc = int(dry_job.total_bytes_processed or 0)
+    mb_proc = round(bytes_proc / (1024 * 1024), 4)
+    gb_proc = round(bytes_proc / (1024 * 1024 * 1024), 6)
+    est_cost_usd = round((bytes_proc / (1024 ** 4)) * 6.25, 6)
+
+    schema_fields = [
+        {"name": f.name, "type": f.field_type, "mode": f.mode}
+        for f in (dry_job.schema or [])
+    ]
+    pii_warnings = [
+        f["name"]
+        for f in schema_fields
+        if any(hint in f["name"].lower() for hint in _PII_COLUMN_HINTS)
+    ]
+    pii_set = {c.lower() for c in pii_warnings}
+    uses_select_star = bool(re.search(r"SELECT\s+\*", cleaned_sql, flags=re.IGNORECASE))
+
+    governance_notes: List[str] = []
+    if pii_warnings:
+        governance_notes.append(
+            f"Alerta PII: Se proyectan {len(pii_warnings)} columna(s) sensibles ({', '.join(pii_warnings[:6])}). Enmascaramiento Zero-PII automático aplicado en vista previa."
+        )
+    if uses_select_star:
+        governance_notes.append(
+            "FinOps Guardrail: Evita SELECT * en BigQuery; proyecta columnas explícitas para minimizar bytes escaneados."
+        )
+    if not governance_notes:
+        governance_notes.append("Cumple Guardrails de Gobierno y FinOps (Solo lectura, proyección limpia).")
+
+    preview_rows: List[Dict[str, Any]] = []
+    preview_columns: List[str] = []
+    preview_executed = False
+    safe_limit = max(1, min(int(max_rows or 10), 25))
+
+    if execute_preview and bytes_proc <= 100 * 1024 * 1024:
+        try:
+            wrapped = f"SELECT * FROM ({cleaned_sql}) AS _gov_preview LIMIT {safe_limit}"
+            exec_job = bq.query(wrapped)
+            row_iter = exec_job.result(timeout=15)
+            raw_rows = list(row_iter)
+            schema_src = row_iter.schema or dry_job.schema or []
+            preview_columns = [f.name for f in schema_src][:12]
+            if not preview_columns and raw_rows:
+                preview_columns = list(raw_rows[0].keys())[:12]
+            for r in raw_rows:
+                row_obj: Dict[str, Any] = {}
+                for col in preview_columns:
+                    if col.lower() in pii_set or any(h in col.lower() for h in _PII_COLUMN_HINTS):
+                        row_obj[col] = "🔒 [MASKED-DLP]"
+                    else:
+                        v = r.get(col)
+                        row_obj[col] = None if v is None else (v.isoformat() if hasattr(v, "isoformat") else str(v) if isinstance(v, (bytes, bytearray)) else v)
+                preview_rows.append(row_obj)
+            preview_executed = True
+        except Exception as exec_err:
+            governance_notes.append(f"Preview omitido: {_clean_bigquery_error(exec_err)}")
+    elif execute_preview and bytes_proc > 100 * 1024 * 1024:
+        governance_notes.append("FinOps Guardrail: Preview automático omitido porque el escaneo supera 100 MB.")
+
+    return {
+        "status": "success",
+        "sql": cleaned_sql,
+        "project_id": proj,
+        "bytes_processed": bytes_proc,
+        "mb_processed": mb_proc,
+        "gb_processed": gb_proc,
+        "estimated_cost_usd": est_cost_usd,
+        "schema_fields": schema_fields,
+        "pii_warnings": pii_warnings,
+        "governance_notes": governance_notes,
+        "preview_executed": preview_executed,
+        "preview_columns": preview_columns,
+        "preview_rows": preview_rows,
+        "message": (
+            f"Dry Run + Preview Gobernado Exitoso en BigQuery ({proj}): {len(preview_rows)} fila(s) · {mb_proc} MB (~${est_cost_usd} USD)."
+            if preview_executed
+            else f"Dry Run Exitoso en BigQuery ({proj}): Escaneará {mb_proc} MB (~${est_cost_usd} USD)."
+        ),
+    }
+
+
 @app.post("/api/sql/dry_run")
 async def sql_dry_run(req: SQLDryRunRequest):
     try:
-        from backend.gcp_utils import get_active_project_id, get_bigquery_client
-        from google.cloud import bigquery
-        proj = req.project_id or get_active_project_id()
-        bq = get_bigquery_client(proj)
-        
-        job_cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=True)
-        dry_job = bq.query(req.sql, job_config=job_cfg)
-        
-        bytes_proc = dry_job.total_bytes_processed or 0
-        mb_proc = round(bytes_proc / (1024 * 1024), 2)
-        gb_proc = round(bytes_proc / (1024 * 1024 * 1024), 4)
-        est_cost_usd = round((bytes_proc / (1024**4)) * 5.0, 6)
-        
-        schema_fields = [{"name": f.name, "type": f.field_type, "mode": f.mode} for f in dry_job.schema] if dry_job.schema else []
-        
-        return JSONResponse(content={
-            "status": "success",
-            "sql": req.sql,
-            "project_id": proj,
-            "bytes_processed": bytes_proc,
-            "mb_processed": mb_proc,
-            "gb_processed": gb_proc,
-            "estimated_cost_usd": est_cost_usd,
-            "schema_fields": schema_fields,
-            "message": f"Dry Run Exitoso en BigQuery GCP: Escaneará {mb_proc} MB (${est_cost_usd} USD)."
-        })
+        res = await asyncio.to_thread(
+            _execute_sql_dry_run_sync,
+            req.sql,
+            req.project_id,
+            bool(req.execute_preview),
+            int(req.max_rows or 10),
+        )
+        return JSONResponse(content=res)
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
-        logger.error(f"Error en SQL Dry Run: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        clean_msg = _clean_bigquery_error(e)
+        logger.error(f"Error en SQL Dry Run: {clean_msg}")
+        raise HTTPException(status_code=400, detail=clean_msg)
 
 
 @app.get("/api/config")
@@ -1367,21 +1996,21 @@ async def get_governance_config():
 @app.get("/api/billing/overview")
 async def get_billing_overview():
     """Retorna el resumen de facturación, presupuesto y proyección mensual."""
-    overview = billing_manager.get_billing_overview()
+    overview = await asyncio.to_thread(billing_manager.get_billing_overview)
     return JSONResponse(content={"status": "success", "data": overview})
 
 
 @app.get("/api/billing/breakdown/services")
 async def get_billing_services_breakdown():
     """Retorna el desglose de facturación por servicio de GCP."""
-    services = billing_manager.get_services_breakdown()
+    services = await asyncio.to_thread(billing_manager.get_services_breakdown)
     return JSONResponse(content={"status": "success", "total": len(services), "data": services})
 
 
 @app.get("/api/billing/breakdown/projects")
 async def get_billing_projects_breakdown():
     """Retorna el desglose de costos por proyecto gestionado."""
-    projects = billing_manager.get_projects_breakdown()
+    projects = await asyncio.to_thread(billing_manager.get_projects_breakdown)
     return JSONResponse(content={"status": "success", "total": len(projects), "data": projects})
 
 
@@ -1394,12 +2023,13 @@ async def get_billing_analytics(
     search: Optional[str] = None
 ):
     """Consulta analítica sobre la tabla real de BigQuery con filtros y agrupación."""
-    res = billing_manager.query_billing_analytics(
+    res = await asyncio.to_thread(
+        billing_manager.query_billing_analytics,
         group_by=group_by,
         project_id=project_id,
         service=service,
         month=month,
-        search=search
+        search=search,
     )
     return JSONResponse(content=res)
 
@@ -1407,38 +2037,39 @@ async def get_billing_analytics(
 @app.get("/api/billing/filter_options")
 async def get_billing_filter_options():
     """Retorna las listas de proyectos, servicios y meses disponibles para filtrado."""
-    options = billing_manager.get_filter_options()
+    options = await asyncio.to_thread(billing_manager.get_filter_options)
     return JSONResponse(content=options)
 
 
 @app.get("/api/billing/timeline")
 async def get_billing_timeline(month: Optional[str] = "202608"):
     """Retorna la serie temporal diaria (1-31 agosto) de consumos por servicio para la gráfica."""
-    timeline = billing_manager.get_timeline(month=month or "202608")
+    timeline = await asyncio.to_thread(billing_manager.get_timeline, month or "202608")
     return JSONResponse(content={"status": "success", "data": timeline})
 
 
 @app.post("/api/billing/seed_real_data")
 async def seed_real_billing_data():
     """Genera y sincroniza los datos reales de facturación de Agosto 2026 en BigQuery."""
-    res = billing_manager.seed_real_data(force=True)
+    res = await asyncio.to_thread(billing_manager.seed_real_data, True)
     return JSONResponse(content=res)
 
 
 @app.post("/api/billing/sync_firestore")
 async def sync_billing_to_firestore():
     """Sincroniza la facturación agrupada de BigQuery en la base de datos Firestore Native."""
-    res = billing_manager.sync_real_billing_to_firestore()
+    res = await asyncio.to_thread(billing_manager.sync_real_billing_to_firestore)
     return JSONResponse(content=res)
 
 
 @app.post("/api/billing/query")
 async def run_billing_query(req: BillingQueryRequest):
     """Ejecuta una consulta SQL estándar sobre la tabla de facturación en BigQuery o realiza dry run."""
-    res = billing_manager.execute_custom_billing_query(
+    res = await asyncio.to_thread(
+        billing_manager.execute_custom_billing_query,
         sql=req.sql,
         dry_run=req.dry_run,
-        max_rows=req.max_rows or 200
+        max_rows=req.max_rows or 200,
     )
     if res.get("status") == "error":
         raise HTTPException(status_code=400, detail=res.get("message"))
@@ -1453,24 +2084,122 @@ async def get_billing_templates():
 
 
 @app.get("/api/billing/quotas")
-async def get_billing_quotas(service: Optional[str] = None):
-    """Retorna el estado de cuotas y límites de consumo en tiempo real."""
-    quotas = billing_manager.get_quotas_status(service)
-    return JSONResponse(content={"status": "success", "total": len(quotas), "data": quotas})
+async def get_billing_quotas(
+    service: Optional[str] = None,
+    project_id: Optional[str] = None,
+    window: str = "7d",
+    region: Optional[str] = None,
+    refresh: bool = False,
+):
+    """Retorna cuotas reales (Cloud Quotas API v1 / Service Usage v1beta1) y consumo de Cloud Monitoring."""
+    try:
+        snapshot = await asyncio.to_thread(
+            billing_manager.get_quotas_snapshot,
+            service,
+            project_id,
+            window,
+            region,
+            refresh,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Error inesperado consultando cuotas GCP")
+        raise HTTPException(status_code=502, detail="No se pudieron consultar las cuotas de Google Cloud en este momento.")
+    return JSONResponse(content=snapshot, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/billing/quotas/request_increase")
 async def request_quota_increase(req: QuotaIncreaseRequest):
-    """Registra y aprueba una solicitud de incremento de cuota persistida en Firestore."""
-    res = billing_manager.request_quota_increase(
-        quota_id=req.quota_id,
-        requested_limit=req.requested_limit,
-        justification=req.justification,
-        contact_email=req.contact_email
-    )
+    """Valida y envía una modificación real de cuota (aumento QuotaPreference o tope menor consumerOverride)."""
+    try:
+        res = await asyncio.to_thread(
+            billing_manager.request_quota_increase,
+            quota_id=req.quota_id,
+            requested_limit=req.requested_limit,
+            justification=req.justification,
+            contact_email=req.contact_email,
+            project_id=req.project_id,
+            region=req.region,
+            api_service=req.api_service,
+            dimensions=req.dimensions,
+            submit_to_gcp=req.submit_to_gcp,
+            allow_below_usage=req.allow_below_usage,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Error procesando modificación de cuota")
+        raise HTTPException(status_code=500, detail="Error interno al procesar la modificación de cuota.")
     if res.get("status") == "error":
         raise HTTPException(status_code=400, detail=res.get("message"))
-    return JSONResponse(content=res)
+    return JSONResponse(content=res, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/billing/quotas/override/reset")
+async def reset_quota_override(req: QuotaOverrideResetRequest):
+    """Restablece una cuota con consumerOverride al límite por defecto de Google Cloud."""
+    try:
+        res = await asyncio.to_thread(
+            billing_manager.reset_quota_override,
+            quota_id=req.quota_id,
+            project_id=req.project_id,
+            region=req.region,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Error restableciendo override de cuota")
+        raise HTTPException(status_code=500, detail="No se pudo restablecer el override de cuota.")
+    if res.get("status") == "error":
+        raise HTTPException(status_code=400, detail=res.get("message"))
+    return JSONResponse(content=res, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/billing/quotas/projects")
+async def get_billing_quota_projects(refresh: bool = False):
+    """Descubre todos los proyectos GCP activos accesibles vía Cloud Resource Manager API."""
+    try:
+        projects = await asyncio.to_thread(billing_manager.list_quota_projects, refresh)
+    except Exception:
+        logger.exception("Error descubriendo proyectos GCP")
+        raise HTTPException(status_code=502, detail="No se pudo listar los proyectos de Google Cloud.")
+    return JSONResponse(
+        content={"status": "success", "total": len(projects), "data": projects},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/billing/quotas/enable_api")
+async def enable_billing_quota_api(req: QuotaEnableApiRequest):
+    """Habilita explícitamente cloudquotas.googleapis.com o monitoring.googleapis.com en el proyecto."""
+    try:
+        res = await asyncio.to_thread(
+            billing_manager.enable_quota_api,
+            req.project_id,
+            req.api_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Error habilitando API de cuotas")
+        raise HTTPException(status_code=502, detail="No se pudo habilitar la API en Google Cloud.")
+    if res.get("status") == "error":
+        raise HTTPException(status_code=400, detail=res.get("message"))
+    return JSONResponse(content=res, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/billing/quotas/requests")
+async def get_billing_quota_requests(project_id: Optional[str] = None):
+    """Retorna historial de solicitudes de aumento (Cloud Quotas API QuotaPreferences + bitácora FinOps)."""
+    try:
+        res = await asyncio.to_thread(billing_manager.list_quota_requests, project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Error listando solicitudes de aumento de cuota")
+        raise HTTPException(status_code=502, detail="No se pudo obtener el historial de solicitudes de cuota.")
+    return JSONResponse(content=res, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/billing/recommendations")
@@ -1518,6 +2247,556 @@ async def chat_with_bigquery_agent(req: BigQueryAgentChatRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ==============================================================================
+# MÓDULO 10: KNOWLEDGE STUDIO (OKF v0.2), GLOSSARY PARSING L400, PDF/DOCS,
+# INSIGHTS GRAPH & ESCÁNER MULTI-PRODUCTO GCP + SDP
+# TODO(security): Enforce server-side session cookie + CSRF validation and rate
+# limiting on /api/knowledge-studio/* when exposing beyond localhost/IAP.
+# ==============================================================================
+_KS_MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB strict read cap
+
+
+class GCSIngestRequest(BaseModel):
+    bucket: str
+    object_name: str
+    scan_dlp: bool = True
+    domain: str = "general"
+
+
+class KSSyncCatalogRequest(BaseModel):
+    project_id: Optional[str] = None
+    location: Optional[str] = None
+    include_bigquery: bool = True
+    include_gcs_buckets: bool = True
+    include_gcs_objects: bool = True
+    include_cloud_sql: bool = True
+    include_vertex: bool = True
+    include_secrets: bool = True
+    include_ingested_docs: bool = True
+    include_glossary_terms: bool = True
+
+
+class KSSemanticSearchRequest(BaseModel):
+    query: str
+    top_k: int = 5
+    include_tables: bool = True
+    project_id: Optional[str] = None
+    location: Optional[str] = None
+
+
+class GlossaryParseTextRequest(BaseModel):
+    raw_text: str
+    source_name: str = "customer_terms.md"
+    domain: str = "general"
+    scan_dlp: bool = True
+
+
+class GlossaryManualTermRequest(BaseModel):
+    term: str
+    definition: str
+    domain: str = "general"
+    synonyms: Optional[List[str]] = None
+    formula: str = ""
+    owner: str = ""
+
+
+class InsightsScanRequest(BaseModel):
+    days_back: int = 30
+    include_inferred: bool = True
+    include_live_bq_tables: bool = True
+
+
+class InsightsImportRequest(BaseModel):
+    payload: Dict[str, Any]
+    source_label: str = "insights_final.json"
+
+
+class OKFGenerateRequest(BaseModel):
+    context_set_id: str = "enterprise-governance-context"
+    title: str = "Enterprise Data Governance Context Set"
+    location: str = "us"
+    include_tables: bool = True
+    include_documents: bool = True
+    include_glossary: bool = True
+    include_multiproduct: bool = True
+    save_to_disk: bool = True
+
+
+@app.get("/api/knowledge-studio/multiproduct-scan")
+async def ks_multiproduct_scan(
+    project_id: Optional[str] = Query(default=None),
+    location: Optional[str] = Query(default=None),
+):
+    """Escanea en vivo BigQuery, Cloud Storage, Cloud SQL, Vertex AI (Datasets & Tuning Jobs), Secrets, Knowledge Catalog y SDP Discovery."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.scan_multiproduct_gcp,
+            project_id=project_id,
+            location=location,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error en scan multi-producto GCP")
+        raise HTTPException(status_code=500, detail="No se pudo completar el escaneo multi-producto de Google Cloud.")
+
+
+@app.get("/api/knowledge-studio/gcs/objects")
+async def ks_list_gcs_objects(
+    bucket: str = Query(...),
+    prefix: str = Query(default=""),
+    only_docs: bool = Query(default=True),
+):
+    """Lista archivos PDF, DOCX, Markdown, JSON, CSV, YAML dentro de un bucket GCS real."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.list_gcs_bucket_objects,
+            bucket=bucket,
+            prefix=prefix,
+            only_docs=only_docs,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error listando objetos GCS")
+        raise HTTPException(status_code=500, detail="No se pudo listar los objetos del bucket de Cloud Storage.")
+
+
+@app.get("/api/knowledge-studio/gcs/scan-all")
+async def ks_scan_all_gcs_buckets(
+    project_id: Optional[str] = Query(default=None),
+    only_docs: bool = Query(default=True),
+):
+    """Escanea en paralelo todos los buckets GCS accesibles del proyecto."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.scan_all_gcs_buckets,
+            project_id=project_id,
+            only_docs=only_docs,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error en escaneo batch de buckets GCS")
+        raise HTTPException(status_code=500, detail="No se pudo completar el escaneo global de buckets Cloud Storage.")
+
+
+@app.post("/api/knowledge-studio/sync-to-catalog")
+async def ks_sync_multiproduct_to_catalog(req: KSSyncCatalogRequest):
+    """Indexa todos los activos multi-producto GCP + PDFs/OKF + Glosario en el Knowledge Catalog unificado."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.sync_multiproduct_to_catalog,
+            project_id=req.project_id,
+            location=req.location,
+            include_bigquery=req.include_bigquery,
+            include_gcs_buckets=req.include_gcs_buckets,
+            include_gcs_objects=req.include_gcs_objects,
+            include_cloud_sql=req.include_cloud_sql,
+            include_vertex=req.include_vertex,
+            include_secrets=req.include_secrets,
+            include_ingested_docs=req.include_ingested_docs,
+            include_glossary_terms=req.include_glossary_terms,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error sincronizando activos multi-producto al Knowledge Catalog")
+        raise HTTPException(status_code=500, detail="Error interno al indexar activos en el Knowledge Catalog.")
+
+
+@app.get("/api/knowledge-studio/documents")
+async def ks_list_documents():
+    docs = knowledge_studio_manager.list_documents()
+    return JSONResponse(content={"status": "success", "total": len(docs), "data": docs}, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/knowledge-studio/documents/upload")
+async def ks_upload_document(
+    file: UploadFile = File(...),
+    scan_dlp: bool = Form(default=True),
+    domain: str = Form(default="general"),
+):
+    """Sube e ingiere PDF, DOCX, MD/OKF, TXT, JSON (incluye insights_final.json), YAML, SQL, CSV/TSV o ZIP OKF."""
+    try:
+        raw_bytes = await file.read(_KS_MAX_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > _KS_MAX_UPLOAD_BYTES:
+            raise ValueError("❌ Archivo demasiado grande. Límite máximo permitido: 15 MB.")
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.ingest_file_bytes,
+            filename=file.filename or "documento.txt",
+            raw_bytes=raw_bytes,
+            scan_dlp=scan_dlp,
+            domain=domain,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error ingiriendo archivo subido")
+        raise HTTPException(status_code=500, detail="Error interno al procesar el archivo subido.")
+
+
+@app.post("/api/knowledge-studio/documents/ingest-gcs")
+async def ks_ingest_from_gcs(req: GCSIngestRequest):
+    """Descarga e ingiere un objeto real (PDF, DOCX, MD, JSON, etc.) desde gs://bucket/object."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.ingest_from_gcs,
+            bucket=req.bucket,
+            object_name=req.object_name,
+            scan_dlp=req.scan_dlp,
+            domain=req.domain,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error ingiriendo objeto GCS")
+        raise HTTPException(status_code=500, detail="No se pudo descargar o procesar el objeto desde Cloud Storage.")
+
+
+@app.delete("/api/knowledge-studio/documents/{doc_id}")
+async def ks_delete_document(doc_id: str):
+    try:
+        removed = knowledge_studio_manager.delete_document(doc_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not removed:
+        raise HTTPException(status_code=404, detail="Documento no encontrado.")
+    return JSONResponse(content={"status": "success", "message": "Documento eliminado."})
+
+
+# --- GLOSSARY PARSING PIPELINE L400 (pdf-to-markdown -> Term Split -> glossary-to-okf -> /OKF/glossary) ---
+@app.get("/api/knowledge-studio/glossary")
+async def ks_get_glossary_pipeline():
+    return JSONResponse(
+        content={"status": "success", "data": knowledge_studio_manager.get_glossary_pipeline_state()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/knowledge-studio/glossary/upload")
+async def ks_upload_glossary_file(
+    file: UploadFile = File(...),
+    domain: str = Form(default="general"),
+    scan_dlp: bool = Form(default=True),
+):
+    """Ejecuta el pipeline L400 (pdf-to-markdown -> Term & Definition -> glossary-to-okf -> /OKF/glossary)."""
+    try:
+        raw_bytes = await file.read(_KS_MAX_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > _KS_MAX_UPLOAD_BYTES:
+            raise ValueError("❌ Archivo demasiado grande. Límite máximo permitido: 15 MB.")
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.parse_glossary_bytes,
+            filename=file.filename or "glossary.md",
+            raw_bytes=raw_bytes,
+            domain=domain,
+            scan_dlp=scan_dlp,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error ejecutando pipeline Glossary Parsing")
+        raise HTTPException(status_code=500, detail="Error interno al ejecutar el pipeline de glosario OKF.")
+
+
+@app.post("/api/knowledge-studio/glossary/parse-text")
+async def ks_parse_glossary_text(req: GlossaryParseTextRequest):
+    """Parsea términos pegados manualmente (Markdown, CSV, JSON, YAML o líneas Término: Definición) hacia /OKF/glossary."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.parse_glossary_from_text,
+            raw_text=req.raw_text,
+            source_name=req.source_name,
+            domain=req.domain,
+            scan_dlp=req.scan_dlp,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error parseando texto de glosario")
+        raise HTTPException(status_code=500, detail="Error interno al parsear los términos ingresados.")
+
+
+@app.post("/api/knowledge-studio/glossary/parse-doc/{doc_id}")
+async def ks_parse_glossary_from_doc(doc_id: str, domain: Optional[str] = Query(default=None)):
+    """Ejecuta glossary-to-okf sobre un documento PDF/DOCX/MD ya ingerido en Knowledge Studio."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.parse_glossary_from_document,
+            doc_id=doc_id,
+            domain=domain,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error parseando glosario desde documento")
+        raise HTTPException(status_code=500, detail="Error interno al parsear términos del documento.")
+
+
+@app.post("/api/knowledge-studio/glossary/term")
+async def ks_upsert_glossary_term(req: GlossaryManualTermRequest):
+    """Agrega o actualiza un término curado y recompila /OKF/glossary."""
+    from modulos.modulo10_knowledge_studio import glossary_okf_pipeline
+    try:
+        res = await asyncio.to_thread(
+            glossary_okf_pipeline.upsert_manual_term,
+            term=req.term,
+            definition=req.definition,
+            domain=req.domain,
+            synonyms=req.synonyms,
+            formula=req.formula,
+            owner=req.owner,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error guardando término de glosario OKF")
+        raise HTTPException(status_code=500, detail="No se pudo guardar el término en /OKF/glossary.")
+
+
+@app.delete("/api/knowledge-studio/glossary/term/{term_id}")
+async def ks_delete_glossary_term(term_id: str):
+    from modulos.modulo10_knowledge_studio import glossary_okf_pipeline
+    try:
+        removed = glossary_okf_pipeline.delete_term(term_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not removed:
+        raise HTTPException(status_code=404, detail="Término no encontrado.")
+    return JSONResponse(content={"status": "success", "message": "Término eliminado de /OKF/glossary."})
+
+
+@app.delete("/api/knowledge-studio/glossary/clear")
+async def ks_clear_glossary():
+    """Limpia los términos y ejecuciones actuales de /OKF/glossary para iniciar una nueva demo."""
+    from modulos.modulo10_knowledge_studio import glossary_okf_pipeline
+    count = glossary_okf_pipeline.clear_terms()
+    return JSONResponse(content={"status": "success", "cleared": count, "message": f"🧹 Se limpiaron {count} término(s) de /OKF/glossary."})
+
+
+@app.post("/api/knowledge-studio/glossary/from-gcs")
+async def ks_glossary_from_gcs(req: GCSIngestRequest):
+    """Convierte en 1 clic un PDF/DOCX/MD/CSV/JSON real de gs://bucket/object a /OKF/glossary."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.parse_glossary_from_gcs,
+            bucket=req.bucket,
+            object_name=req.object_name,
+            domain=req.domain,
+            scan_dlp=req.scan_dlp,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error convirtiendo archivo GCS a OKF")
+        raise HTTPException(status_code=500, detail="No se pudo convertir el archivo de Cloud Storage a OKF.")
+
+
+@app.post("/api/knowledge-studio/glossary/sync-catalog")
+async def ks_sync_glossary_to_catalog():
+    """Sincroniza los términos parseados en /OKF/glossary hacia el Glosario de Negocio del Knowledge Catalog."""
+    try:
+        res = await asyncio.to_thread(knowledge_studio_manager.sync_glossary_to_catalog)
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except Exception:
+        logger.exception("Error sincronizando glosario OKF al catálogo")
+        raise HTTPException(status_code=500, detail="No se pudo sincronizar el glosario al Knowledge Catalog.")
+
+
+@app.post("/api/knowledge-studio/search")
+async def ks_semantic_search_post(req: KSSemanticSearchRequest):
+    """Búsqueda semántica real (Vertex AI Embeddings) sobre /OKF/glossary + PDFs con comparativa Sin OKF vs. Con OKF."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.semantic_search_okf,
+            query=req.query,
+            top_k=req.top_k,
+            include_tables=req.include_tables,
+            project_id=req.project_id,
+            location=req.location,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error ejecutando búsqueda semántica OKF")
+        raise HTTPException(status_code=500, detail="No se pudo completar la búsqueda semántica OKF.")
+
+
+@app.get("/api/knowledge-studio/search")
+async def ks_semantic_search_get(q: str, top_k: int = 5, include_tables: bool = True):
+    """Versión GET de la búsqueda semántica OKF para pruebas rápidas."""
+    try:
+        res = await asyncio.to_thread(
+            knowledge_studio_manager.semantic_search_okf,
+            query=q,
+            top_k=top_k,
+            include_tables=include_tables,
+        )
+        return JSONResponse(content={"status": "success", "data": res}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error ejecutando búsqueda semántica OKF (GET)")
+        raise HTTPException(status_code=500, detail="No se pudo completar la búsqueda semántica OKF.")
+
+
+@app.get("/api/knowledge-studio/glossary/download-zip")
+async def ks_download_glossary_zip():
+    from modulos.modulo10_knowledge_studio import glossary_okf_pipeline
+    try:
+        zip_bytes, fname = await asyncio.to_thread(glossary_okf_pipeline.build_glossary_zip_bytes)
+        return Response(
+            content=zip_bytes,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f'attachment; filename="{fname}"',
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# --- INSIGHTS SCAN GRAPH (Usage-based + Inferred Joins + insights_final.json) ---
+@app.get("/api/knowledge-studio/insights")
+async def ks_get_insights():
+    return JSONResponse(
+        content={"status": "success", "data": knowledge_studio_manager.get_current_insights()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/knowledge-studio/insights/scan")
+async def ks_scan_insights(req: InsightsScanRequest):
+    """Escanea joins Usage-based (BigQuery JOBS_BY_PROJECT) e Inferred (PK/FK multi-cloud)."""
+    try:
+        graph = await asyncio.to_thread(
+            knowledge_studio_manager.scan_insights_graph,
+            days_back=req.days_back,
+            include_inferred=req.include_inferred,
+            include_live_bq_tables=req.include_live_bq_tables,
+        )
+        return JSONResponse(content={"status": "success", "data": graph}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error en Insights Scan")
+        raise HTTPException(status_code=500, detail="No se pudo completar el escaneo de Insights.")
+
+
+@app.post("/api/knowledge-studio/insights/import-json")
+async def ks_import_insights_json(req: InsightsImportRequest):
+    try:
+        graph = await asyncio.to_thread(
+            knowledge_studio_manager.import_insights_json,
+            payload=req.payload,
+            source_label=req.source_label,
+        )
+        return JSONResponse(content={"status": "success", "data": graph}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error importando insights JSON")
+        raise HTTPException(status_code=400, detail="El formato JSON de Insights no es válido.")
+
+
+@app.get("/api/knowledge-studio/insights/export-json")
+async def ks_export_insights_json():
+    import json as _json
+    graph = knowledge_studio_manager.get_current_insights()
+    content = _json.dumps(graph, indent=2, ensure_ascii=False).encode("utf-8")
+    return Response(
+        content=content,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": 'attachment; filename="insights_final.json"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+# --- OKF v0.2 BUNDLE STUDIO & TERRAFORM IaC ---
+@app.post("/api/knowledge-studio/okf/generate")
+async def ks_generate_okf(req: OKFGenerateRequest):
+    """Genera y valida (dry-run local) un Context Set en Open Knowledge Format (OKF v0.2)."""
+    try:
+        bundle = await asyncio.to_thread(
+            knowledge_studio_manager.generate_okf_bundle,
+            context_set_id=req.context_set_id,
+            title=req.title,
+            location=req.location,
+            include_tables=req.include_tables,
+            include_documents=req.include_documents,
+            include_glossary=req.include_glossary,
+            include_multiproduct=req.include_multiproduct,
+            save_to_disk=req.save_to_disk,
+        )
+        return JSONResponse(content={"status": "success", "data": bundle}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        logger.exception("Error generando bundle OKF v0.2")
+        raise HTTPException(status_code=500, detail="Error interno al generar el bundle OKF v0.2.")
+
+
+@app.get("/api/knowledge-studio/okf/latest")
+async def ks_latest_okf():
+    return JSONResponse(
+        content={"status": "success", "data": knowledge_studio_manager.get_last_okf_bundle()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/api/knowledge-studio/okf/download-zip")
+async def ks_download_okf_zip():
+    try:
+        zip_bytes, fname = await asyncio.to_thread(knowledge_studio_manager.build_okf_zip_bytes)
+        return Response(
+            content=zip_bytes,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f'attachment; filename="{fname}"',
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/knowledge-studio/terraform-iac")
+async def ks_get_terraform_iac(
+    project_id: Optional[str] = Query(default=None),
+    location: Optional[str] = Query(default=None),
+    context_set_id: str = Query(default="enterprise-governance-context"),
+):
+    """Genera Terraform IaC declarativo para SDP multi-producto, Secret Manager API y Knowledge Catalog Entry Group."""
+    try:
+        data = knowledge_studio_manager.get_terraform_iac(
+            project_id=project_id,
+            location=location,
+            context_set_id=context_set_id,
+        )
+        return JSONResponse(content={"status": "success", "data": data}, headers={"Cache-Control": "no-store"})
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+
 @app.on_event("startup")
 async def startup_event():
     logger.info("🚀 Servidor iniciado exitosamente.")
@@ -1550,6 +2829,51 @@ if FRONTEND_DIR.exists():
                 }
             )
         return HTMLResponse("<h1>Frontend cargando...</h1>")
+
+    @app.get("/pitch")
+    @app.get("/sustentacion")
+    async def serve_pitch():
+        """Sirve la web bilingüe (ES/EN) de sustentación TechWise (15 min)."""
+        pitch_file = FRONTEND_DIR / "pitch.html"
+        if pitch_file.exists():
+            return FileResponse(
+                pitch_file,
+                headers={
+                    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+                    "Pragma": "no-cache",
+                    "Expires": "0"
+                }
+            )
+        raise HTTPException(status_code=404, detail="Pitch page not found.")
+
+    @app.get("/slides")
+    @app.get("/techwise")
+    @app.get("/presentacion")
+    @app.get("/prestacion")
+    async def serve_slides():
+        """Sirve la presentación interactiva tipo slides bilingüe (ES/EN) para TechWise."""
+        slides_file = FRONTEND_DIR / "slides.html"
+        if slides_file.exists():
+            return FileResponse(
+                slides_file,
+                headers={
+                    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+                    "Pragma": "no-cache",
+                    "Expires": "0"
+                }
+            )
+        raise HTTPException(status_code=404, detail="Slides page not found.")
+
+    @app.get("/techwise-2slides")
+    async def serve_techwise_two_slides():
+        """Sirve los 2 slides oficiales estilo Showlution (ES/EN) para TechWISE 2026."""
+        two_slides = Path(__file__).resolve().parent.parent / "docs" / "techwise_2026_slides.html"
+        if two_slides.exists():
+            return FileResponse(
+                two_slides,
+                headers={"Cache-Control": "no-cache, no-store, must-revalidate, max-age=0"},
+            )
+        raise HTTPException(status_code=404, detail="TechWISE 2-slides deck not found.")
 
 
 def run():

@@ -764,149 +764,107 @@ LIMIT 50;"""
         res = self.query_billing_analytics(group_by="project", month="202608")
         return res.get("data", [])
 
-    def get_quotas_status(self, service_filter: Optional[str] = None) -> List[Dict[str, Any]]:
-        self._load_local_db()
-        quotas = self.data.get("quotas", [])
-        if not quotas:
-            # Semillas predeterminadas de cuotas realistas para GCP
-            quotas = [
-                {
-                    "id": "quota-vertex-online-prediction",
-                    "name": "Vertex AI Online Prediction Requests",
-                    "service": "Vertex AI",
-                    "region": "us-central1",
-                    "current_usage": 185,
-                    "limit": 200,
-                    "unit": "req/min",
-                    "usage_pct": 92.5,
-                    "status": "CRITICAL"
-                },
-                {
-                    "id": "quota-bq-query-usage",
-                    "name": "BigQuery Daily Query Usage",
-                    "service": "BigQuery",
-                    "region": "global",
-                    "current_usage": 7.4,
-                    "limit": 10.0,
-                    "unit": "TB/día",
-                    "usage_pct": 74.0,
-                    "status": "WARNING"
-                },
-                {
-                    "id": "quota-compute-vcpus",
-                    "name": "Compute Engine N2 vCPUs",
-                    "service": "Compute Engine",
-                    "region": "us-central1",
-                    "current_usage": 18,
-                    "limit": 24,
-                    "unit": "vCPUs",
-                    "usage_pct": 75.0,
-                    "status": "WARNING"
-                },
-                {
-                    "id": "quota-cloud-run-concurrency",
-                    "name": "Cloud Run Max Instances",
-                    "service": "Cloud Run",
-                    "region": "us-central1",
-                    "current_usage": 45,
-                    "limit": 100,
-                    "unit": "instances",
-                    "usage_pct": 45.0,
-                    "status": "NORMAL"
-                },
-                {
-                    "id": "quota-cloud-spanner-nodes",
-                    "name": "Cloud Spanner Processing Units",
-                    "service": "Cloud Spanner",
-                    "region": "us-central1",
-                    "current_usage": 300,
-                    "limit": 1000,
-                    "unit": "PU",
-                    "usage_pct": 30.0,
-                    "status": "NORMAL"
-                }
-            ]
-            self.data["quotas"] = quotas
-            self._save_local_db()
+    def get_quotas_snapshot(
+        self,
+        service_filter: Optional[str] = None,
+        project_id: Optional[str] = None,
+        window: str = "7d",
+        preferred_region: Optional[str] = None,
+        refresh: bool = False,
+    ) -> Dict[str, Any]:
+        """Retorna snapshot real de cuotas (Cloud Quotas API / Service Usage) y telemetría de consumo."""
+        from .quota_service import quota_service
 
-        if service_filter and service_filter.lower() not in ["todos", "all", ""]:
-            filt = service_filter.lower().strip()
-            quotas = [q for q in quotas if filt in q.get("service", "").lower()]
-        return quotas
+        return quota_service.get_quotas_snapshot(
+            project_id=project_id or self.project_id,
+            service_filter=service_filter,
+            window=window,
+            preferred_region=preferred_region,
+            refresh=refresh,
+        )
+
+    def get_quotas_status(
+        self,
+        service_filter: Optional[str] = None,
+        project_id: Optional[str] = None,
+        window: str = "7d",
+        preferred_region: Optional[str] = None,
+        refresh: bool = False,
+    ) -> List[Dict[str, Any]]:
+        """Retorna la lista de cuotas reales filtradas por servicio (compatible con callers previos)."""
+        snapshot = self.get_quotas_snapshot(
+            service_filter=service_filter,
+            project_id=project_id,
+            window=window,
+            preferred_region=preferred_region,
+            refresh=refresh,
+        )
+        return snapshot.get("data", [])
 
     def request_quota_increase(
         self,
         quota_id: str,
         requested_limit: float,
         justification: str,
-        contact_email: Optional[str] = None
+        contact_email: Optional[str] = None,
+        project_id: Optional[str] = None,
+        region: Optional[str] = None,
+        api_service: Optional[str] = None,
+        dimensions: Optional[Dict[str, str]] = None,
+        submit_to_gcp: bool = True,
+        allow_below_usage: bool = False,
     ) -> Dict[str, Any]:
-        self._load_local_db()
-        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        contact = contact_email or "billing@empresa.com"
+        """Valida y aplica/solicita una modificación real de cuota (aumento o tope menor override)."""
+        from .quota_service import quota_service
 
-        target_quota = None
-        for q in self.data.get("quotas", []):
-            if q.get("id") == quota_id:
-                target_quota = q
-                break
+        return quota_service.request_quota_increase(
+            quota_id=quota_id,
+            requested_limit=requested_limit,
+            justification=justification,
+            contact_email=contact_email or "billing@empresa.com",
+            project_id=project_id or self.project_id,
+            region=region,
+            api_service=api_service,
+            dimensions=dimensions,
+            submit_to_gcp=submit_to_gcp,
+            allow_below_usage=allow_below_usage,
+        )
 
-        if not target_quota:
-            return {"status": "error", "message": f"Cuota '{quota_id}' no encontrada."}
+    def reset_quota_override(
+        self,
+        quota_id: str,
+        project_id: Optional[str] = None,
+        region: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Elimina un consumer override en Service Usage API para volver al límite por defecto."""
+        from .quota_service import quota_service
 
-        previous_limit = target_quota.get("limit", 100)
-        if requested_limit <= previous_limit:
-            return {
-                "status": "error",
-                "message": f"El nuevo límite solicitado ({requested_limit}) debe ser mayor al actual ({previous_limit})."
-            }
+        return quota_service.reset_quota_override(
+            quota_id=quota_id,
+            project_id=project_id or self.project_id,
+            region=region,
+        )
 
-        request_id = f"req-{int(time.time())}-{quota_id}"
-        req_entry = {
-            "request_id": request_id,
-            "quota_id": quota_id,
-            "quota_name": target_quota.get("name"),
-            "service": target_quota.get("service"),
-            "region": target_quota.get("region"),
-            "previous_limit": previous_limit,
-            "requested_limit": requested_limit,
-            "unit": target_quota.get("unit"),
-            "justification": justification,
-            "contact_email": contact,
-            "status": "APPROVED_AUTO",
-            "requested_at": now_iso,
-            "message": "Solicitud aprobada y sincronizada con el gestor de cuotas de GCP."
-        }
+    def list_quota_projects(self, refresh: bool = False) -> List[Dict[str, Any]]:
+        """Descubre todos los proyectos activos accesibles en Google Cloud."""
+        from .quota_service import quota_service
 
-        target_quota["limit"] = requested_limit
-        usage = target_quota.get("current_usage", 0)
-        new_pct = round((usage / requested_limit) * 100, 1)
-        target_quota["usage_pct"] = new_pct
-        if new_pct < 70.0:
-            target_quota["status"] = "NORMAL"
-        elif new_pct <= 85.0:
-            target_quota["status"] = "WARNING"
-        else:
-            target_quota["status"] = "CRITICAL"
+        return quota_service.get_available_projects_detailed(refresh=refresh)
 
-        target_quota["updated_at"] = now_iso
-        self.data.setdefault("quota_requests", []).insert(0, req_entry)
-        self._save_local_db()
+    def enable_quota_api(self, project_id: Optional[str] = None, api_name: str = "cloudquotas.googleapis.com") -> Dict[str, Any]:
+        """Habilita explícitamente cloudquotas.googleapis.com o monitoring.googleapis.com en el proyecto."""
+        from .quota_service import quota_service
 
-        try:
-            from google.cloud import firestore
-            db = firestore.Client(project=self.project_id)
-            db.collection("governance_quotas").document(quota_id).set(target_quota, merge=True)
-            db.collection("governance_quotas_requests").document(request_id).set(req_entry)
-        except Exception as e:
-            logger.debug(f"Guardado de cuota en Firestore omitido: {e}")
+        return quota_service.enable_quota_api(
+            project_id=project_id or self.project_id,
+            api_name=api_name,
+        )
 
-        return {
-            "status": "success",
-            "message": f"¡Límite de cuota '{target_quota['name']}' aumentado a {requested_limit} {target_quota.get('unit')}!",
-            "quota": target_quota,
-            "request_record": req_entry
-        }
+    def list_quota_requests(self, project_id: Optional[str] = None) -> Dict[str, Any]:
+        """Lista solicitudes reales (`QuotaPreference`) y tickets FinOps auditados."""
+        from .quota_service import quota_service
+
+        return quota_service.list_quota_requests(project_id=project_id or self.project_id)
 
     def get_finops_recommendations(self) -> List[Dict[str, Any]]:
         self._load_local_db()

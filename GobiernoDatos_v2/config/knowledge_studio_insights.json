@@ -1,0 +1,2581 @@
+{
+  "source": "live-scan",
+  "project_id": "gobiernodatos",
+  "generated_at": "2026-12-03T03:38:30Z",
+  "nodes": [
+    {
+      "id": "datosretail.orders",
+      "label": "orders",
+      "full_name": "gobiernodatos.datosretail.orders",
+      "engine": "bigquery",
+      "dataset": "datosretail",
+      "row_count": 3000,
+      "columns_count": 5,
+      "degree": 17
+    },
+    {
+      "id": "governed_data_curated.order_header",
+      "label": "order_header",
+      "full_name": "gobiernodatos.governed_data_curated.order_header",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 299,
+      "columns_count": 4,
+      "degree": 16
+    },
+    {
+      "id": "governed_data_enriched.order_header",
+      "label": "order_header",
+      "full_name": "gobiernodatos.governed_data_enriched.order_header",
+      "engine": "bigquery",
+      "dataset": "governed_data_enriched",
+      "row_count": 299,
+      "columns_count": 4,
+      "degree": 16
+    },
+    {
+      "id": "analytics_hub_publisher.order_header_view",
+      "label": "order_header_view",
+      "full_name": "gobiernodatos.analytics_hub_publisher.order_header_view",
+      "engine": "bigquery",
+      "dataset": "analytics_hub_publisher",
+      "row_count": 0,
+      "columns_count": 4,
+      "degree": 16
+    },
+    {
+      "id": "lab02_silver_clean.clientes_clean",
+      "label": "clientes_clean",
+      "full_name": "gobiernodatos.lab02_silver_clean.clientes_clean",
+      "engine": "bigquery",
+      "dataset": "lab02_silver_clean",
+      "row_count": 12,
+      "columns_count": 13,
+      "degree": 15
+    },
+    {
+      "id": "lab02_bronze_raw.clientes_raw",
+      "label": "clientes_raw",
+      "full_name": "gobiernodatos.lab02_bronze_raw.clientes_raw",
+      "engine": "bigquery",
+      "dataset": "lab02_bronze_raw",
+      "row_count": 14,
+      "columns_count": 12,
+      "degree": 15
+    },
+    {
+      "id": "governed_data_curated.customer",
+      "label": "customer",
+      "full_name": "gobiernodatos.governed_data_curated.customer",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 1000,
+      "columns_count": 14,
+      "degree": 14
+    },
+    {
+      "id": "governed_data_enriched.customer",
+      "label": "customer",
+      "full_name": "gobiernodatos.governed_data_enriched.customer",
+      "engine": "bigquery",
+      "dataset": "governed_data_enriched",
+      "row_count": 1000,
+      "columns_count": 13,
+      "degree": 14
+    },
+    {
+      "id": "governed_data_raw.customer",
+      "label": "customer",
+      "full_name": "gobiernodatos.governed_data_raw.customer",
+      "engine": "bigquery",
+      "dataset": "governed_data_raw",
+      "row_count": 1000,
+      "columns_count": 12,
+      "degree": 14
+    },
+    {
+      "id": "governed_data_curated.customer_policy_demo",
+      "label": "customer_policy_demo",
+      "full_name": "gobiernodatos.governed_data_curated.customer_policy_demo",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 1000,
+      "columns_count": 14,
+      "degree": 14
+    },
+    {
+      "id": "analytics_hub_publisher.customer_view",
+      "label": "customer_view",
+      "full_name": "gobiernodatos.analytics_hub_publisher.customer_view",
+      "engine": "bigquery",
+      "dataset": "analytics_hub_publisher",
+      "row_count": 0,
+      "columns_count": 14,
+      "degree": 14
+    },
+    {
+      "id": "datosretail.customers",
+      "label": "customers",
+      "full_name": "gobiernodatos.datosretail.customers",
+      "engine": "bigquery",
+      "dataset": "datosretail",
+      "row_count": 1500,
+      "columns_count": 5,
+      "degree": 14
+    },
+    {
+      "id": "governed_data_curated.sales",
+      "label": "sales",
+      "full_name": "gobiernodatos.governed_data_curated.sales",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 642,
+      "columns_count": 21,
+      "degree": 14
+    },
+    {
+      "id": "governed_data_curated.customer_training_data",
+      "label": "customer_training_data",
+      "full_name": "gobiernodatos.governed_data_curated.customer_training_data",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 230,
+      "columns_count": 2,
+      "degree": 12
+    },
+    {
+      "id": "governed_data_raw.customer_transaction",
+      "label": "customer_transaction",
+      "full_name": "gobiernodatos.governed_data_raw.customer_transaction",
+      "engine": "bigquery",
+      "dataset": "governed_data_raw",
+      "row_count": 703,
+      "columns_count": 10,
+      "degree": 12
+    },
+    {
+      "id": "governed_data_curated.order_detail",
+      "label": "order_detail",
+      "full_name": "gobiernodatos.governed_data_curated.order_detail",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 703,
+      "columns_count": 4,
+      "degree": 11
+    },
+    {
+      "id": "governed_data_enriched.order_detail",
+      "label": "order_detail",
+      "full_name": "gobiernodatos.governed_data_enriched.order_detail",
+      "engine": "bigquery",
+      "dataset": "governed_data_enriched",
+      "row_count": 703,
+      "columns_count": 4,
+      "degree": 11
+    },
+    {
+      "id": "analytics_hub_publisher.order_detail_view",
+      "label": "order_detail_view",
+      "full_name": "gobiernodatos.analytics_hub_publisher.order_detail_view",
+      "engine": "bigquery",
+      "dataset": "analytics_hub_publisher",
+      "row_count": 0,
+      "columns_count": 4,
+      "degree": 11
+    },
+    {
+      "id": "datosretail.order_items",
+      "label": "order_items",
+      "full_name": "gobiernodatos.datosretail.order_items",
+      "engine": "bigquery",
+      "dataset": "datosretail",
+      "row_count": 6000,
+      "columns_count": 5,
+      "degree": 11
+    },
+    {
+      "id": "bdcomercial2.ventas",
+      "label": "ventas",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.ventas",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 100,
+      "columns_count": 4,
+      "degree": 11
+    },
+    {
+      "id": "governed_data_curated.product",
+      "label": "product",
+      "full_name": "gobiernodatos.governed_data_curated.product",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 12,
+      "columns_count": 4,
+      "degree": 10
+    },
+    {
+      "id": "governed_data_enriched.product",
+      "label": "product",
+      "full_name": "gobiernodatos.governed_data_enriched.product",
+      "engine": "bigquery",
+      "dataset": "governed_data_enriched",
+      "row_count": 12,
+      "columns_count": 4,
+      "degree": 10
+    },
+    {
+      "id": "analytics_hub_publisher.product_view",
+      "label": "product_view",
+      "full_name": "gobiernodatos.analytics_hub_publisher.product_view",
+      "engine": "bigquery",
+      "dataset": "analytics_hub_publisher",
+      "row_count": 0,
+      "columns_count": 4,
+      "degree": 10
+    },
+    {
+      "id": "lab01_ventas_realtime.ventas_streaming",
+      "label": "ventas_streaming",
+      "full_name": "gobiernodatos.lab01_ventas_realtime.ventas_streaming",
+      "engine": "bigquery",
+      "dataset": "lab01_ventas_realtime",
+      "row_count": 9,
+      "columns_count": 19,
+      "degree": 10
+    },
+    {
+      "id": "bdcomercial2.clientes",
+      "label": "clientes",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.clientes",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 50,
+      "columns_count": 4,
+      "degree": 8
+    },
+    {
+      "id": "lab02_gold_governed.resumen_financiero_clientes",
+      "label": "resumen_financiero_clientes",
+      "full_name": "gobiernodatos.lab02_gold_governed.resumen_financiero_clientes",
+      "engine": "bigquery",
+      "dataset": "lab02_gold_governed",
+      "row_count": 12,
+      "columns_count": 10,
+      "degree": 8
+    },
+    {
+      "id": "lab02_silver_clean.transacciones_clean",
+      "label": "transacciones_clean",
+      "full_name": "gobiernodatos.lab02_silver_clean.transacciones_clean",
+      "engine": "bigquery",
+      "dataset": "lab02_silver_clean",
+      "row_count": 13,
+      "columns_count": 8,
+      "degree": 8
+    },
+    {
+      "id": "lab02_bronze_raw.transacciones_raw",
+      "label": "transacciones_raw",
+      "full_name": "gobiernodatos.lab02_bronze_raw.transacciones_raw",
+      "engine": "bigquery",
+      "dataset": "lab02_bronze_raw",
+      "row_count": 14,
+      "columns_count": 7,
+      "degree": 8
+    },
+    {
+      "id": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "label": "vw_clientes_seguridad_columnas",
+      "full_name": "gobiernodatos.lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "engine": "bigquery",
+      "dataset": "lab02_gold_governed",
+      "row_count": 0,
+      "columns_count": 10,
+      "degree": 8
+    },
+    {
+      "id": "datosretail.products",
+      "label": "products",
+      "full_name": "gobiernodatos.datosretail.products",
+      "engine": "bigquery",
+      "dataset": "datosretail",
+      "row_count": 1200,
+      "columns_count": 5,
+      "degree": 7
+    },
+    {
+      "id": "governed_data_curated.product_category",
+      "label": "product_category",
+      "full_name": "gobiernodatos.governed_data_curated.product_category",
+      "engine": "bigquery",
+      "dataset": "governed_data_curated",
+      "row_count": 5,
+      "columns_count": 3,
+      "degree": 5
+    },
+    {
+      "id": "governed_data_enriched.product_category",
+      "label": "product_category",
+      "full_name": "gobiernodatos.governed_data_enriched.product_category",
+      "engine": "bigquery",
+      "dataset": "governed_data_enriched",
+      "row_count": 5,
+      "columns_count": 3,
+      "degree": 5
+    },
+    {
+      "id": "analytics_hub_publisher.product_category_view",
+      "label": "product_category_view",
+      "full_name": "gobiernodatos.analytics_hub_publisher.product_category_view",
+      "engine": "bigquery",
+      "dataset": "analytics_hub_publisher",
+      "row_count": 0,
+      "columns_count": 3,
+      "degree": 5
+    },
+    {
+      "id": "bdcomercial2.detalles_ventas",
+      "label": "detalles_ventas",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.detalles_ventas",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 232,
+      "columns_count": 4,
+      "degree": 4
+    },
+    {
+      "id": "governed_data_sdp_scan.customer",
+      "label": "customer",
+      "full_name": "gobiernodatos.governed_data_sdp_scan.customer",
+      "engine": "bigquery",
+      "dataset": "governed_data_sdp_scan",
+      "row_count": 3477,
+      "columns_count": 10,
+      "degree": 3
+    },
+    {
+      "id": "governed_data_sdp_scan.customer_transaction",
+      "label": "customer_transaction",
+      "full_name": "gobiernodatos.governed_data_sdp_scan.customer_transaction",
+      "engine": "bigquery",
+      "dataset": "governed_data_sdp_scan",
+      "row_count": 703,
+      "columns_count": 10,
+      "degree": 3
+    },
+    {
+      "id": "governed_data_sdp_scan.product",
+      "label": "product",
+      "full_name": "gobiernodatos.governed_data_sdp_scan.product",
+      "engine": "bigquery",
+      "dataset": "governed_data_sdp_scan",
+      "row_count": 0,
+      "columns_count": 10,
+      "degree": 3
+    },
+    {
+      "id": "governed_data_sdp_scan.product_category",
+      "label": "product_category",
+      "full_name": "gobiernodatos.governed_data_sdp_scan.product_category",
+      "engine": "bigquery",
+      "dataset": "governed_data_sdp_scan",
+      "row_count": 0,
+      "columns_count": 10,
+      "degree": 3
+    },
+    {
+      "id": "bdcomercial2.resumen_comercial_consolidado",
+      "label": "resumen_comercial_consolidado",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.resumen_comercial_consolidado",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 232,
+      "columns_count": 16,
+      "degree": 3
+    },
+    {
+      "id": "facturacion.gcp_billing_export_resource_v1_01d79a_f04d6b_3b368e",
+      "label": "gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E",
+      "full_name": "gobiernodatos.facturacion.gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E",
+      "engine": "bigquery",
+      "dataset": "facturacion",
+      "row_count": 1167922,
+      "columns_count": 28,
+      "degree": 1
+    },
+    {
+      "id": "facturacion.gcp_billing_export_v1_01d79a_f04d6b_3b368e",
+      "label": "gcp_billing_export_v1_01D79A_F04D6B_3B368E",
+      "full_name": "gobiernodatos.facturacion.gcp_billing_export_v1_01D79A_F04D6B_3B368E",
+      "engine": "bigquery",
+      "dataset": "facturacion",
+      "row_count": 803460,
+      "columns_count": 26,
+      "degree": 1
+    },
+    {
+      "id": "bdcomercial2.productos",
+      "label": "productos",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.productos",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 20,
+      "columns_count": 4,
+      "degree": 1
+    },
+    {
+      "id": "datosretail.stores",
+      "label": "stores",
+      "full_name": "gobiernodatos.datosretail.stores",
+      "engine": "bigquery",
+      "dataset": "datosretail",
+      "row_count": 1000,
+      "columns_count": 4,
+      "degree": 1
+    },
+    {
+      "id": "bdcomercial2.vendedores",
+      "label": "vendedores",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.vendedores",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 10,
+      "columns_count": 3,
+      "degree": 1
+    },
+    {
+      "id": "gobiernodatos_scan.(dataset activo sin tablas)",
+      "label": "(Dataset activo sin tablas)",
+      "full_name": "gobiernodatos.gobiernodatos_scan.(Dataset activo sin tablas)",
+      "engine": "bigquery",
+      "dataset": "gobiernodatos_scan",
+      "row_count": 0,
+      "columns_count": 0,
+      "degree": 0
+    },
+    {
+      "id": "test1.(dataset activo sin tablas)",
+      "label": "(Dataset activo sin tablas)",
+      "full_name": "gobiernodatos.test1.(Dataset activo sin tablas)",
+      "engine": "bigquery",
+      "dataset": "test1",
+      "row_count": 0,
+      "columns_count": 0,
+      "degree": 0
+    },
+    {
+      "id": "lab02_gold_governed.clientes_desidentificados_sdp",
+      "label": "clientes_desidentificados_sdp",
+      "full_name": "gobiernodatos.lab02_gold_governed.clientes_desidentificados_sdp",
+      "engine": "bigquery",
+      "dataset": "lab02_gold_governed",
+      "row_count": 12,
+      "columns_count": 9,
+      "degree": 0
+    },
+    {
+      "id": "governed_data_scan_quality_results.data_quality_metrics",
+      "label": "data_quality_metrics",
+      "full_name": "gobiernodatos.governed_data_scan_quality_results.data_quality_metrics",
+      "engine": "bigquery",
+      "dataset": "governed_data_scan_quality_results",
+      "row_count": 268,
+      "columns_count": 31,
+      "degree": 0
+    },
+    {
+      "id": "sensitive_data_protection_discovery.discovery_profiles",
+      "label": "discovery_profiles",
+      "full_name": "gobiernodatos.sensitive_data_protection_discovery.discovery_profiles",
+      "engine": "bigquery",
+      "dataset": "sensitive_data_protection_discovery",
+      "row_count": 537,
+      "columns_count": 3,
+      "degree": 0
+    },
+    {
+      "id": "sensitive_data_protection_discovery.discovery_profiles_latest_v1",
+      "label": "discovery_profiles_latest_v1",
+      "full_name": "gobiernodatos.sensitive_data_protection_discovery.discovery_profiles_latest_v1",
+      "engine": "bigquery",
+      "dataset": "sensitive_data_protection_discovery",
+      "row_count": 0,
+      "columns_count": 3,
+      "degree": 0
+    },
+    {
+      "id": "gcp_billing_immutable_01d79a_f04d6b_3b368e_us.gcp_billing_export_focus_01d79a_f04d6b_3b368e",
+      "label": "gcp_billing_export_focus_01D79A_F04D6B_3B368E",
+      "full_name": "gobiernodatos.gcp_billing_immutable_01D79A_F04D6B_3B368E_us.gcp_billing_export_focus_01D79A_F04D6B_3B368E",
+      "engine": "bigquery",
+      "dataset": "gcp_billing_immutable_01D79A_F04D6B_3B368E_us",
+      "row_count": 1952734,
+      "columns_count": 55,
+      "degree": 0
+    },
+    {
+      "id": "governed_data_raw.product",
+      "label": "product",
+      "full_name": "gobiernodatos.governed_data_raw.product",
+      "engine": "bigquery",
+      "dataset": "governed_data_raw",
+      "row_count": 12,
+      "columns_count": 2,
+      "degree": 0
+    },
+    {
+      "id": "governed_data_raw.product_category",
+      "label": "product_category",
+      "full_name": "gobiernodatos.governed_data_raw.product_category",
+      "engine": "bigquery",
+      "dataset": "governed_data_raw",
+      "row_count": 5,
+      "columns_count": 2,
+      "degree": 0
+    },
+    {
+      "id": "bdcomercial2.promociones",
+      "label": "promociones",
+      "full_name": "mysql-38d14897-aquevedos91-455e.f.aivencloud.com:24555.bdcomercial2.promociones",
+      "engine": "mysql",
+      "dataset": "bdcomercial2",
+      "row_count": 5,
+      "columns_count": 5,
+      "degree": 0
+    },
+    {
+      "id": "lab02_audit_dq.resultados_calidad_datos",
+      "label": "resultados_calidad_datos",
+      "full_name": "gobiernodatos.lab02_audit_dq.resultados_calidad_datos",
+      "engine": "bigquery",
+      "dataset": "lab02_audit_dq",
+      "row_count": 6,
+      "columns_count": 5,
+      "degree": 0
+    },
+    {
+      "id": "lab02_audit_dq.sdp_hallazgos_infotypes",
+      "label": "sdp_hallazgos_infotypes",
+      "full_name": "gobiernodatos.lab02_audit_dq.sdp_hallazgos_infotypes",
+      "engine": "bigquery",
+      "dataset": "lab02_audit_dq",
+      "row_count": 5,
+      "columns_count": 6,
+      "degree": 0
+    },
+    {
+      "id": "lab01_ventas_realtime.ventas_deadletter",
+      "label": "ventas_deadletter",
+      "full_name": "gobiernodatos.lab01_ventas_realtime.ventas_deadletter",
+      "engine": "bigquery",
+      "dataset": "lab01_ventas_realtime",
+      "row_count": 1,
+      "columns_count": 4,
+      "degree": 0
+    }
+  ],
+  "edges": [
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "analytics_hub_publisher.order_header_view",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = order_header_view.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "datosretail.customers",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customers.customer_id AND customer_view.email = customers.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "datosretail.orders",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = orders.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_curated.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer.customer_id AND customer_view.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_curated.customer_policy_demo",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer_policy_demo.customer_id AND customer_view.email = customer_policy_demo.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = sales.customer_id AND customer_view.email = sales.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer.customer_id AND customer_view.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer.customer_id AND customer_view.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "datosretail.customers",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customers.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "datosretail.orders",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = orders.customer_id AND order_header_view.order_id = orders.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.customer_policy_demo",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer_policy_demo.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = order_header.customer_id AND order_header_view.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = sales.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = order_header.customer_id AND order_header_view.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "datosretail.orders",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = orders.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_curated.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer.customer_id AND customers.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_curated.customer_policy_demo",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer_policy_demo.customer_id AND customers.email = customer_policy_demo.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = sales.customer_id AND customers.email = sales.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer.customer_id AND customers.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer.customer_id AND customers.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.customer_policy_demo",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer_policy_demo.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = order_header.customer_id AND orders.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = sales.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = order_header.customer_id AND orders.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_curated.customer_policy_demo",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer_policy_demo.customer_id AND customer.email = customer_policy_demo.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = sales.customer_id AND customer.email = sales.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer.customer_id AND customer.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer.customer_id AND customer.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_curated.customer_training_data",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = customer_training_data.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = sales.customer_id AND customer_policy_demo.email = sales.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = customer.customer_id AND customer_policy_demo.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = customer.customer_id AND customer_policy_demo.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = sales.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_training_data",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_training_data.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_curated.sales",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = sales.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = order_header.customer_id AND order_header.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "governed_data_enriched.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.customer_id = customer.customer_id AND sales.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.customer_id = customer.customer_id AND sales.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.customer",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = order_header.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.customer",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer.customer_id AND customer.email = customer.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.customer",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.order_header",
+      "target": "governed_data_raw.customer",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = customer.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.order_header",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_raw.customer",
+      "target": "governed_data_raw.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.customer_id = customer_transaction.customer_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.customer_view",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_view.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.customers",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customers.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.customer_policy_demo",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_policy_demo.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.sales",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "sales.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.customer",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.customer",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_raw.customer",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_raw.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_raw.customer",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.email = clientes_clean.email",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.clientes_raw",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.email = clientes_clean.email AND clientes_raw.cliente_id = clientes_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "analytics_hub_publisher.order_header_view",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_header_view.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "datosretail.order_items",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_items.order_id AND order_detail_view.product_id = order_items.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "datosretail.orders",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = orders.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_detail.order_id AND order_detail_view.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_detail.order_id AND order_detail_view.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "datosretail.order_items",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.order_id = order_items.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.order_id = order_detail.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_header_view",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header_view.order_id = order_detail.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "datosretail.orders",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.order_id = orders.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.order_id = order_detail.order_id AND order_items.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.order_id = order_detail.order_id AND order_items.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.order_id = order_detail.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.order_id = order_detail.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_detail",
+      "target": "governed_data_curated.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_detail",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.order_id = order_detail.order_id AND order_detail.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_detail",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_header",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_header.order_id = order_detail.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.order_detail",
+      "target": "governed_data_enriched.order_header",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.order_id = order_header.order_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "analytics_hub_publisher.product_view",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.product_id = product_view.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "datosretail.products",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.product_id = products.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.order_detail_view",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail_view.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "datosretail.order_items",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = order_items.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "datosretail.products",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = products.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = product.product_id AND product_view.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_id = product.product_id AND product_view.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "datosretail.products",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.product_id = products.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.order_items",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_items.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.products",
+      "target": "governed_data_curated.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "products.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.products",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "products.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.products",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "products.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.products",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "products.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_detail",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.order_detail",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product",
+      "target": "governed_data_enriched.order_detail",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.product_id = order_detail.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.product_id = product.product_id AND product.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.order_detail",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "order_detail.product_id = product.product_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_category_view",
+      "target": "analytics_hub_publisher.product_view",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category_view.product_category_id = product_view.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_category_view",
+      "target": "governed_data_curated.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category_view.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_category_view",
+      "target": "governed_data_curated.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category_view.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_category_view",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category_view.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_category_view",
+      "target": "governed_data_enriched.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category_view.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_curated.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "analytics_hub_publisher.product_view",
+      "target": "governed_data_enriched.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_view.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product",
+      "target": "governed_data_curated.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product",
+      "target": "governed_data_enriched.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product_category",
+      "target": "governed_data_enriched.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category.product_category_id = product.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_curated.product_category",
+      "target": "governed_data_enriched.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product_category.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_enriched.product",
+      "target": "governed_data_enriched.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.product_category_id = product_category.product_category_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "datosretail.orders",
+      "target": "datosretail.stores",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "orders.store_id = stores.store_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.customer",
+      "target": "governed_data_sdp_scan.customer_transaction",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.finding_id = customer_transaction.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.customer",
+      "target": "governed_data_sdp_scan.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.finding_id = product.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.customer",
+      "target": "governed_data_sdp_scan.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer.finding_id = product_category.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.customer_transaction",
+      "target": "governed_data_sdp_scan.product",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_transaction.finding_id = product.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.customer_transaction",
+      "target": "governed_data_sdp_scan.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "customer_transaction.finding_id = product_category.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "governed_data_sdp_scan.product",
+      "target": "governed_data_sdp_scan.product_category",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "product.finding_id = product_category.finding_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.detalles_ventas",
+      "target": "lab01_ventas_realtime.ventas_streaming",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.venta_id = detalles_ventas.venta_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.resumen_comercial_consolidado",
+      "target": "lab01_ventas_realtime.ventas_streaming",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.venta_id = resumen_comercial_consolidado.venta_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab01_ventas_realtime.ventas_streaming",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.venta_id = ventas.venta_id AND ventas_streaming.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.detalles_ventas",
+      "target": "bdcomercial2.resumen_comercial_consolidado",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "detalles_ventas.venta_id = resumen_comercial_consolidado.venta_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.detalles_ventas",
+      "target": "bdcomercial2.ventas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "detalles_ventas.venta_id = ventas.venta_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.resumen_comercial_consolidado",
+      "target": "bdcomercial2.ventas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_comercial_consolidado.venta_id = ventas.venta_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = clientes_raw.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_bronze_raw.transacciones_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = transacciones_raw.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_gold_governed.resumen_financiero_clientes",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = resumen_financiero_clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = vw_clientes_seguridad_columnas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = clientes_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab01_ventas_realtime.ventas_streaming",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = transacciones_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab01_ventas_realtime.ventas_streaming",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "ventas_streaming.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "lab02_bronze_raw.clientes_raw",
+      "target": "lab02_bronze_raw.transacciones_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = transacciones_raw.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.clientes_raw",
+      "target": "lab02_gold_governed.resumen_financiero_clientes",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = resumen_financiero_clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.clientes_raw",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = vw_clientes_seguridad_columnas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.clientes_raw",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = transacciones_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_bronze_raw.clientes_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_raw.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "lab02_bronze_raw.transacciones_raw",
+      "target": "lab02_gold_governed.resumen_financiero_clientes",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = resumen_financiero_clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.transacciones_raw",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = vw_clientes_seguridad_columnas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.transacciones_raw",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = clientes_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_bronze_raw.transacciones_raw",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = transacciones_clean.cliente_id AND transacciones_raw.tx_id = transacciones_clean.tx_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_bronze_raw.transacciones_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_bronze_raw.transacciones_raw",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_raw.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "lab02_gold_governed.resumen_financiero_clientes",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_financiero_clientes.cliente_id = vw_clientes_seguridad_columnas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_gold_governed.resumen_financiero_clientes",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_financiero_clientes.cliente_id = clientes_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_gold_governed.resumen_financiero_clientes",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_financiero_clientes.cliente_id = transacciones_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_gold_governed.resumen_financiero_clientes",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_financiero_clientes.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_gold_governed.resumen_financiero_clientes",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "resumen_financiero_clientes.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "vw_clientes_seguridad_columnas.cliente_id = clientes_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "vw_clientes_seguridad_columnas.cliente_id = transacciones_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "vw_clientes_seguridad_columnas.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_gold_governed.vw_clientes_seguridad_columnas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "vw_clientes_seguridad_columnas.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "lab02_silver_clean.clientes_clean",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_clean.cliente_id = transacciones_clean.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_clean.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_silver_clean.clientes_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes_clean.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_clean.cliente_id = clientes.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.ventas",
+      "target": "lab02_silver_clean.transacciones_clean",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "transacciones_clean.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": true
+    },
+    {
+      "source": "bdcomercial2.clientes",
+      "target": "bdcomercial2.ventas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "clientes.cliente_id = ventas.cliente_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "facturacion.gcp_billing_export_resource_v1_01d79a_f04d6b_3b368e",
+      "target": "facturacion.gcp_billing_export_v1_01d79a_f04d6b_3b368e",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E.billing_account_id = gcp_billing_export_v1_01D79A_F04D6B_3B368E.billing_account_id AND gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E.sku = gcp_billing_export_v1_01D79A_F04D6B_3B368E.sku",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.detalles_ventas",
+      "target": "bdcomercial2.productos",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "detalles_ventas.producto_id = productos.producto_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    },
+    {
+      "source": "bdcomercial2.vendedores",
+      "target": "bdcomercial2.ventas",
+      "origin": "inferred",
+      "label": "Schema-inferred",
+      "condition": "vendedores.vendedor_id = ventas.vendedor_id",
+      "query_count": 0,
+      "sample_sql": "",
+      "cross_engine": false
+    }
+  ],
+  "stats": {
+    "nodes_count": 57,
+    "edges_count": 199,
+    "usage_based": 0,
+    "inferred": 199,
+    "cross_engine": 16
+  },
+  "queries_analyzed": 18,
+  "notes": [
+    "Historial BigQuery (`JOBS_BY_PROJECT`, últimos 30 días): 18 query(s) con JOIN analizados.",
+    "Inferencia determinista de claves PK/FK ejecutada sobre 57 activo(s) sincronizados (multi-cloud)."
+  ]
+}

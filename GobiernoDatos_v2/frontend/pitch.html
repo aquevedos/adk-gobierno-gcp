@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechWise Pitch (15 min) | Agentic Data Governance Hub</title>
+  <meta name="description" content="Bilingual 15-minute TechWise defense presentation for Agentic Data Governance Hub on Google Cloud.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/pitch.css">
+</head>
+<body>
+  <!-- Sticky Navigation & 15-Minute TechWise Pitch Pacer -->
+  <header class="pitch-topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="gcp-dots" aria-hidden="true">
+          <span class="dot-blue"></span>
+          <span class="dot-red"></span>
+          <span class="dot-yellow"></span>
+          <span class="dot-green"></span>
+        </div>
+        <div class="brand-titles">
+          <span class="brand-kicker" id="ui-brand-kicker">TECHWISE DEFENSE • 15 MIN</span>
+          <strong class="brand-title" id="ui-brand-title">Agentic Data Governance Hub</strong>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Pitch Chapters" id="chapter-nav"></nav>
+
+      <div class="topbar-actions">
+        <!-- 15-Minute Countdown Pacer -->
+        <div class="timer-pill" role="region" aria-label="15 Minute Pitch Timer">
+          <span class="timer-label" id="ui-timer-label">⏱️</span>
+          <span class="timer-clock" id="timer-display">15:00</span>
+          <button type="button" class="timer-btn" id="btn-timer-toggle" aria-label="Start or pause timer">▶</button>
+          <button type="button" class="timer-btn" id="btn-timer-reset" aria-label="Reset timer">↺</button>
+        </div>
+
+        <!-- Speaker Cue Toggle -->
+        <button type="button" class="pill-btn pill-yellow" id="btn-toggle-cues">
+          <span id="ui-cues-label">🎤 Guion</span>
+        </button>
+
+        <!-- Language Switcher ES / EN -->
+        <div class="lang-switch" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" id="btn-lang-es" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en">EN</button>
+        </div>
+
+        <!-- Slides Mode & Launch Live Hub -->
+        <a href="/slides" class="pill-btn pill-green" id="ui-slides-btn">🎞️ Slides</a>
+        <a href="/" class="pill-btn pill-blue" id="ui-live-hub-btn">🚀 Live Hub</a>
+      </div>
+    </div>
+
+    <!-- 15-Minute Timeline Progress Bar -->
+    <div class="pacer-track" aria-hidden="true">
+      <div class="pacer-progress" id="pacer-progress"></div>
+    </div>
+  </header>
+
+  <main class="pitch-main">
+    <!-- ================================================================
+         CHAPTER 1 (00:00 - 02:00): HERO, HOOK & PROBLEM VS SOLUTION
+         ================================================================ -->
+    <section id="sec-hook" class="pitch-section hero-section" data-chapter="0">
+      <div class="section-meta-row">
+        <span class="time-badge badge-blue" id="ch1-time">00:00 – 02:00 (2 min)</span>
+        <span class="cue-pill" id="ch1-cue"></span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-tag" id="hero-eyebrow">GOOGLE CLOUD • AGENTIC AI &amp; DATA GOVERNANCE</div>
+          <h1 class="hero-h1" id="hero-title"></h1>
+          <p class="hero-subtitle" id="hero-subtitle"></p>
+
+          <div class="hero-cta-row">
+            <a href="#sec-arch" class="cta-primary" id="hero-cta-arch"></a>
+            <a href="/" class="cta-secondary" id="hero-cta-demo"></a>
+          </div>
+        </div>
+
+        <div class="hero-kpi-panel" id="hero-kpi-panel"></div>
+      </div>
+
+      <!-- Problem vs Agentic Solution Comparison -->
+      <div class="compare-grid" id="compare-grid"></div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 2 (02:00 - 05:00): ARCHITECTURE & 6-STEP AGENT BRAIN
+         ================================================================ -->
+    <section id="sec-arch" class="pitch-section" data-chapter="1">
+      <div class="section-meta-row">
+        <span class="time-badge badge-green" id="ch2-time">02:00 – 05:00 (3 min)</span>
+        <span class="cue-pill" id="ch2-cue"></span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="arch-title"></h2>
+        <p class="section-desc" id="arch-desc"></p>
+      </div>
+
+      <!-- Interactive Layered Architecture Diagram -->
+      <div class="arch-workspace">
+        <div class="arch-layers" id="arch-layers"></div>
+        <aside class="arch-inspector" id="arch-inspector" aria-live="polite"></aside>
+      </div>
+
+      <!-- 6-Step Agent Reasoning Simulator -->
+      <div class="simulator-card">
+        <div class="simulator-head">
+          <div>
+            <h3 class="simulator-title" id="sim-title"></h3>
+            <p class="simulator-sub" id="sim-sub"></p>
+          </div>
+          <div class="sim-prompts" id="sim-prompts"></div>
+        </div>
+        <div class="sim-output" id="sim-output"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 3 (05:00 - 09:00): 9 MODULES & 7 QUALITY DIMENSIONS
+         ================================================================ -->
+    <section id="sec-modules" class="pitch-section" data-chapter="2">
+      <div class="section-meta-row">
+        <span class="time-badge badge-purple" id="ch3-time">05:00 – 09:00 (4 min)</span>
+        <span class="cue-pill" id="ch3-cue"></span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="mod-title"></h2>
+        <p class="section-desc" id="mod-desc"></p>
+      </div>
+
+      <div class="filter-bar" id="mod-filters"></div>
+      <div class="modules-grid" id="modules-grid"></div>
+
+      <!-- 7 Quality Dimensions Spotlight -->
+      <div class="quality-panel">
+        <div class="quality-head">
+          <h3 class="quality-title" id="qual-title"></h3>
+          <p class="quality-sub" id="qual-sub"></p>
+        </div>
+        <div class="dimensions-grid" id="dimensions-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 4 (09:00 - 11:30): 5 PERSONAS & LIVE DEMO PLAYBOOK
+         ================================================================ -->
+    <section id="sec-demo" class="pitch-section" data-chapter="3">
+      <div class="section-meta-row">
+        <span class="time-badge badge-yellow" id="ch4-time">09:00 – 11:30 (2.5 min)</span>
+        <span class="cue-pill" id="ch4-cue"></span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="demo-title"></h2>
+        <p class="section-desc" id="demo-desc"></p>
+      </div>
+
+      <!-- 5 Firestore-Backed Governance Personas -->
+      <div class="personas-grid" id="personas-grid"></div>
+
+      <!-- 5-Step Live Demo Choreography -->
+      <div class="playbook-card">
+        <div class="playbook-header">
+          <h3 class="playbook-title" id="playbook-title"></h3>
+          <a href="/" class="pill-btn pill-green" id="playbook-launch-btn"></a>
+        </div>
+        <div class="playbook-steps" id="playbook-steps"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 5 (11:30 - 13:30): SECURITY, IAM & PRODUCTION DEPLOY
+         ================================================================ -->
+    <section id="sec-security" class="pitch-section" data-chapter="4">
+      <div class="section-meta-row">
+        <span class="time-badge badge-red" id="ch5-time">11:30 – 13:30 (2 min)</span>
+        <span class="cue-pill" id="ch5-cue"></span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="sec-title"></h2>
+        <p class="section-desc" id="sec-desc"></p>
+      </div>
+
+      <div class="security-grid" id="security-grid"></div>
+      <div class="deploy-strip" id="deploy-strip"></div>
+    </section>
+
+    <!-- ================================================================
+         CHAPTER 6 (13:30 - 15:00): FINOPS VALUE, WINNING EDGE & Q&A
+         ================================================================ -->
+    <section id="sec-impact" class="pitch-section" data-chapter="5">
+      <div class="section-meta-row">
+        <span class="time-badge badge-blue" id="ch6-time">13:30 – 15:00 (1.5 min)</span>
+        <span class="cue-pill" id="ch6-cue"></span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="imp-title"></h2>
+        <p class="section-desc" id="imp-desc"></p>
+      </div>
+
+      <div class="winning-grid" id="winning-grid"></div>
+
+      <!-- Judge Q&A Battle Cards -->
+      <div class="qa-section">
+        <h3 class="qa-title" id="qa-title"></h3>
+        <p class="qa-sub" id="qa-sub"></p>
+        <div class="qa-list" id="qa-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pitch-footer">
+    <div class="footer-inner">
+      <span id="footer-copy"></span>
+      <div class="footer-links">
+        <a href="/" id="footer-hub-link"></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/pitch.js"></script>
+</body>
+</html>

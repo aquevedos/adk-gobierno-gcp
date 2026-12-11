@@ -145,8 +145,12 @@
       "utility": "Resuelve el 'cómo técnico' y guía a los equipos de TI.",
       "assigned_tabs": [
         "chat-tab",
-        "lineage-tab",
         "connectors-tab",
+        "quality-tab",
+        "dlp-tab",
+        "tagging-tab",
+        "lineage-tab",
+        "looker-tab",
         "catalog-tab"
       ],
       "raci_roles": {
@@ -155,10 +159,12 @@
         "Mapeo de Linaje y Dependencias": "Responsible (R)"
       },
       "quick_prompts": [
-        "Analiza la arquitectura y calidad de la tabla MySQL resumen_comercial_consolidado",
-        "Muestra el grafo de linaje y analiza el impacto de la tabla ventas en MySQL (bdcomercial)",
-        "Genera una Golden Query optimizada con enmascaramiento para la tabla clientes de MySQL",
-        "¿Cómo está configurada la conexión federada con MySQL (Aiven Cloud) en Knowledge Catalog?"
+        "Ejecuta un Dry Run SQL con enmascaramiento PII sobre governed_data_curated.customer",
+        "Muestra el linaje end-to-end y análisis de impacto de governed_data_enriched.customer",
+        "Audita calidad Dataplex y nulos en lab02_bronze_raw.clientes_raw",
+        "Ejecuta SDP Risk Analysis (k-anonymity) sobre governed_data_curated.customer",
+        "Genera el modelo LookML (.view.lkml) para lab02_gold_governed.resumen_financiero_clientes",
+        "Lista los datasets, esquemas y conectores activos en gobiernodatos"
       ]
     },
     {
@@ -178,7 +184,7 @@
       "mission": "Monitorear y optimizar los costos de Google Cloud Platform, presupuestos, facturación por servicio/proyecto y supervisar las cuotas y límites de consumo para evitar sobrecostos e interrupciones operativas.",
       "skills": [
         "🤖 Agente Nativo de BigQuery Studio (agente-facturacion) con Chat y Gráficos en Vivo",
-        "⚡ Control de Cuotas y Límites (En Construcción)"
+        "⚡ Control de Cuotas y Límites (Cloud Quotas API & Cloud Monitoring en Vivo)"
       ],
       "utility": "Permite interactuar con el agente de BigQuery Studio para consultas analíticas de costos y supervisar cuotas críticas desde un entorno FinOps enfocado y especializado.",
       "assigned_tabs": [
@@ -200,5 +206,5 @@
       ]
     }
   ],
-  "active_profile_id": "administrador_billing"
+  "active_profile_id": "arquitecto_ingeniero"
 }

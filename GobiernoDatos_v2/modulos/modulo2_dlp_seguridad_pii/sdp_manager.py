@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import uuid
 
+import threading
 from ..modulo1_catalogo_activo.catalog_manager import catalog_manager
 
 logger = logging.getLogger("sdp_manager")
@@ -33,28 +34,41 @@ class SDPManager:
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DB_PATH
         self.catalog = catalog_manager
+        self._lock = threading.RLock()
+        self._mtime: float = -1.0
+        self.data: Dict[str, Any] = {}
         self._load_data()
 
-    def _load_data(self) -> Dict[str, Any]:
-        if self.db_path.exists():
+    def _load_data(self, force: bool = False) -> Dict[str, Any]:
+        with self._lock:
+            if not self.db_path.exists():
+                self.data = {}
+                return self.data
+            try:
+                mtime = self.db_path.stat().st_mtime
+            except OSError:
+                mtime = -1.0
+            if not force and mtime == self._mtime and self.data:
+                return self.data
             try:
                 with open(self.db_path, "r", encoding="utf-8") as f:
                     self.data = json.load(f)
+                self._mtime = mtime
             except Exception as e:
                 logger.error(f"Error loading SDP database: {e}")
                 self.data = {}
-        else:
-            self.data = {}
-        return self.data
+            return self.data
 
     def _save_data(self) -> bool:
-        try:
-            with open(self.db_path, "w", encoding="utf-8") as f:
-                json.dump(self.data, f, indent=2, ensure_ascii=False)
-            return True
-        except Exception as e:
-            logger.error(f"Error saving SDP database: {e}")
-            return False
+        with self._lock:
+            try:
+                with open(self.db_path, "w", encoding="utf-8") as f:
+                    json.dump(self.data, f, indent=2, ensure_ascii=False)
+                self._mtime = self.db_path.stat().st_mtime
+                return True
+            except Exception as e:
+                logger.error(f"Error saving SDP database: {e}")
+                return False
 
     # =========================================================================
     # 1. DISCOVERY (Descubrimiento Automatizado & Data Profiles)
@@ -66,29 +80,41 @@ class SDPManager:
         source_type: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         self._load_data()
-        profiles = self.data.get("discovery", {}).get("profiles", [])
-        
-        # Ensure all catalog assets are profiled
         assets = self.catalog.list_assets()
-        existing_ids = {p.get("asset_id") for p in profiles}
-        if any(a["id"] not in existing_ids for a in assets):
+        active_asset_order = [a["id"] for a in assets if a.get("id")]
+        active_ids_set = set(active_asset_order)
+
+        profiles_by_id = {
+            p.get("asset_id"): p
+            for p in self.data.get("discovery", {}).get("profiles", [])
+            if p.get("asset_id") in active_ids_set
+        }
+
+        missing_assets = [a for a in assets if a.get("id") not in profiles_by_id]
+        if missing_assets:
             self.run_discovery_profile_scan()
-            profiles = self.data.get("discovery", {}).get("profiles", [])
+            profiles_by_id = {
+                p.get("asset_id"): p
+                for p in self.data.get("discovery", {}).get("profiles", [])
+                if p.get("asset_id") in active_ids_set
+            }
+
+        # Preserve catalog priority order (active host project gobiernodatos first)
+        ordered_profiles = [profiles_by_id[aid] for aid in active_asset_order if aid in profiles_by_id]
 
         filtered = []
-        for p in profiles:
-            if cloud and cloud.lower() not in p.get("cloud", "").lower():
+        for p in ordered_profiles:
+            if cloud and cloud.lower() not in (p.get("cloud") or "").lower():
                 continue
-            if risk_level and risk_level.upper() != p.get("data_risk_level", "").upper():
+            if risk_level and risk_level.upper() != (p.get("data_risk_level") or "").upper():
                 continue
             filtered.append(p)
         return filtered
 
     def get_discovery_summary(self) -> Dict[str, Any]:
-        if not self.data:
-            self._load_data()
-        profiles = self.data.get("discovery", {}).get("profiles", [])
-        
+        self._load_data()
+        profiles = self.get_discovery_profiles()
+
         total = len(profiles)
         high_sens = sum(1 for p in profiles if p.get("sensitivity_level") == "HIGH")
         mod_sens = sum(1 for p in profiles if p.get("sensitivity_level") == "MODERATE")
@@ -328,7 +354,7 @@ class SDPManager:
             dlp_client = get_dlp_client()
             proj = get_active_project_id()
             
-            info_types = [{"name": it} for it in ["PERSON_NAME", "EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD_NUMBER", "LOCATION_GEO", "IP_ADDRESS"]]
+            info_types = [{"name": it} for it in ["PERSON_NAME", "EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD_NUMBER", "LOCATION", "IP_ADDRESS"]]
             custom_info_types = []
             if infotype_type.upper() == "REGEX" and regex_pattern:
                 custom_info_types.append({
@@ -456,7 +482,9 @@ class SDPManager:
             "hotword_proximity_boost": has_hotword,
             "estimated_likelihood": "VERY_LIKELY" if (len(matches) > 0 and has_hotword) else ("LIKELY" if len(matches) > 0 else "UNLIKELY"),
             "matches": matches,
-            "masked_sample": masked_text
+            "masked_sample": masked_text,
+            "gcp_dlp_live": len(gcp_dlp_findings) > 0,
+            "gcp_dlp_findings": gcp_dlp_findings,
         }
 
 
@@ -757,68 +785,165 @@ class SDPManager:
         self._load_data()
         existing_evals = self.data.get("risk_analysis", {}).get("evaluations", {})
         
-        # If already computed and custom inputs not provided, return cached
+        # Only reuse cache if it was computed LIVE in BigQuery with the latest schema
         if asset_id in existing_evals and not quasi_identifiers and not sensitive_attributes:
-            return existing_evals[asset_id]
+            cached_eval = existing_evals[asset_id]
+            if (
+                cached_eval.get("execution_mode") == "BIGQUERY_LIVE"
+                and cached_eval.get("total_rows_analyzed") is not None
+            ):
+                return cached_eval
 
-        # Determine Quasi-Identifiers and Sensitive Attributes
+        # Determine Quasi-Identifiers and Sensitive Attributes (only BigQuery groupable scalar types!)
         cols = asset.get("columns", [])
-        available_col_names = [c.get("name") for c in cols]
-        
-        q_ids = quasi_identifiers or [c.get("name") for c in cols if c.get("is_pii") or "name" in c.get("name") or "phone" in c.get("name") or "segment" in c.get("name")]
-        s_attrs = sensitive_attributes or [c.get("name") for c in cols if "card" in c.get("name") or "spend" in c.get("name") or "monto" in c.get("name") or "salary" in c.get("name")]
+        groupable_types = {
+            "STRING", "INT64", "INTEGER", "FLOAT64", "FLOAT", "NUMERIC",
+            "BIGNUMERIC", "BOOL", "BOOLEAN", "DATE", "DATETIME", "TIMESTAMP", "TIME",
+        }
+        groupable_cols = [
+            c.get("name") for c in cols
+            if c.get("name")
+            and re.fullmatch(r"[a-zA-Z0-9_$-]{1,256}", str(c.get("name")))
+            and (c.get("type") or "STRING").upper() in groupable_types
+            and (c.get("mode") or "NULLABLE").upper() != "REPEATED"
+        ]
+
+        q_ids = [
+            q for q in (quasi_identifiers or [
+                c.get("name") for c in cols
+                if c.get("is_pii") or any(k in (c.get("name") or "").lower() for k in ("name", "nombre", "email", "correo", "phone", "tel", "city", "ciudad", "state", "region", "segment", "gender", "zip", "country"))
+            ])
+            if q in groupable_cols
+        ][:3]
+        s_attrs = [
+            s for s in (sensitive_attributes or [
+                c.get("name") for c in cols
+                if any(k in (c.get("name") or "").lower() for k in ("card", "spend", "monto", "salary", "salario", "income", "credit", "total", "balance", "amount", "precio", "price"))
+            ])
+            if s in groupable_cols
+        ][:2]
 
         if not q_ids:
-            q_ids = available_col_names[:2] if len(available_col_names) >= 2 else available_col_names
+            q_ids = groupable_cols[:2] if len(groupable_cols) >= 2 else groupable_cols
         if not s_attrs:
-            s_attrs = [available_col_names[-1]] if available_col_names else ["generic_sensitive_col"]
+            s_attrs = [c for c in groupable_cols if c not in q_ids][:1] or (groupable_cols[-1:] if groupable_cols else ["generic_sensitive_col"])
 
         now_str = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
 
         # Real BigQuery Statistical Risk Analysis Execution
-        total_rows = int(asset.get("row_count") or 100000)
+        total_rows = int(asset.get("row_count") or 0)
         min_k = 1
+        max_k = 1
         vulnerable_k1 = 0
         vulnerable_k5 = 0
-        eq_classes_count = 1
-        
-        try:
-            from backend.gcp_utils import get_bigquery_client
-            bq = get_bigquery_client(asset.get("project_or_db"))
-            full_tbl = f"`{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`"
-            
-            valid_q_cols = [q for q in q_ids if q in available_col_names]
-            if not valid_q_cols:
-                valid_q_cols = available_col_names[:2] if len(available_col_names) >= 2 else available_col_names
-            
-            q_cols_sql = ", ".join(valid_q_cols)
-            sub_q = f"SELECT {q_cols_sql}, COUNT(*) as eq_size FROM {full_tbl} GROUP BY {q_cols_sql}"
-            risk_q = f"SELECT COUNT(*) as total_eq, MIN(eq_size) as min_k_val, COUNTIF(eq_size = 1) as k1_cnt, COUNTIF(eq_size < 5) as k5_cnt, SUM(eq_size) as total_r FROM ({sub_q})"
-            
-            query_job = bq.query(risk_q)
-            results = list(query_job.result())
-            if results:
-                r_row = results[0]
-                total_rows = r_row["total_r"] or total_rows
-                min_k = r_row["min_k_val"] or 1
-                vulnerable_k1 = r_row["k1_cnt"] or 0
-                vulnerable_k5 = r_row["k5_cnt"] or 0
-                eq_classes_count = r_row["total_eq"] or 1
-                logger.info(f"Risk Analysis Real BigQuery ejecutado en {full_tbl}: {total_rows:,} filas, min_k={min_k}.")
-        except Exception as bq_err:
-            logger.warning(f"Error consultando Risk Analysis real en BigQuery: {bq_err}")
-            has_full_name = any("name" in q.lower() or "nombre" in q.lower() for q in q_ids)
-            if has_full_name:
+        k5_19_cnt = 0
+        k20_plus_cnt = 0
+        eq_classes_count = 0
+        min_l = 1
+        avg_l = 1.0
+        homogeneous_pct = 0.0
+        execution_mode = "CATALOG_METADATA_ESTIMATE"
+        sensitive_col = s_attrs[0] if s_attrs else None
+
+        if q_ids and asset.get("project_or_db") and asset.get("dataset") and asset.get("table_name") and not str(asset.get("table_name")).startswith("("):
+            try:
+                from backend.gcp_utils import get_bigquery_client
+                bq = get_bigquery_client(asset.get("project_or_db"))
+                full_tbl = f"`{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`"
+                q_cols_sql = ", ".join(f"`{q}`" for q in q_ids)
+
+                if sensitive_col and sensitive_col in groupable_cols:
+                    sub_q = (
+                        f"SELECT {q_cols_sql}, COUNT(*) AS eq_size, "
+                        f"COUNT(DISTINCT `{sensitive_col}`) AS l_div "
+                        f"FROM {full_tbl} GROUP BY {q_cols_sql}"
+                    )
+                    risk_q = (
+                        f"SELECT COUNT(*) AS total_eq, "
+                        f"MIN(eq_size) AS min_k_val, "
+                        f"MAX(eq_size) AS max_k_val, "
+                        f"SUM(IF(eq_size = 1, eq_size, 0)) AS k1_cnt, "
+                        f"SUM(IF(eq_size < 5, eq_size, 0)) AS k5_cnt, "
+                        f"SUM(IF(eq_size >= 5 AND eq_size < 20, eq_size, 0)) AS k5_19_cnt, "
+                        f"SUM(IF(eq_size >= 20, eq_size, 0)) AS k20_cnt, "
+                        f"SUM(eq_size) AS total_r, "
+                        f"MIN(l_div) AS min_l_val, "
+                        f"AVG(l_div) AS avg_l_val, "
+                        f"SUM(IF(l_div <= 1, 1, 0)) AS hom_eq "
+                        f"FROM ({sub_q})"
+                    )
+                else:
+                    sub_q = f"SELECT {q_cols_sql}, COUNT(*) AS eq_size FROM {full_tbl} GROUP BY {q_cols_sql}"
+                    risk_q = (
+                        f"SELECT COUNT(*) AS total_eq, "
+                        f"MIN(eq_size) AS min_k_val, "
+                        f"MAX(eq_size) AS max_k_val, "
+                        f"SUM(IF(eq_size = 1, eq_size, 0)) AS k1_cnt, "
+                        f"SUM(IF(eq_size < 5, eq_size, 0)) AS k5_cnt, "
+                        f"SUM(IF(eq_size >= 5 AND eq_size < 20, eq_size, 0)) AS k5_19_cnt, "
+                        f"SUM(IF(eq_size >= 20, eq_size, 0)) AS k20_cnt, "
+                        f"SUM(eq_size) AS total_r, "
+                        f"1 AS min_l_val, 1.0 AS avg_l_val, COUNT(*) AS hom_eq "
+                        f"FROM ({sub_q})"
+                    )
+
+                results = list(bq.query(risk_q).result(timeout=20))
+                if results:
+                    r_row = results[0]
+                    total_rows = int(r_row["total_r"] or 0)
+                    eq_classes_count = int(r_row["total_eq"] or 0)
+                    min_k = int(r_row["min_k_val"] or 0)
+                    max_k = int(r_row["max_k_val"] or min_k)
+                    vulnerable_k1 = int(r_row["k1_cnt"] or 0)
+                    vulnerable_k5 = int(r_row["k5_cnt"] or 0)
+                    k5_19_cnt = int(r_row["k5_19_cnt"] or 0)
+                    k20_plus_cnt = int(r_row["k20_cnt"] or 0)
+                    min_l = int(r_row["min_l_val"] or 1)
+                    avg_l = round(float(r_row["avg_l_val"] or 1.0), 2)
+                    hom_eq = int(r_row["hom_eq"] or 0)
+                    homogeneous_pct = round((hom_eq / max(eq_classes_count, 1)) * 100, 1)
+                    execution_mode = "BIGQUERY_LIVE"
+                    logger.info(
+                        f"✅ Risk Analysis Real BigQuery en {full_tbl}: "
+                        f"{total_rows:,} filas, min_k={min_k}, k1={vulnerable_k1:,}, min_l={min_l}."
+                    )
+            except Exception as bq_err:
+                logger.warning(f"Error consultando Risk Analysis real en BigQuery: {bq_err}")
+
+        if execution_mode != "BIGQUERY_LIVE":
+            total_rows = max(total_rows, 1000)
+            has_identifier = any(k in q.lower() for q in q_ids for k in ("name", "nombre", "email", "id"))
+            if has_identifier:
                 min_k = 1
                 vulnerable_k1 = int(total_rows * 0.0025)
                 vulnerable_k5 = int(total_rows * 0.0095)
             else:
                 min_k = 4
                 vulnerable_k1 = 0
-                vulnerable_k5 = int(total_rows * 0.0002)
+                vulnerable_k5 = int(total_rows * 0.0005)
+            max_k = max(20, int(total_rows * 0.05))
+            k5_19_cnt = int(total_rows * 0.12)
+            k20_plus_cnt = max(0, total_rows - vulnerable_k5 - k5_19_cnt)
+            eq_classes_count = max(1, int(total_rows / max(min_k * 3, 1)))
+            min_l = 1 if min_k == 1 else 3
+            avg_l = 4.8 if min_k == 1 else 14.5
+            homogeneous_pct = 1.2 if min_k == 1 else 0.0
 
-        reid_prob = round((vulnerable_k1 / max(total_rows, 1)) * 100, 2)
-        if reid_prob > 10:
+        safe_total = max(total_rows, 1)
+        pct_k1 = round((vulnerable_k1 / safe_total) * 100, 2) if total_rows > 0 else 0.0
+        pct_k5 = round((vulnerable_k5 / safe_total) * 100, 2) if total_rows > 0 else 0.0
+        k2_4_cnt = max(0, vulnerable_k5 - vulnerable_k1)
+        pct_k2_4 = round((k2_4_cnt / safe_total) * 100, 2) if total_rows > 0 else 0.0
+        pct_k5_19 = round((k5_19_cnt / safe_total) * 100, 2) if total_rows > 0 else 0.0
+        pct_k20 = round((k20_plus_cnt / safe_total) * 100, 2) if total_rows > 0 else 0.0
+        median_k = max(min_k, round(total_rows / max(eq_classes_count, 1), 1)) if eq_classes_count > 0 else 0
+
+        reid_prob = pct_k1
+        if total_rows == 0:
+            risk_gauge = "SIN DATOS"
+            gauge_color = "#64748b"
+            k_status = "EMPTY_TABLE"
+        elif reid_prob > 10:
             risk_gauge = "ALTO"
             gauge_color = "#ea4335"
             k_status = "REQUIRES_GENERALIZATION"
@@ -831,63 +956,86 @@ class SDPManager:
             gauge_color = "#34a853"
             k_status = "WELL_PROTECTED"
 
+        recs_text = [
+            f"Generalización (Bucketization) sobre {', '.join(q_ids) or 'quasi-identifiers'} para elevar k-anonymity a k >= 5.",
+            f"Aplicar Dynamic Data Masking (SHA-256 / Policy Tag) sobre {', '.join(s_attrs) or 'atributos sensibles'} en BigQuery.",
+            f"Tokenización determinística con Cloud KMS sobre '{q_ids[0] if q_ids else 'id'}' para preservar JOINs analíticos sin exponer PII.",
+        ]
+
+        resource_path = f"{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}"
         eval_report = {
             "asset_id": asset_id,
+            "asset_name": asset.get("name") or asset.get("table_name"),
             "table_name": asset.get("table_name"),
             "dataset": asset.get("dataset"),
             "project": asset.get("project_or_db"),
+            "resource_path": resource_path,
+            "execution_mode": execution_mode,
             "total_records": total_rows,
+            "total_rows_analyzed": total_rows,
             "evaluated_at": now_str,
             "quasi_identifiers": q_ids,
             "sensitive_attributes": s_attrs,
             "k_anonymity": {
+                "min_k": min_k,
                 "min_k_value": min_k,
+                "median_k": median_k,
+                "max_k": max_k,
                 "vulnerable_records_k1": vulnerable_k1,
-                "vulnerable_percentage_k1": round((vulnerable_k1 / total_rows) * 100, 2),
+                "vulnerable_percentage_k1": pct_k1,
                 "records_k_less_than_5": vulnerable_k5,
-                "vulnerable_percentage_k5": round((vulnerable_k5 / total_rows) * 100, 2),
+                "vulnerable_percentage_k5": pct_k5,
                 "status": k_status,
-                "equivalence_classes_count": int(total_rows / max(min_k * 3, 1)),
+                "equivalence_classes_count": eq_classes_count,
                 "distribution": [
-                    {"k_range": "k = 1 (Identificable Directo)", "count": vulnerable_k1, "pct": round((vulnerable_k1 / total_rows) * 100, 2), "risk": "Alto"},
-                    {"k_range": "k = 2 - 4 (Riesgo Significativo)", "count": max(0, vulnerable_k5 - vulnerable_k1), "pct": round(((vulnerable_k5 - vulnerable_k1) / total_rows) * 100, 2), "risk": "Medio"},
-                    {"k_range": "k = 5 - 19 (Moderadamente Anónimo)", "count": int(total_rows * 0.12), "pct": 12.0, "risk": "Bajo"},
-                    {"k_range": "k >= 20 (Altamente Protegido)", "count": total_rows - vulnerable_k5 - int(total_rows * 0.12), "pct": round(100 - (vulnerable_k5 / total_rows * 100) - 12.0, 2), "risk": "Mínimo"}
-                ]
+                    {"k_range": "k = 1 (Identificable Directo)", "records": vulnerable_k1, "count": vulnerable_k1, "percentage": pct_k1, "pct": pct_k1, "risk": "Alto"},
+                    {"k_range": "k = 2 - 4 (Riesgo Significativo)", "records": k2_4_cnt, "count": k2_4_cnt, "percentage": pct_k2_4, "pct": pct_k2_4, "risk": "Medio"},
+                    {"k_range": "k = 5 - 19 (Moderadamente Anónimo)", "records": k5_19_cnt, "count": k5_19_cnt, "percentage": pct_k5_19, "pct": pct_k5_19, "risk": "Bajo"},
+                    {"k_range": "k >= 20 (Altamente Protegido)", "records": k20_plus_cnt, "count": k20_plus_cnt, "percentage": pct_k20, "pct": pct_k20, "risk": "Mínimo"},
+                ],
             },
             "l_diversity": {
-                "min_l_value": 1 if min_k == 1 else 3,
-                "sensitive_column": s_attrs[0] if s_attrs else "N/A",
-                "distinct_values_avg": 4.8 if min_k == 1 else 14.5,
-                "status": "MODERATE_DIVERSITY" if min_k == 1 else "HIGH_DIVERSITY",
-                "risk_insight": "Se recomienda agrupar quasi-identificadores para garantizar diversidad de valores sensibles >= 3."
+                "min_l": min_l,
+                "min_l_value": min_l,
+                "sensitive_column": sensitive_col or "N/A",
+                "sensitive_attribute_evaluated": sensitive_col or "N/A",
+                "distinct_values_avg": avg_l,
+                "avg_distinct_sensitive_values": avg_l,
+                "homogeneous_classes_pct": homogeneous_pct,
+                "status": "HIGH_DIVERSITY" if min_l >= 3 else "MODERATE_DIVERSITY",
+                "risk_insight": (
+                    f"Diversidad mínima l={min_l} (promedio {avg_l} valores distintos de `{sensitive_col or 'N/A'}` por clase de equivalencia)."
+                ),
             },
             "delta_presence": {
+                "reidentification_risk_pct": reid_prob,
                 "reidentification_probability_pct": reid_prob,
+                "status": risk_gauge,
                 "risk_gauge": risk_gauge,
                 "color": gauge_color,
-                "benchmark_population": "Población de referencia en BigQuery Analytics Data Warehouse"
+                "benchmark_population": f"BigQuery Data Warehouse ({asset.get('project_or_db')}.{asset.get('dataset')})",
             },
+            "recommendations": recs_text,
             "anonymization_recommendations": [
                 {
                     "technique": "Generalización de Rangos (Bucketization)",
-                    "target_column": ", ".join(q_ids),
-                    "action": "Agrupar columnas continuas o de texto en rangos para elevar el k-anonymity mínimo a k >= 5.",
-                    "impact_on_utility": "Bajo (Conserva valor analítico para modelos ML)"
+                    "target_column": ", ".join(q_ids) or "quasi-identifiers",
+                    "action": recs_text[0],
+                    "impact_on_utility": "Bajo (Conserva valor analítico para BI y ML)",
                 },
                 {
-                    "technique": "Dynamic Data Masking (DDM)",
-                    "target_column": ", ".join(s_attrs),
-                    "action": "Vincular BigQuery Policy Tag con Enmascaramiento SHA-256 o Redacción Parcial.",
-                    "impact_on_utility": "Nulo para usuarios sin permisos de lectura en claro"
+                    "technique": "Dynamic Data Masking (DDM) + Policy Tags",
+                    "target_column": ", ".join(s_attrs) or "atributos sensibles",
+                    "action": recs_text[1],
+                    "impact_on_utility": "Nulo para analistas autorizados; bloquea fuga de PII",
                 },
                 {
-                    "technique": "Tokenización Criptográfica Determinística",
-                    "target_column": "customer_id / identificador_primario",
-                    "action": "Reemplazar el ID con token reversible con clave Cloud KMS para preservar joins analíticos.",
-                    "impact_on_utility": "Mantiene 100% de integridad referencial"
-                }
-            ]
+                    "technique": "Tokenización Criptográfica Determinística (Cloud KMS)",
+                    "target_column": q_ids[0] if q_ids else "identificador_primario",
+                    "action": recs_text[2],
+                    "impact_on_utility": "Mantiene 100% de integridad referencial",
+                },
+            ],
         }
 
         self.data.setdefault("risk_analysis", {}).setdefault("evaluations", {})[asset_id] = eval_report
@@ -1133,14 +1281,41 @@ class SDPManager:
             svc = a.get("service", "")
             type_label = f"{cloud} ({svc})" if svc else cloud
             t_name = a.get("table_name") or a.get("name", "")
-            
+            cols = a.get("columns", [])
+            r_level = (a.get("dlp_status", {}).get("risk_level") or "").lower()
+            col_infotypes = [c.get("dlp_info_type") for c in cols if c.get("dlp_info_type")]
+
+            asset_has_high = (
+                "crítico" in r_level or "alto" in r_level
+                or any(it in ("CREDIT_CARD_NUMBER", "IBAN_BANK_ACCOUNT", "TAX_ID_RFC_SSN", "PERSON_NAME") for it in col_infotypes)
+            )
+            asset_has_mod = (
+                not asset_has_high
+                and ("medio" in r_level or any(it in ("EMAIL_ADDRESS", "PHONE_NUMBER", "LOCATION_GEO") for it in col_infotypes))
+            )
+            derived_risk = "RISK_HIGH" if asset_has_high else ("RISK_MODERATE" if asset_has_mod else "RISK_LOW")
+            derived_sens = "SENSITIVITY_HIGH" if asset_has_high else ("SENSITIVITY_MODERATE" if asset_has_mod else "SENSITIVITY_LOW")
+
             if project != "-" and project.lower() not in p_name.lower():
                 continue
             if asset_type != "-" and asset_type.lower() not in type_label.lower():
                 continue
             if data_asset != "-" and data_asset.lower() not in t_name.lower():
                 continue
-            
+            if data_risk != "-" and derived_risk != data_risk:
+                continue
+            if data_sensitivity != "-" and derived_sens != data_sensitivity:
+                continue
+            if infotype_filter != "-" and infotype_filter not in col_infotypes:
+                continue
+            if encryption != "-":
+                st_fmt = (a.get("storage_format") or "").lower()
+                is_cmek = "cmek" in st_fmt or "kms" in st_fmt
+                if "cmek" in encryption.lower() and not is_cmek:
+                    continue
+                if "google-managed" in encryption.lower() and is_cmek:
+                    continue
+
             filtered_assets.append(a)
 
         total_profiled = len(filtered_assets)

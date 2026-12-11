@@ -46,3 +46,13 @@ htmlcov/
 *.log
 scratch/
 .system_generated/
+
+# Environment & secret files (never bake into container image)
+.env
+.env.*
+!.env.example
+env_vars.yaml
+*.pem
+*.key
+*service-account*.json
+*credentials*.json

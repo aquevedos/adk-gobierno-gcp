@@ -124,7 +124,7 @@ function renderBillingTimelineChart(timeline) {
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
           <span style="display: inline-block; width: 12px; height: 12px; background: #e0e0e0; border: 1px dashed #999; border-radius: 2px;"></span>
-          <span>Forecasted cost ($${forecastSubtotal:,.2f})</span>
+          <span>Forecasted cost ($${Number(forecastSubtotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>
         </div>
         <span style="font-weight: 700; color: var(--text-main);">Costo Diario Promedio: ~$38.50 USD</span>
       </div>
@@ -1161,20 +1161,15 @@ function exportBillingQueryCSV() {
   showToast("Resultados exportados como CSV", "success");
 }
 
-// Asignación al ámbito global para eventos onclick / onchange
+// Asignación al ámbito global para eventos onclick / onchange (Cuotas delegadas a quotas.js)
 window.initBilling = initBilling;
-window.initQuotas = initQuotas;
 window.setBillingGroupBy = setBillingGroupBy;
 window.triggerBillingFilterChange = triggerBillingFilterChange;
 window.triggerBillingSearchDebounced = triggerBillingSearchDebounced;
 window.resetBillingFilters = resetBillingFilters;
 window.drillDownFilter = drillDownFilter;
 window.syncBillingToFirestore = syncBillingToFirestore;
-window.setQuotasFilter = setQuotasFilter;
 window.applyRecommendation = applyRecommendation;
-window.openQuotaModal = openQuotaModal;
-window.closeQuotaModal = closeQuotaModal;
-window.submitQuotaIncreaseForm = submitQuotaIncreaseForm;
 window.openBudgetModal = openBudgetModal;
 window.loadBillingQueryTemplates = loadBillingQueryTemplates;
 window.loadSelectedBillingTemplate = loadSelectedBillingTemplate;

@@ -27,26 +27,27 @@ async function loadComplianceScorecard() {
     const data = await res.json();
     if (data.status === "success" && data.data) {
       const sc = data.data;
-      const score = sc.compliance_score || 0;
-      let badgeClass = "badge-green";
+      const score = sc.compliance_score ?? 0;
+      const activeViolations = sc.active_violations_count ?? sc.active_violations ?? 0;
+      let badgeClass = "badge-emerald";
       if (score < 70) badgeClass = "badge-rose";
       else if (score < 90) badgeClass = "badge-amber";
 
       container.innerHTML = `
-        <div class="pastel-card" style="margin-bottom: 1.25rem;">
+        <div class="pastel-card" style="margin-bottom: 1.25rem; border-top: 3px solid var(--gcp-blue);">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: center;">
             <div style="text-align: center; border-right: 1px solid var(--border-light); padding-right: 1rem;">
               <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Índice Global de Cumplimiento</div>
               <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin: 0.2rem 0;">${score}%</div>
-              <span class="stat-metric-badge ${badgeClass}">${score >= 80 ? 'Cumplimiento Alto' : 'Acción Requerida'}</span>
+              <span class="stat-metric-badge ${badgeClass}">${score >= 80 ? "Cumplimiento Alto" : "Acción Requerida"}</span>
             </div>
             <div>
-              <div style="font-size: 0.78rem; color: var(--text-muted);"><strong>Políticas Activas:</strong> ${sc.total_policies || 0}</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;"><strong>Violaciones Abiertas:</strong> ${sc.active_violations || 0}</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;"><strong>Remediaciones Automáticas:</strong> ${sc.remediated_count || 0}</div>
+              <div style="font-size: 0.8rem; color: var(--text-main);"><strong>Políticas Activas:</strong> ${sc.active_policies_count ?? sc.total_policies ?? 0}</div>
+              <div style="font-size: 0.8rem; color: var(--text-main); margin-top: 0.3rem;"><strong>Violaciones Abiertas:</strong> ${activeViolations}</div>
+              <div style="font-size: 0.8rem; color: var(--text-main); margin-top: 0.3rem;"><strong>Remediaciones Automáticas:</strong> ${sc.remediated_count ?? 0}</div>
             </div>
             <div>
-              <div style="font-size: 0.78rem; color: var(--text-muted);"><strong>Última Auditoría:</strong> ${escapeHtml(sc.last_audit_timestamp || "Reciente")}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);"><strong>Activos Auditados:</strong> ${sc.total_assets_evaluated ?? sc.total_assets ?? "-"}</div>
               <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;"><strong>Motor:</strong> Knowledge Catalog & Dataplex Policy Engine</div>
             </div>
           </div>
@@ -66,7 +67,7 @@ async function loadPolicyViolations() {
     const res = await fetch(`${API_BASE}/api/policies/violations`);
     const data = await res.json();
     if (data.status === "success") {
-      const violations = data.data || [];
+      const violations = (data.data || []).filter(v => v.status !== "RESOLVED" && v.status !== "REMEDIATED");
       if (violations.length === 0) {
         container.innerHTML = `
           <div style="padding: 1rem; background: var(--gcp-pastel-green-bg); border: 1px solid var(--gcp-pastel-green-border); border-radius: var(--radius-md); color: var(--gcp-pastel-green-text); font-size: 0.85rem; font-weight: 600;">
@@ -76,27 +77,29 @@ async function loadPolicyViolations() {
         return;
       }
 
-      container.innerHTML = violations.map(v => {
+      container.innerHTML = violations.slice(0, 30).map(v => {
+        const vid = v.violation_id || v.id || "";
+        const sev = (v.severity || "HIGH").toUpperCase();
         let badgeStyle = "badge-rose";
-        if (v.severity === "MEDIUM") badgeStyle = "badge-amber";
-        if (v.severity === "LOW") badgeStyle = "badge-blue";
+        if (sev === "MEDIUM") badgeStyle = "badge-amber";
+        if (sev === "LOW") badgeStyle = "badge-blue";
 
         return `
           <div style="background: #ffffff; border: 1px solid var(--border-light); border-left: 4px solid var(--gcp-red); border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <div style="flex: 1; min-width: 260px;">
-              <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <span class="stat-metric-badge ${badgeStyle}">${escapeHtml(v.severity || "HIGH")}</span>
-                <strong style="font-size: 0.9rem; color: var(--text-main);">${escapeHtml(v.policy_id || v.title)}</strong>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span class="stat-metric-badge ${badgeStyle}">${escapeHtml(sev)}</span>
+                <strong style="font-size: 0.9rem; color: var(--text-main);">${escapeHtml(v.policy_name || v.policy_id || v.title || "Política de Gobierno")}</strong>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.3rem;">
-                <strong>Activo Afectado:</strong> <code>${escapeHtml(v.asset_id || v.asset)}</code>
+                <strong>Activo Afectado:</strong> <code>${escapeHtml(v.asset_name || v.asset_id || v.asset || "-")}</code>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-main); margin-top: 0.2rem;">
-                ${escapeHtml(v.description || v.details)}
+                ${escapeHtml(v.issue || v.description || v.details || "Incumplimiento de regla de gobierno")}
               </div>
             </div>
             <div>
-              <button class="btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="remediatePolicyViolation('${escapeHtml(v.id)}')">
+              <button type="button" class="btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="remediatePolicyViolation('${escapeHtml(vid)}')">
                 ⚡ Auto-Remediar Ahora
               </button>
             </div>
@@ -133,8 +136,8 @@ async function loadPoliciesRegistry() {
           <td><span class="stat-metric-badge badge-rose">${escapeHtml(p.severity || "MEDIUM")}</span></td>
           <td><code>v${escapeHtml(p.version || "1.0")}</code></td>
           <td>
-            <span class="stat-metric-badge ${p.enabled !== false ? 'badge-green' : 'badge-amber'}">
-              ${p.enabled !== false ? 'Activa' : 'Inactiva'}
+            <span class="stat-metric-badge ${p.enabled !== false ? "badge-emerald" : "badge-amber"}">
+              ${p.enabled !== false ? "Activa" : "Inactiva"}
             </span>
           </td>
         </tr>
@@ -150,7 +153,7 @@ async function triggerExecutePoliciesSuite() {
     showToast("Ejecutando suite de comprobación de políticas...", "info");
     const res = await fetch(`${API_BASE}/api/policies/execute`, { method: "POST" });
     const data = await res.json();
-    if (data.status === "success") {
+    if (res.ok && data.status === "success") {
       showToast("Suite de políticas ejecutada exitosamente", "success");
       loadPolicies();
     } else {
@@ -182,7 +185,7 @@ async function triggerGeneratePolicyFromPrompt() {
       body: JSON.stringify({ prompt: promptText })
     });
     const data = await res.json();
-    if (data.status === "success") {
+    if (res.ok && data.status === "success") {
       showToast("¡Política generada y desplegada exitosamente!", "success");
       input.value = "";
       loadPolicies();
@@ -196,11 +199,12 @@ async function triggerGeneratePolicyFromPrompt() {
 }
 
 async function remediatePolicyViolation(violationId) {
+  if (!violationId) return;
   try {
     showToast("Aplicando auto-remediación sobre la violación...", "info");
-    const res = await fetch(`${API_BASE}/api/policies/remediate/${violationId}`, { method: "POST" });
+    const res = await fetch(`${API_BASE}/api/policies/remediate/${encodeURIComponent(violationId)}`, { method: "POST" });
     const data = await res.json();
-    if (data.status === "success") {
+    if (res.ok && data.status === "success") {
       showToast("¡Violación remediada exitosamente!", "success");
       loadPolicies();
     } else {
@@ -211,3 +215,10 @@ async function remediatePolicyViolation(violationId) {
     showToast("Error de conexión al auto-remediar", "error");
   }
 }
+
+window.initPolicies = initPolicies;
+window.loadPolicies = loadPolicies;
+window.triggerExecutePoliciesSuite = triggerExecutePoliciesSuite;
+window.exportViolationsToCSV = exportViolationsToCSV;
+window.triggerGeneratePolicyFromPrompt = triggerGeneratePolicyFromPrompt;
+window.remediatePolicyViolation = remediatePolicyViolation;

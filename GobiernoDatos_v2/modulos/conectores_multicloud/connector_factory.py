@@ -31,16 +31,77 @@ class BaseCloudConnector:
         raise NotImplementedError
 
 
+import os
+import threading
+
+_CONFIG_LOCK = threading.RLock()
+
+
 class ConnectorFactory:
     @staticmethod
     def load_config() -> Dict[str, Any]:
-        if CONFIG_PATH.exists():
+        with _CONFIG_LOCK:
+            if CONFIG_PATH.exists():
+                try:
+                    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                        return yaml.safe_load(f) or {}
+                except Exception as e:
+                    logger.error(f"Error loading connectors_config.yaml: {e}")
+            return {}
+
+    @staticmethod
+    def save_config(cfg: Dict[str, Any]) -> bool:
+        with _CONFIG_LOCK:
             try:
-                with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-                    return yaml.safe_load(f) or {}
+                with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+                    yaml.safe_dump(cfg, f, default_flow_style=False, sort_keys=False)
+                return True
             except Exception as e:
-                logger.error(f"Error loading connectors_config.yaml: {e}")
-        return {}
+                logger.error(f"Error saving connectors_config.yaml: {e}")
+                return False
+
+    @staticmethod
+    def update_gcp_connection(
+        connected: bool,
+        synced_projects: Optional[List[str]] = None,
+        synced_datasets: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        with _CONFIG_LOCK:
+            cfg = ConnectorFactory.load_config()
+            gcp_cfg = cfg.setdefault("gcp", {})
+            gcp_cfg["enabled"] = True
+            gcp_cfg["connected"] = bool(connected)
+            if synced_projects is not None:
+                gcp_cfg["synced_projects"] = [p.strip() for p in synced_projects if p and p.strip()]
+            elif not connected:
+                gcp_cfg["synced_projects"] = []
+            if synced_datasets is not None:
+                gcp_cfg["synced_datasets"] = [d.strip() for d in synced_datasets if d and d.strip()]
+            elif not connected:
+                gcp_cfg["synced_datasets"] = []
+            ConnectorFactory.save_config(cfg)
+            return gcp_cfg
+
+    @staticmethod
+    def disconnect_connector(connector_id: str = "all") -> Dict[str, Any]:
+        target = (connector_id or "all").strip().lower()
+        with _CONFIG_LOCK:
+            cfg = ConnectorFactory.load_config()
+            if target in ("all", "gcp"):
+                gcp_cfg = cfg.setdefault("gcp", {})
+                gcp_cfg["connected"] = False
+                gcp_cfg["synced_projects"] = []
+                gcp_cfg["synced_datasets"] = []
+            if target in ("all", "mysql"):
+                mysql_cfg = cfg.setdefault("onprem", {}).setdefault("mysql", {})
+                mysql_cfg["connected"] = False
+                mysql_cfg["synced_tables"] = []
+            if target in ("all", "postgres", "postgresql", "cloud_sql_postgres"):
+                pg_cfg = cfg.setdefault("onprem", {}).setdefault("postgresql", {})
+                pg_cfg["connected"] = False
+                pg_cfg["synced_tables"] = []
+            ConnectorFactory.save_config(cfg)
+            return cfg
 
     @staticmethod
     def get_all_connectors_status() -> List[Dict[str, Any]]:
@@ -48,23 +109,37 @@ class ConnectorFactory:
         gcp_cfg = cfg.get("gcp", {})
         mysql_cfg = cfg.get("onprem", {}).get("mysql", {})
 
-        mysql_host = mysql_cfg.get("host", "").strip()
-        mysql_db = mysql_cfg.get("database", "").strip()
+        mysql_host = (mysql_cfg.get("host") or "").strip()
+        mysql_db = (mysql_cfg.get("database") or "").strip()
         mysql_is_connected = bool(mysql_cfg.get("connected", False)) and bool(mysql_host) and bool(mysql_db)
-        mysql_target = f"{mysql_host}:{mysql_cfg.get('port', 10283)}/{mysql_db}" if mysql_is_connected else (f"{mysql_host}:{mysql_cfg.get('port', 10283)}/{mysql_db} (No Conectado)" if mysql_host and mysql_db else "Pendiente de Configuración")
+        mysql_synced_tables = list(mysql_cfg.get("synced_tables") or [])
+        mysql_target = (
+            f"{mysql_host}:{mysql_cfg.get('port', 3306)}/{mysql_db}"
+            if mysql_is_connected
+            else "Desconectado — Configura y prueba conexión para indexar"
+        )
         mysql_status = "CONNECTED" if mysql_is_connected else "DISCONNECTED"
 
         pg_cfg = cfg.get("onprem", {}).get("postgresql", {})
-        pg_host = pg_cfg.get("host", "").strip()
-        pg_db = pg_cfg.get("database", "").strip()
+        pg_host = (pg_cfg.get("host") or "").strip()
+        pg_db = (pg_cfg.get("database") or "").strip()
         pg_is_connected = bool(pg_cfg.get("connected", False)) and bool(pg_host) and bool(pg_db)
-        pg_target = f"{pg_host}:{pg_cfg.get('port', 5432)}/{pg_db}" if pg_is_connected else (f"{pg_host}:{pg_cfg.get('port', 5432)}/{pg_db} (No Conectado)" if pg_host and pg_db else "Pendiente de Configuración")
+        pg_synced_tables = list(pg_cfg.get("synced_tables") or [])
+        pg_target = (
+            f"{pg_host}:{pg_cfg.get('port', 5432)}/{pg_db}"
+            if pg_is_connected
+            else "Desconectado — Configura y prueba conexión para indexar"
+        )
         pg_status = "CONNECTED" if pg_is_connected else "DISCONNECTED"
 
-        import os, dotenv
-        dotenv.load_dotenv(override=True)
-        active_project = os.getenv("GCP_HOST_PROJECT_ID") or os.getenv("GCP_PROJECT_ID") or gcp_cfg.get("project_id") or "cmiagentes"
-        active_location = os.getenv("GCP_LOCATION") or gcp_cfg.get("location") or "us-central1"
+        from backend.gcp_utils import get_active_location, get_active_project_id
+        active_project = get_active_project_id()
+        active_location = get_active_location()
+
+        gcp_is_connected = bool(gcp_cfg.get("enabled", True)) and bool(gcp_cfg.get("connected", False))
+        gcp_synced_projects = list(gcp_cfg.get("synced_projects") or []) if gcp_is_connected else []
+        gcp_synced_datasets = list(gcp_cfg.get("synced_datasets") or []) if gcp_is_connected else []
+        gcp_status = "CONNECTED" if gcp_is_connected else "DISCONNECTED"
 
         results = [
             {
@@ -74,11 +149,17 @@ class ConnectorFactory:
                 "type": "GCP",
                 "services": ["BigQuery", "Dataplex DQ", "Cloud DLP", "Firestore"],
                 "project_id": active_project,
-                "target_resource": f"Project ID: {active_project} ({active_location})",
+                "synced_projects": gcp_synced_projects,
+                "synced_datasets": gcp_synced_datasets,
+                "target_resource": (
+                    f"Proyectos sincronizados: {', '.join(gcp_synced_projects)} ({active_location})"
+                    if gcp_is_connected and gcp_synced_projects
+                    else f"Project Host: {active_project} ({active_location}) — Desconectado"
+                ),
                 "description": "Almacén Data Lakehouse, Análisis DLP & Calidad Automática Dataplex",
-                "status": "CONNECTED" if gcp_cfg.get("enabled", True) else "DISABLED",
-                "latency_ms": 18,
-                "auth_type": gcp_cfg.get("credentials_type", "ADC")
+                "status": gcp_status,
+                "latency_ms": 18 if gcp_is_connected else 0,
+                "auth_type": gcp_cfg.get("credentials_type", "ADC"),
             },
             {
                 "id": "mysql",
@@ -87,9 +168,10 @@ class ConnectorFactory:
                 "type": "MySQL",
                 "services": ["MySQL 8.0 InnoDB", "Schema Profiling", "Zero-Copy Federated API"],
                 "target_resource": mysql_target,
+                "synced_tables": mysql_synced_tables if mysql_is_connected else [],
                 "description": "Conexión de Gobernanza e Indexación de Esquemas MySQL en Vivo",
                 "status": mysql_status,
-                "latency_ms": 25
+                "latency_ms": 25 if mysql_is_connected else 0,
             },
             {
                 "id": "cloud_sql_postgres",
@@ -98,10 +180,11 @@ class ConnectorFactory:
                 "type": "Cloud SQL PostgreSQL",
                 "services": ["Cloud SQL Engine", "PostgreSQL 15", "Schema Profiling", "Zero-Copy API"],
                 "target_resource": pg_target,
+                "synced_tables": pg_synced_tables if pg_is_connected else [],
                 "description": "Instancia Gestionada Cloud SQL PostgreSQL & Gobierno de Datos en Vivo",
                 "status": pg_status,
-                "latency_ms": 22
-            }
+                "latency_ms": 22 if pg_is_connected else 0,
+            },
         ]
         return results
 

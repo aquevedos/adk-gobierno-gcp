@@ -1,18 +1,23 @@
 /**
- * Master Application State & Global UI Controller
+ * Master Application State & Global UI Controller (Optimized for Fast Startup)
  */
 
 const API_BASE = "";
 
 const AppState = {
-  activeTab: "chat-tab",
+  activeTab: "pane-chat",
+  activeProjectId: "gobiernodatos",
+  activeLocation: "us-central1",
+  gcpConfig: null,
   assets: [],
+  assetsLoadedAt: 0,
   glossary: [],
   selectedAsset: null,
-  healthData: null
+  healthData: null,
+  initializedPanes: {}
 };
 
-// Global HTML Escaper
+// Global HTML Escaper (XSS protection)
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
   return String(str)
@@ -23,133 +28,223 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-// Global Tab Navigator
-function navigateToTab(tabId) {
-  const tabBtn = document.querySelector(`.nav-tab-btn[data-target="${tabId}"]`);
-  if (tabBtn) {
-    tabBtn.click();
-  } else {
-    document.querySelectorAll(".nav-tab-btn").forEach(t => t.classList.remove("active"));
-    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-    const pane = document.getElementById(tabId);
-    if (pane) pane.classList.add("active");
+// Shared cached catalog fetcher (properly caches 0 synced assets as well)
+async function getCachedCatalogAssets(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && AppState.assetsLoadedAt > 0 && (now - AppState.assetsLoadedAt) < 45000) {
+    return AppState.assets || [];
   }
+  const res = await fetch(`${API_BASE}/api/catalog/assets`);
+  const data = await res.json();
+  if (data.status === "success" && Array.isArray(data.data)) {
+    AppState.assets = data.data;
+    AppState.assetsLoadedAt = now;
+    return AppState.assets;
+  }
+  return AppState.assets || [];
 }
 
-// Global Modal Closer
-function closeAllModals() {
-  document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
-  const editItModal = document.getElementById("infotype-edit-modal");
-  if (editItModal) editItModal.style.display = "none";
-  const testItModal = document.getElementById("infotype-test-modal");
-  if (testItModal) testItModal.style.display = "none";
-  const gcpModal = document.getElementById("gcp-config-modal");
-  if (gcpModal) gcpModal.style.display = "none";
-  const extDbModal = document.getElementById("external-db-modal");
-  if (extDbModal) extDbModal.style.display = "none";
+function invalidateCatalogCache() {
+  AppState.assets = [];
+  AppState.assetsLoadedAt = 0;
+  AppState.initializedPanes = {};
 }
 
-// Global GCP Config Modal Handler
-function openGCPConfigModal() {
-  let modalEl = document.getElementById("gcp-config-modal");
-  if (!modalEl) {
-    modalEl = document.createElement("div");
-    modalEl.id = "gcp-config-modal";
-    document.body.appendChild(modalEl);
-  }
-
-  modalEl.style.position = "fixed";
-  modalEl.style.inset = "0";
-  modalEl.style.background = "rgba(15, 23, 42, 0.65)";
-  modalEl.style.backdropFilter = "blur(4px)";
-  modalEl.style.display = "flex";
-  modalEl.style.alignItems = "center";
-  modalEl.style.justifyContent = "center";
-  modalEl.style.zIndex = "9999";
-
-  let currentProject = "agentspace-demos-466121";
-  let currentLocation = "us-central1";
-  let currentCreds = "APPLICATION_DEFAULT_CREDENTIALS";
-  let currentLake = "enterprise-data-lake";
-  let currentDlpTemplate = "projects/agentspace-demos-466121/locations/global/inspectTemplates/default-pii-template";
-
-  modalEl.innerHTML = `
-    <div class="pastel-card" style="max-width: 640px; width: 92%; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); padding: 1.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.6rem;">
-          <div style="font-size: 1.5rem;">☁️</div>
-          <div>
-            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0;">
-              Configuración de Despliegue Google Cloud Platform (GCP)
-            </h3>
-            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem;">
-              Especifica el ID del Proyecto GCP, región de Dataplex y credenciales del entorno.
-            </div>
-          </div>
-        </div>
-        <button class="modal-close-btn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);" onclick="closeGCPConfigModal()">&times;</button>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 0.9rem;">
-        <div style="background: var(--pastel-blue-bg); border: 1px solid var(--pastel-blue-border); border-radius: 8px; padding: 0.75rem; font-size: 0.78rem; color: var(--pastel-blue-text);">
-          💡 <strong>Proyecto por Defecto:</strong> Tu entorno está conectado actualmente a <code id="gcp-config-project-display">${escapeHtml(currentProject)}</code>. Todos los análisis de BigQuery, scans de Dataplex DQ y Firestore usan este ID.
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
-          <div>
-            <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">GCP Project ID:</label>
-            <input type="text" id="gcp-config-project-id" class="form-input" style="font-family: monospace; font-weight: 700; color: var(--pastel-blue-text); width: 100%;" value="${escapeHtml(currentProject)}">
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">Región / Ubicación GCP:</label>
-            <input type="text" id="gcp-config-location" class="form-input" style="width: 100%;" value="${escapeHtml(currentLocation)}">
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
-          <div>
-            <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">Tipo de Autenticación / Credenciales:</label>
-            <select id="gcp-config-creds" class="form-input" style="width: 100%;">
-              <option value="APPLICATION_DEFAULT_CREDENTIALS">Application Default Credentials (ADC / gcloud)</option>
-              <option value="SERVICE_ACCOUNT_KEY">Service Account Key JSON</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">Dataplex Data Lake ID:</label>
-            <input type="text" id="gcp-config-lake" class="form-input" style="width: 100%;" value="${escapeHtml(currentLake)}">
-          </div>
-        </div>
-
-        <div>
-          <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">Plantilla de Inspección Cloud DLP (Template Path):</label>
-          <input type="text" id="gcp-config-dlp-template" class="form-input" style="font-family: monospace; font-size: 0.78rem; width: 100%;" value="${escapeHtml(currentDlpTemplate)}">
-        </div>
-
-        <div style="font-size: 0.72rem; color: var(--text-muted); background: var(--bg-app); padding: 0.5rem 0.75rem; border-radius: 6px;">
-          ⚙️ <strong>Ubicación en Código:</strong> Esta configuración se guarda directamente en <code>config/connectors_config.yaml</code> y actualiza los clientes en tiempo real.
-        </div>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; border-top: 1px solid var(--border-light); padding-top: 0.85rem;">
-        <button class="btn-secondary" onclick="closeGCPConfigModal()">Cancelar</button>
-        <button class="btn-primary" onclick="submitGCPConfigSave()">💾 Guardar Configuración GCP</button>
-      </div>
+// Reusable Google Cloud + Pastel empty state when no sources are synced yet
+function renderNotConnectedEmptyState(moduleName, detailText) {
+  const desc = detailText || "Todos los conectores inician desconectados por gobernanza y solo se listan las tablas que sincronices explícitamente.";
+  return `
+    <div class="pastel-card" style="text-align: center; padding: 2rem 1.5rem; border: 1.5px dashed var(--gcp-pastel-blue-border); background: var(--gcp-pastel-blue-bg);">
+      <div style="font-size: 2rem; margin-bottom: 0.45rem;">🔌</div>
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--gcp-pastel-blue-text); margin: 0 0 0.35rem 0;">
+        Sin fuentes sincronizadas para ${escapeHtml(moduleName)}
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-main); max-width: 560px; margin: 0 auto 1rem auto; line-height: 1.5;">
+        ${escapeHtml(desc)}
+      </p>
+      <button type="button" class="btn-primary" onclick="navigateToTab('pane-connectors')" style="font-size: 0.82rem; padding: 0.55rem 1.15rem;">
+        🚀 Ir a Conectores & Discovery para conectar fuentes
+      </button>
     </div>
   `;
+}
 
-  fetch(`${API_BASE}/api/config/gcp`)
-    .then(res => res.json())
-    .then(data => {
-      if (data.status === "success" && data.data) {
-        if (document.getElementById("gcp-config-project-id")) document.getElementById("gcp-config-project-id").value = data.data.project_id || currentProject;
-        if (document.getElementById("gcp-config-location")) document.getElementById("gcp-config-location").value = data.data.location || currentLocation;
-        if (document.getElementById("gcp-config-creds")) document.getElementById("gcp-config-creds").value = data.data.credentials_type || currentCreds;
-        if (document.getElementById("gcp-config-lake")) document.getElementById("gcp-config-lake").value = data.data.dataplex_lake || currentLake;
-        if (document.getElementById("gcp-config-dlp-template")) document.getElementById("gcp-config-dlp-template").value = data.data.dlp_inspection_template || currentDlpTemplate;
-        if (document.getElementById("gcp-config-project-display")) document.getElementById("gcp-config-project-display").innerText = data.data.project_id || currentProject;
-      }
-    })
-    .catch(err => console.warn("Background fetch GCP config error:", err));
+// Dynamic connectivity indicators across Header, Left Sidebar & Catalog Banner
+function syncConnectivityIndicators(connectors) {
+  const list = Array.isArray(connectors) ? connectors : [];
+  const gcpConn = list.find(c => c.id === "gcp");
+  const mysqlConn = list.find(c => c.id === "mysql");
+  const pgConn = list.find(c => c.id === "cloud_sql_postgres");
+
+  const gcpConnected = gcpConn?.status === "CONNECTED";
+  const mysqlConnected = mysqlConn?.status === "CONNECTED";
+  const pgConnected = pgConn?.status === "CONNECTED";
+  const onpremConnected = mysqlConnected || pgConnected;
+
+  // 1. Header Badges
+  const bqBadge = document.getElementById("gcp-live-badge");
+  if (bqBadge) {
+    bqBadge.textContent = gcpConnected ? "● BigQuery (Conectado)" : "○ BigQuery (Desconectado)";
+    bqBadge.className = `stat-metric-badge ${gcpConnected ? "badge-emerald" : "badge-amber"}`;
+  }
+  const mysqlBadge = document.getElementById("mysql-header-badge");
+  if (mysqlBadge) {
+    mysqlBadge.textContent = mysqlConnected ? "● MySQL (Conectado)" : "○ MySQL (Desconectado)";
+    mysqlBadge.className = `stat-metric-badge ${mysqlConnected ? "badge-emerald" : "badge-amber"}`;
+  }
+  const pgBadge = document.getElementById("postgres-header-badge");
+  if (pgBadge) {
+    pgBadge.textContent = pgConnected ? "● Cloud SQL PostgreSQL (Conectado)" : "○ Cloud SQL PostgreSQL (Desconectado)";
+    pgBadge.className = `stat-metric-badge ${pgConnected ? "badge-emerald" : "badge-purple"}`;
+  }
+
+  // 2. Left Sidebar Connectivity Card
+  const sideGcp = document.getElementById("sidebar-cloud-gcp");
+  if (sideGcp) {
+    sideGcp.className = `cloud-status-item ${gcpConnected ? "active" : "disabled"}`;
+    const dot = sideGcp.querySelector(".cloud-status-dot");
+    const badge = sideGcp.querySelector(".cloud-status-badge");
+    if (dot) dot.className = `cloud-status-dot ${gcpConnected ? "green" : "gray"}`;
+    if (badge) {
+      badge.className = `cloud-status-badge ${gcpConnected ? "badge-green" : "badge-gray"}`;
+      badge.textContent = gcpConnected ? "Conectado" : "Desconectado";
+    }
+  }
+  const sideOnprem = document.getElementById("sidebar-cloud-onprem");
+  if (sideOnprem) {
+    sideOnprem.className = `cloud-status-item ${onpremConnected ? "active" : "disabled"}`;
+    const dot = sideOnprem.querySelector(".cloud-status-dot");
+    const badge = sideOnprem.querySelector(".cloud-status-badge");
+    if (dot) dot.className = `cloud-status-dot ${onpremConnected ? "green" : "gray"}`;
+    if (badge) {
+      badge.className = `cloud-status-badge ${onpremConnected ? "badge-green" : "badge-gray"}`;
+      badge.textContent = onpremConnected ? "Conectado" : "Desconectado";
+    }
+  }
+
+  // 3. Catalog Pane Header Badges
+  const catGcp = document.getElementById("catalog-badge-gcp");
+  if (catGcp) {
+    catGcp.textContent = gcpConnected ? "● GCP BigQuery (Conectado)" : "○ GCP BigQuery (Desconectado)";
+    catGcp.className = `stat-metric-badge ${gcpConnected ? "badge-emerald" : "badge-amber"}`;
+  }
+  const catOnprem = document.getElementById("catalog-badge-onprem");
+  if (catOnprem) {
+    catOnprem.textContent = onpremConnected ? "● On-Premises (Conectado)" : "○ On-Premises (Desconectado)";
+    catOnprem.className = `stat-metric-badge ${onpremConnected ? "badge-emerald" : "badge-amber"}`;
+  }
+}
+
+async function refreshGlobalConnectivityStatus() {
+  try {
+    const res = await fetch(`${API_BASE}/api/connectors/status`);
+    const data = await res.json();
+    if (res.ok && data.status === "success") {
+      syncConnectivityIndicators(data.data || []);
+      return data.data || [];
+    }
+  } catch (err) {
+    console.warn("No se pudo refrescar estado de conectores:", err);
+  }
+  return [];
+}
+
+// Global Tab Navigator
+function navigateToTab(paneId) {
+  const tabBtn = document.querySelector(`.tab-btn[data-pane="${paneId}"]`);
+  if (typeof switchWorkspaceTab === "function") {
+    switchWorkspaceTab(paneId, tabBtn);
+    return;
+  }
+  if (tabBtn) tabBtn.click();
+}
+
+// Global Modal Closer (handles all modals safely without being overwritten)
+function closeAllModals() {
+  document.querySelectorAll(".modal-backdrop, .modal-overlay").forEach(m => {
+    m.style.display = "none";
+  });
+  [
+    "infotype-edit-modal",
+    "infotype-test-modal",
+    "gcp-config-modal",
+    "external-db-modal",
+    "metadata-modal",
+    "asset-detail-modal",
+    "sql-dryrun-modal",
+    "create-glossary-modal",
+    "registered-tag-templates-modal",
+    "quota-detail-modal",
+    "quota-increase-modal"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+}
+
+// Close modals on Escape key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllModals();
+});
+
+// Sync active GCP project/region badges across header and panes
+function applyGcpConfigToUI(cfg) {
+  if (!cfg) return;
+  AppState.gcpConfig = cfg;
+  AppState.activeProjectId = cfg.project_id || "gobiernodatos";
+  AppState.activeLocation = cfg.location || "us-central1";
+
+  const badgeEl = document.getElementById("gcp-header-badge");
+  if (badgeEl) {
+    badgeEl.textContent = `☁️ GCP Project: ${AppState.activeProjectId} (${AppState.activeLocation})`;
+  }
+
+  const dpPath = document.getElementById("dataplex-scans-project-path");
+  if (dpPath) {
+    dpPath.textContent = `projects/${AppState.activeProjectId}/locations/${AppState.activeLocation}`;
+  }
+
+  const tagPath = document.getElementById("tag-templates-project-path");
+  if (tagPath) {
+    tagPath.textContent = `projects/${AppState.activeProjectId}/locations/global/aspectTypes`;
+  }
+
+  const dryRunProj = document.getElementById("sql-dryrun-project");
+  if (dryRunProj && (!dryRunProj.value || dryRunProj.value === "gobiernodatos")) {
+    dryRunProj.value = AppState.activeProjectId;
+  }
+
+  const ldapInput = document.getElementById("admin-ldap-input");
+  if (ldapInput && cfg.admin_default_email && !ldapInput.dataset.userEdited) {
+    ldapInput.value = cfg.admin_default_email;
+  }
+}
+
+async function loadActiveGcpHeaderConfig() {
+  try {
+    const res = await fetch(`${API_BASE}/api/config/gcp`);
+    const data = await res.json();
+    if (data.status === "success" && data.data) {
+      applyGcpConfigToUI(data.data);
+      return data.data;
+    }
+  } catch (err) {
+    console.warn("No se pudo cargar /api/config/gcp:", err);
+  }
+  return null;
+}
+
+// Global GCP Config Modal Handler (uses the real modal in index.html)
+async function openGCPConfigModal() {
+  const modalEl = document.getElementById("gcp-config-modal");
+  if (!modalEl) return;
+  modalEl.style.display = "flex";
+
+  const cfg = AppState.gcpConfig || (await loadActiveGcpHeaderConfig()) || {};
+  const projInput = document.getElementById("gcp-modal-project-id");
+  const regionSelect = document.getElementById("gcp-modal-region");
+  if (projInput) projInput.value = cfg.project_id || AppState.activeProjectId || "gobiernodatos";
+  if (regionSelect && cfg.location) regionSelect.value = cfg.location;
 }
 
 function closeGCPConfigModal() {
@@ -157,13 +252,14 @@ function closeGCPConfigModal() {
   if (modalEl) modalEl.style.display = "none";
 }
 
-async function submitGCPConfigSave() {
-  const projectId = document.getElementById("gcp-config-project-id")?.value.trim();
-  const location = document.getElementById("gcp-config-location")?.value.trim();
-  const creds = document.getElementById("gcp-config-creds")?.value;
-  const lake = document.getElementById("gcp-config-lake")?.value.trim();
-  const dlpTemplate = document.getElementById("gcp-config-dlp-template")?.value.trim();
+function setModalGCPProject(projectId) {
+  const input = document.getElementById("gcp-modal-project-id");
+  if (input) input.value = projectId;
+}
 
+async function saveGCPConfigOnly() {
+  const projectId = document.getElementById("gcp-modal-project-id")?.value.trim();
+  const location = document.getElementById("gcp-modal-region")?.value.trim() || "us-central1";
   if (!projectId) {
     showToast("Por favor ingresa un GCP Project ID válido.", "error");
     return;
@@ -173,24 +269,14 @@ async function submitGCPConfigSave() {
     const res = await fetch(`${API_BASE}/api/config/gcp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        project_id: projectId,
-        location: location,
-        credentials_type: creds,
-        dataplex_lake: lake,
-        dlp_inspection_template: dlpTemplate
-      })
+      body: JSON.stringify({ project_id: projectId, location })
     });
-
     const data = await res.json();
-    if (res.status === 200 && data.status === "success") {
+    if (res.ok && data.status === "success") {
+      applyGcpConfigToUI({ ...(AppState.gcpConfig || {}), project_id: projectId, location });
+      invalidateCatalogCache();
       showToast(data.message || `Proyecto GCP actualizado a ${projectId}`, "success");
       closeGCPConfigModal();
-
-      const badgeEl = document.getElementById("gcp-header-badge");
-      if (badgeEl) {
-        badgeEl.innerHTML = `☁️ GCP Project: ${escapeHtml(projectId)} (${escapeHtml(location)})`;
-      }
     } else {
       showToast(data.detail || "Error al guardar configuración GCP", "error");
     }
@@ -199,56 +285,38 @@ async function submitGCPConfigSave() {
   }
 }
 
-window.openGCPConfigModal = openGCPConfigModal;
-window.closeGCPConfigModal = closeGCPConfigModal;
-window.submitGCPConfigSave = submitGCPConfigSave;
+async function executeGCPDeploymentFromModal() {
+  const projectId = document.getElementById("gcp-modal-project-id")?.value.trim();
+  const region = document.getElementById("gcp-modal-region")?.value.trim() || "us-central1";
+  const deployTarget = document.getElementById("gcp-modal-deploy-target")?.value || "cloud_function";
+  const consoleBox = document.getElementById("gcp-deploy-console-box");
+  const consoleText = document.getElementById("gcp-deploy-console-text");
 
-document.addEventListener("DOMContentLoaded", () => {
-  initTabs();
-  loadGlobalHealth();
-  initToast();
+  if (!projectId) {
+    showToast("Ingresa un ID de proyecto GCP objetivo.", "error");
+    return;
+  }
 
-  // Load authentication and initial sub-modules safely
-  try { if (typeof initAuth === "function") initAuth(); } catch(e) { console.error("Error initAuth:", e); }
-  try { if (typeof initProfiles === "function") initProfiles(); } catch(e) { console.error("Error initProfiles:", e); }
-  try { if (typeof initChat === "function") initChat(); } catch(e) { console.error("Error initChat:", e); }
-  try { if (typeof initCatalog === "function") initCatalog(); } catch(e) { console.error("Error initCatalog:", e); }
-  try { if (typeof initDLP === "function") initDLP(); } catch(e) { console.error("Error initDLP:", e); }
-  try { if (typeof initQuality === "function") initQuality(); } catch(e) { console.error("Error initQuality:", e); }
-  try { if (typeof initLineage === "function") initLineage(); } catch(e) { console.error("Error initLineage:", e); }
-  try { if (typeof initStewards === "function") initStewards(); } catch(e) { console.error("Error initStewards:", e); }
-  try { if (typeof initConnectors === "function") initConnectors(); } catch(e) { console.error("Error initConnectors:", e); }
-  try { if (typeof initPolicies === "function") initPolicies(); } catch(e) { console.error("Error initPolicies:", e); }
-  try { if (typeof initLooker === "function") initLooker(); } catch(e) { console.error("Error initLooker:", e); }
-  try { if (typeof initTagging === "function") initTagging(); } catch(e) { console.error("Error initTagging:", e); }
-});
+  if (consoleBox) consoleBox.style.display = "block";
+  if (consoleText) consoleText.textContent = `🚀 Iniciando despliegue (${deployTarget}) hacia ${projectId} (${region})...\n`;
 
-function initTabs() {
-  const tabs = document.querySelectorAll(".nav-tab-btn");
-  tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      tabs.forEach(t => t.classList.remove("active"));
-      tab.classList.add("active");
-
-      const targetId = tab.getAttribute("data-target");
-      document.querySelectorAll(".tab-pane").forEach(pane => {
-        pane.classList.remove("active");
-      });
-      const targetPane = document.getElementById(targetId);
-      if (targetPane) {
-        targetPane.classList.add("active");
-        AppState.activeTab = targetId;
-
-        // Trigger sub-module updates
-        if (targetId === "lineage-tab" && typeof renderCurrentLineage === "function") {
-          renderCurrentLineage();
-        }
-        if (targetId === "profiles-tab" && typeof loadProfiles === "function") {
-          loadProfiles();
-        }
-      }
+  try {
+    const res = await fetch(`${API_BASE}/api/deploy/gcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, region, deploy_target: deployTarget })
     });
-  });
+    const data = await res.json();
+    if (consoleText) consoleText.textContent += (data.logs || data.message || JSON.stringify(data));
+    if (res.ok && data.status === "success") {
+      showToast(data.message, "success");
+    } else {
+      showToast(data.message || data.detail || "Fallo en despliegue GCP", "error");
+    }
+  } catch (err) {
+    if (consoleText) consoleText.textContent += `\n❌ Error de red: ${err.message}`;
+    showToast("Error ejecutando despliegue en GCP", "error");
+  }
 }
 
 async function loadGlobalHealth() {
@@ -260,7 +328,7 @@ async function loadGlobalHealth() {
       updateRibbonStats(data.data);
     }
   } catch (err) {
-    console.error("Error loading health metrics:", err);
+    console.warn("Error loading health metrics:", err);
   }
 }
 
@@ -284,7 +352,7 @@ function showToast(message, type = "info") {
   container.appendChild(toast);
   setTimeout(() => {
     toast.remove();
-  }, 4000);
+  }, 4200);
 }
 
 function initToast() {
@@ -295,3 +363,46 @@ function initToast() {
     document.body.appendChild(cont);
   }
 }
+
+// FAST STARTUP: Only initialize Toast, GCP Config, and Auth.
+// All heavy module panes initialize LAZILY when logged in and opened!
+document.addEventListener("DOMContentLoaded", () => {
+  initToast();
+  const ldapInput = document.getElementById("admin-ldap-input");
+  if (ldapInput) {
+    ldapInput.addEventListener("input", () => {
+      ldapInput.dataset.userEdited = "1";
+    });
+  }
+
+  loadActiveGcpHeaderConfig();
+  refreshGlobalConnectivityStatus();
+
+  try {
+    if (typeof initChat === "function") initChat();
+  } catch (e) {
+    console.error("Error initChat:", e);
+  }
+
+  try {
+    if (typeof initAuth === "function") initAuth();
+  } catch (e) {
+    console.error("Error initAuth:", e);
+  }
+});
+
+window.escapeHtml = escapeHtml;
+window.getCachedCatalogAssets = getCachedCatalogAssets;
+window.invalidateCatalogCache = invalidateCatalogCache;
+window.renderNotConnectedEmptyState = renderNotConnectedEmptyState;
+window.syncConnectivityIndicators = syncConnectivityIndicators;
+window.refreshGlobalConnectivityStatus = refreshGlobalConnectivityStatus;
+window.navigateToTab = navigateToTab;
+window.closeAllModals = closeAllModals;
+window.openGCPConfigModal = openGCPConfigModal;
+window.closeGCPConfigModal = closeGCPConfigModal;
+window.setModalGCPProject = setModalGCPProject;
+window.saveGCPConfigOnly = saveGCPConfigOnly;
+window.executeGCPDeploymentFromModal = executeGCPDeploymentFromModal;
+window.loadActiveGcpHeaderConfig = loadActiveGcpHeaderConfig;
+window.showToast = showToast;

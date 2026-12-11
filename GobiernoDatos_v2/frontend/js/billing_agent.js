@@ -187,7 +187,7 @@ async function sendBillingAgentMessage(customText) {
 
     const data = await res.json();
     if (data.status === "success" && data.data) {
-      renderAgentResponse(turnId, data.data);
+      renderBillingAgentResponse(turnId, data.data);
       // Registrar en historial local
       billingAgentHistory.push({ role: "user", content: message });
       billingAgentHistory.push({ role: "model", content: data.data.final_response || "Respuesta procesada" });
@@ -207,7 +207,7 @@ async function sendBillingAgentMessage(customText) {
 /**
  * Renderiza la respuesta completa y estructurada del agente de BigQuery
  */
-function renderAgentResponse(turnId, data) {
+function renderBillingAgentResponse(turnId, data) {
   const turnEl = document.getElementById(turnId);
   if (!turnEl) return;
 

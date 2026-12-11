@@ -1,22 +1,67 @@
-"""Cerebro y Motor de Razonamiento del Agente con Soporte de 4 Perfiles de Gobierno."""
+"""Cerebro y Motor de Razonamiento del Agente Inteligente de Gobierno de Datos Multi-Cloud.
 
-import json
+Soporta los 5 Perfiles de Gobierno (Estratega CDO, Gestor Ágil, Guardián Data Steward,
+Arquitecto e Ingeniero de Datos, Administrador del Billing) ejecutando herramientas reales
+sobre BigQuery, Dataplex, Cloud DLP (SDP), Knowledge Catalog, Lineage y LookML.
+"""
+
+from __future__ import annotations
+
 import logging
 import re
 from typing import Any, Dict, List, Optional
 
+from backend.gcp_utils import get_active_project_id, get_bigquery_client
+from modulos.conectores_multicloud import connector_factory, gcp_connector
 from modulos.modulo1_catalogo_activo import catalog_manager
 from modulos.modulo2_dlp_seguridad_pii import dlp_scanner, policy_tagger, sdp_manager
 from modulos.modulo3_calidad_dataplex import quality_engine
+from modulos.modulo3_calidad_dataplex.business_quality_rules import business_quality_engine
 from modulos.modulo4_linaje_trazabilidad import lineage_graph_builder
 from modulos.modulo5_seguridad_cumplimiento import privacy_guard
 from modulos.modulo6_data_stewards_ia import stewards_manager
 from modulos.modulo7_policy_as_code_mcp import policy_engine
-from modulos.conectores_multicloud import connector_factory
+from modulos.modulo8_looker_semantic_governance import looker_governance_manager
+from modulos.modulo9_billing_control_cuotas import bigquery_agent_service, billing_manager
+from modulos.modulo10_knowledge_studio import knowledge_studio_manager
 from modulos.perfiles_gobierno import firestore_profile_service
-from modulos.modulo9_billing_control_cuotas import billing_manager, bigquery_agent_service
 
 logger = logging.getLogger("agent_brain")
+
+_RAW_SQL_RE = re.compile(r"\b(SELECT|WITH)\b[\s\S]+\bFROM\b[\s\S]+", re.IGNORECASE)
+
+
+import asyncio
+
+_PII_MASK_HINTS = (
+    "email", "correo", "dni", "rfc", "curp", "ssn", "phone", "telefono",
+    "celular", "card", "tarjeta", "iban", "password", "salario", "salary",
+    "address", "direccion", "passport", "pasaporte", "birth", "nacimiento",
+    "first_name", "last_name", "nombre", "apellido", "ip_address", "ip_origen",
+)
+
+
+def _clean_bq_error_msg(err: Exception) -> str:
+    raw = str(err or "").strip()
+    if not raw:
+        return "Error de sintaxis o permisos en BigQuery."
+    first_line = raw.splitlines()[0]
+    for marker in ("Location:", "Job ID:", "[{'@type'"):
+        if marker in first_line:
+            first_line = first_line.split(marker)[0].strip()
+    # Strip leading HTTP status prefix if followed by clean message
+    m = re.search(r"(?:400|403|404)\s+[^;]+;\s*reason:\s*[^,]+,\s*message:\s*(.+)", first_line)
+    if m:
+        return m.group(1).strip()[:280]
+    m2 = re.search(r"POST\s+https://[^:]+:\s*(.+)", first_line)
+    if m2:
+        return m2.group(1).strip()[:280]
+    return first_line[:280]
+
+
+def _is_pii_col_name(col_name: str) -> bool:
+    low = (col_name or "").lower()
+    return any(h in low for h in _PII_MASK_HINTS)
 
 
 class DataGovernanceAgentBrain:
@@ -26,102 +71,190 @@ class DataGovernanceAgentBrain:
         self.sdp = sdp_manager
         self.tagger = policy_tagger
         self.quality = quality_engine
+        self.business_quality = business_quality_engine
         self.lineage = lineage_graph_builder
         self.privacy = privacy_guard
         self.stewards = stewards_manager
         self.connectors = connector_factory
         self.profiles = firestore_profile_service
         self.policies = policy_engine
+        self.looker = looker_governance_manager
         self.billing = billing_manager
         self.bq_agent = bigquery_agent_service
+        self.knowledge_studio = knowledge_studio_manager
 
     async def chat(
         self,
         user_message: str,
         conversation_history: Optional[List[Dict[str, str]]] = None,
-        profile_id: Optional[str] = None
+        profile_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        msg = user_message.lower().strip()
-        
-        # Get active profile
+        msg = (user_message or "").lower().strip()
+
         if profile_id:
             profile = self.profiles.get_profile(profile_id) or self.profiles.get_active_profile()
         else:
             profile = self.profiles.get_active_profile()
 
-        # Welcome or greeting
-        if any(w in msg for w in ["hola", "buenos días", "buenas tardes", "quién eres", "inicio", "help", "ayuda"]):
+        # 0. Saludo / Ayuda
+        if msg in ("hola", "hi", "hello", "buenos días", "buenas tardes", "help", "ayuda", "inicio") or any(
+            w in msg for w in ("quién eres", "quien eres", "qué puedes hacer", "que puedes hacer")
+        ):
             return {
                 "message": self._generate_welcome_for_profile(profile),
                 "action_type": "welcome",
                 "active_profile": profile,
-                "suggested_actions": profile.get("quick_prompts", [])
+                "suggested_actions": profile.get("quick_prompts", []),
             }
 
-        # Actualizar metadatos
-        if ("actualiza" in msg or "cambia" in msg or "modifica" in msg) and ("descripción" in msg or "descripcion" in msg or "steward" in msg or "metadato" in msg):
-            return self._handle_update_metadata(user_message, profile)
+        # 0B. Knowledge Studio L400 (OKF v0.2, PDF/DOCX, Glossary Parsing, Insights Graph, Multi-Producto GCP)
+        if any(
+            w in msg for w in (
+                "okf", "open knowledge format", "knowledge studio", "pdf-to-markdown",
+                "glossary-to-okf", "insights_final", "usage-based", "multi-producto",
+                "multiproducto", "escanear todo", "escanea todo", "subir pdf", "ingestar pdf",
+                "vertex ai", "tuning job", "secret manager", "buckets gcs", "cloud storage",
+            )
+        ):
+            return await asyncio.to_thread(self._handle_knowledge_studio_action, user_message, profile)
 
-        # Sensitive Data Protection (SDP), Risk Analysis, InfoTypes, Triggers, Discovery
-        if any(w in msg for w in ["sdp", "dlp", "pii", "enmascarar", "sensible", "policy tag", "risk analysis", "k-anonymity", "l-diversity", "infotype", "trigger", "discovery", "desidentificacion"]):
-            return self._handle_dlp_action(user_message, profile)
+        # 1. Inventario de Conectores, Datasets y Tablas
+        if any(w in msg for w in ("conector", "conectores", "lista los datasets", "listar datasets", "inventario", "qué tablas", "que tablas", "proyectos activos", "fuentes conectadas")):
+            return await asyncio.to_thread(self._handle_inventory_and_connectors, user_message, profile)
 
-        # Calidad Dataplex
-        if "calidad" in msg or "dataplex" in msg or "freshness" in msg or "frescura" in msg or "nulos" in msg or "duplicados" in msg:
-            return self._handle_quality_action(user_message, profile)
+        # 2. Actualizar metadatos / Auto-Tagging / Aspect Types
+        if ("actualiza" in msg or "cambia" in msg or "modifica" in msg or "etiqueta" in msg or "auto-tag" in msg or "aspect" in msg) and any(
+            w in msg for w in ("descripción", "descripcion", "steward", "metadato", "tag", "aspect")
+        ):
+            return await asyncio.to_thread(self._handle_metadata_and_tags, user_message, profile)
 
-        # Linaje
-        if "linaje" in msg or "lineage" in msg or "trazabilidad" in msg or "origen" in msg or "impacto" in msg:
-            return self._handle_lineage_action(user_message, profile)
+        # 3. Modelos LookML Semánticos
+        if "lookml" in msg or "looker" in msg or "capa semántica" in msg or "capa semantica" in msg:
+            return await asyncio.to_thread(self._handle_lookml_action, user_message, profile)
 
-        # Policy as Code / Knowledge Catalog MCP
-        if any(w in msg for w in ["política", "politica", "policy", "scorecard", "violacion", "violación", "cumplimiento", "remediar"]):
-            return self._handle_policy_action(user_message, profile)
+        # 4. SQL directo, Dry Run, Golden Query o Esquema Técnico
+        if _RAW_SQL_RE.search(user_message) or any(
+            w in msg for w in ("sql", "dry run", "dry-run", "golden query", "query", "esquema", "columnas", "ddl", "partición", "particion", "bytes", "consulta", "select ")
+        ):
+            return await asyncio.to_thread(self._handle_sql_and_execution, user_message, profile)
 
-        # Facturación GCP, Presupuestos, FinOps y Cuotas (Perfil Administrador del Billing)
-        if any(w in msg for w in ["billing", "factura", "facturacion", "facturación", "costo", "costos", "cuota", "cuotas", "presupuesto", "presupuestos", "finops", "gasto", "gastos", "ahorro", "agente"]):
+        # 5. Sensitive Data Protection (SDP), Risk Analysis, InfoTypes, Triggers, Discovery
+        if any(w in msg for w in ("sdp", "dlp", "pii", "enmascarar", "sensible", "policy tag", "risk analysis", "k-anonymity", "l-diversity", "infotype", "trigger", "discovery", "desidentificacion", "desidentificación")):
+            return await asyncio.to_thread(self._handle_dlp_action, user_message, profile)
+
+        # 6. Calidad Dataplex & Reglas de Negocio
+        if any(w in msg for w in ("calidad", "dataplex", "freshness", "frescura", "nulos", "duplicados", "datascan", "reglas de negocio", "mdm")):
+            return await asyncio.to_thread(self._handle_quality_action, user_message, profile)
+
+        # 7. Linaje & Análisis de Impacto
+        if any(w in msg for w in ("linaje", "lineage", "trazabilidad", "origen", "upstream", "downstream", "impacto")):
+            return await asyncio.to_thread(self._handle_lineage_action, user_message, profile)
+
+        # 8. Policy as Code / Knowledge Catalog MCP
+        if any(w in msg for w in ("política", "politica", "policy", "scorecard", "violacion", "violación", "cumplimiento", "remediar")):
+            return await asyncio.to_thread(self._handle_policy_action, user_message, profile)
+
+        # 9. Data Stewards / RAG / Certificación IA / Glosario
+        if any(w in msg for w in ("steward", "rag", "certific", "glosario", "dominio", "raci", "madurez")):
+            return await asyncio.to_thread(self._handle_steward_action, user_message, profile)
+
+        # 10. Facturación GCP, Presupuestos, FinOps y Cuotas
+        if any(w in msg for w in ("billing", "factura", "facturacion", "facturación", "costo", "costos", "cuota", "cuotas", "presupuesto", "finops", "gasto", "ahorro")):
             if profile.get("id") == "administrador_billing" and ("agente" in msg or "bigquery" in msg or "mayor costo" in msg):
                 return await self._handle_bigquery_agent_chat(user_message, conversation_history, profile)
-            return self._handle_billing_action(user_message, profile)
+            return await asyncio.to_thread(self._handle_billing_action, user_message, profile)
 
-        # SQL Execution, Dry Run & LookML Models (Perfil Lead Data Architect)
-        if any(w in msg for w in ["sql", "select", "query", "lookml", "esquema", "dry run", "partición", "particion", "bytes"]):
-            return self._handle_sql_and_execution(user_message, profile)
+        # 10B. Preguntas conceptuales / búsqueda semántica sobre fichas OKF v0.2 (/OKF/glossary)
+        okf_qa_hints = (
+            "qué es ", "que es ", "cómo se calcula", "como se calcula", "cómo miden", "como miden",
+            "fórmula", "formula", "significa", "definición", "definicion", "cuándo se considera",
+            "cuando se considera", "cuánto gasta", "cuanto gasta", "qué pasa si", "que pasa si",
+            "búsqueda semántica", "busqueda semantica", "buscar en okf", "prueba semántica",
+            "prueba semantica", "aov", "acv", "cogs", "gm%", "recompra", "ticket promedio",
+            "cliente activo", "ingreso neto", "margen bruto", "pedido completado", "recurrencia",
+            "vacaciones", "licencias", "net revenue", "gross margin", "repeat purchase",
+        )
+        if any(h in msg for h in okf_qa_hints):
+            okf_resp = await asyncio.to_thread(self._try_okf_semantic_answer, user_message, profile, 0.52)
+            if okf_resp is not None:
+                return okf_resp
 
-        # Búsqueda y análisis general
-        return self._handle_search_and_explain(user_message, profile)
+        # 11. Búsqueda y análisis general de activos en el catálogo (con grounding OKF si aplica)
+        return await asyncio.to_thread(self._handle_search_and_explain, user_message, profile)
+
+    def _no_synced_assets_response(self, profile: Dict[str, Any], action_label: str) -> Dict[str, Any]:
+        proj = get_active_project_id()
+        return {
+            "message": (
+                f"### 1. 🔌 Fuentes Desconectadas — Pendiente de Sincronización\n"
+                f"[{profile.get('avatar')} {profile.get('name')}]: Actualmente **no hay tablas sincronizadas** en el catálogo activo para **{action_label}**.\n\n"
+                f"Por diseño de Gobierno de Datos, todos los conectores inician en estado **DESCONECTADO** y solo se muestran las tablas que tú sincronices explícitamente.\n\n"
+                f"### 2. 🚀 Cómo Conectar y Sincronizar\n"
+                f"1. Abre la pestaña **🔌 Conectores & Discovery (GCP/SQL)** en el menú lateral.\n"
+                f"2. Selecciona el proyecto GCP (ej. `{proj}`) y opcionalmente los **datasets específicos** que deseas gobernar, y haz clic en **🔌 Conectar & Sincronizar BigQuery en Vivo** (o conecta MySQL / Cloud SQL PostgreSQL).\n"
+                f"3. También puedes pegarme directamente una consulta `SELECT ... FROM ... LIMIT 10` aquí mismo para ejecutar **BigQuery Dry Run + Preview Gobernado (Zero-PII)**."
+            ),
+            "action_type": "not_connected",
+            "active_profile": profile,
+        }
 
     def _generate_welcome_for_profile(self, profile: Dict[str, Any]) -> str:
         avatar = profile.get("avatar", "🛡️")
         name = profile.get("name", "Agente de Gobierno")
         role = profile.get("role", "Especialista")
         mission = profile.get("mission", "Gobernar datos.")
+        proj = get_active_project_id()
+        host_assets = self.catalog.list_assets(project_id=proj)
+        all_assets = self.catalog.list_assets()
+        sync_note = (
+            f"Proyecto Host `{proj}` (**{len(host_assets)}** activos sincronizados en BigQuery | **{len(all_assets)}** activos totales sincronizados)."
+            if all_assets
+            else f"Proyecto Host `{proj}` — **Conectores en espera (Desconectados)**. Ve a **🔌 Conectores & Discovery** para conectar y sincronizar tus fuentes."
+        )
 
         return (
-            f"¡Hola! Soy **{avatar} {name}** (*{role}*).\n\n"
+            f"¡Hola! Soy **{avatar} {name}** (*{role}*), tu **Agente Inteligente de Gobierno de Datos**.\n\n"
             f"🎯 **Mi Misión:** {mission}\n\n"
-            f"### Habilidades Clave en mi Rol:\n" +
-            "\n".join([f"- {s}" for s in profile.get("skills", [])]) +
-            f"\n\n*¿Qué iniciativa, activo de datos o decisión estratégica abordaremos hoy?*"
+            f"☁️ **Estado de Conectividad:** {sync_note}\n\n"
+            f"### Capacidades Operativas en Vivo:\n"
+            + "\n".join([f"- {s}" for s in profile.get("skills", [])])
+            + "\n\n*Puedes pedirme ejecutar Dry Run + Preview SQL Gobernado (Zero-PII), auditar calidad Dataplex, correr Risk Analysis (k-anonymity), reconstruir linaje de BigQuery, generar vistas LookML o inspeccionar esquemas y conectores.*"
         )
 
     def _find_best_asset(self, query: str) -> Optional[Dict[str, Any]]:
         res = self.catalog.search_semantic(query)
-        if res: return res[0]
-        # Check if query suggests MySQL
-        q_lower = query.lower()
+        if res and res[0].get("relevance_score", 0) > 0:
+            return res[0]
+        q_lower = (query or "").lower()
         assets = self.catalog.list_assets()
-        if any(k in q_lower for k in ["mysql", "aiven", "externa", "external", "10283", "defaultdb"]):
+        if any(k in q_lower for k in ("mysql", "aiven", "externa", "10283", "bdcomercial")):
             for a in assets:
-                if "mysql" in a.get("cloud", "").lower() or "mysql" in a.get("id", "").lower():
+                if "mysql" in (a.get("cloud") or "").lower() or "mysql" in (a.get("id") or "").lower():
                     return a
+        if any(k in q_lower for k in ("postgres", "cloud sql", "bdanita")):
+            for a in assets:
+                if "postgres" in (a.get("cloud") or "").lower() or "pg" in (a.get("id") or "").lower():
+                    return a
+        host_proj = get_active_project_id()
+        for a in assets:
+            if a.get("project_or_db") == host_proj and not (a.get("table_name") or "").startswith("("):
+                return a
         return assets[0] if assets else None
 
-    def _format_six_steps(self, resumen: str, asset: Dict[str, Any], profile: Dict[str, Any], custom_dlp: Optional[str] = None) -> str:
-        service_name = asset.get('service') or ('Aiven MySQL Engine' if 'MYSQL' in asset.get('cloud', '').upper() else 'BigQuery Knowledge Catalog')
+    def _format_six_steps(
+        self,
+        resumen: str,
+        asset: Dict[str, Any],
+        profile: Dict[str, Any],
+        custom_dlp: Optional[str] = None,
+        custom_quality: Optional[str] = None,
+        custom_lineage: Optional[str] = None,
+        custom_next_step: Optional[str] = None,
+    ) -> str:
+        proj = get_active_project_id()
+        service_name = asset.get("service") or ("MySQL Engine" if "MYSQL" in (asset.get("cloud") or "").upper() else "BigQuery")
         location = f"[{asset.get('cloud')} | {service_name}] `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`"
-        
-        # DLP
+
         dlp_stat = asset.get("dlp_status", {})
         if custom_dlp:
             dlp_info = custom_dlp
@@ -134,72 +267,54 @@ class DataGovernanceAgentBrain:
                 f"- **Policy Tags / Enmascaramiento:** {tags_active}"
             )
 
-        # Quality
         q_stat = asset.get("dataplex_quality", {})
-        score = q_stat.get("overall_score", 95.0)
-        score_emoji = "🟢" if score >= 90 else "🟡"
-        quality_info = (
-            f"- **Dataplex Quality Score:** {score_emoji} **{score}%** ({q_stat.get('status', 'PASSED')})\n"
-            f"- **7 Dimensiones Evaluadas:** Completitud, Unicidad, Validez, Consistencia, Exactitud, Integridad, Oportunidad\n"
-            f"- **Métricas Clave:** Nulos {q_stat.get('null_rate_pct', 0)}% | Duplicados {q_stat.get('duplicate_rate_pct', 0)}% | ANS Frescura: ~{q_stat.get('freshness_hours', 1)}h"
-        )
-
-
-        # Lineage
-        lin_data = asset.get("lineage", {})
-        up_sources = ", ".join([u.get("source", "") for u in lin_data.get("upstream", [])]) or "Origen raíz (Cluster BD)"
-        down_targets = ", ".join([d.get("target", "") for d in lin_data.get("downstream", [])]) or "Consumo analítico federado"
-        lineage_info = f"- **Orígenes Upstream:** {up_sources}\n- **Destinos Downstream:** {down_targets}"
-
-        # Golden Query / Next Step tailored by persona
-        p_id = profile.get("id", "guardian_dato")
-        golden_sql = asset.get("golden_query", f"SELECT * FROM `{asset.get('table_name')}` LIMIT 10;")
-        is_mysql = "MYSQL" in asset.get("cloud", "").upper() or "mysql" in asset.get("id", "").lower()
-
-        if p_id == "estratega_ejecutivo":
-            next_step = (
-                f"💼 **Perspectiva de Negocio & ROI:** Este activo es clave para el dominio `{asset.get('domain')}`. "
-                f"Mantener la calidad en **{score}%** reduce costos de retrabajo y garantiza decisiones de alta confiabilidad.\n\n"
-                f"```sql\n-- Golden Query Auditada para Reportes Financieros\n{golden_sql}\n```\n"
-                f"👤 **Data Steward Responsable:** {asset.get('steward')}"
+        if custom_quality:
+            quality_info = custom_quality
+        else:
+            score = q_stat.get("overall_score", 95.0)
+            score_emoji = "🟢" if score >= 90 else ("🟡" if score >= 80 else "🔴")
+            quality_info = (
+                f"- **Dataplex Quality Score:** {score_emoji} **{score}%** ({q_stat.get('status', 'PASSED')})\n"
+                f"- **7 Dimensiones MDM:** Completitud, Unicidad, Validez, Consistencia, Exactitud, Integridad, Oportunidad\n"
+                f"- **Métricas:** Nulos `{q_stat.get('null_rate_pct', 0)}%` | Duplicados `{q_stat.get('duplicate_rate_pct', 0)}%` | Filas `{int(asset.get('row_count') or 0):,}`"
             )
-        elif p_id == "gestor_programa":
-            next_step = (
-                f"📋 **Gobierno y Matriz RACI:** El rol de **Accountable** está asignado al Owner de `{asset.get('domain')}` y el **Responsible** a `{asset.get('steward')}`.\n\n"
-                f"```sql\n-- Consulta Pre-Aprobada según Políticas de Dominio\n{golden_sql}\n```"
-            )
-        elif p_id == "arquitecto_ingeniero":
-            if is_mysql:
+
+        if custom_lineage:
+            lineage_info = custom_lineage
+        else:
+            lin_data = asset.get("lineage", {})
+            up_sources = ", ".join([u.get("source", "") for u in lin_data.get("upstream", [])]) or "Consultar pestaña Linaje (BigQuery INFORMATION_SCHEMA.JOBS)"
+            down_targets = ", ".join([d.get("target", "") for d in lin_data.get("downstream", [])]) or "Consultar pestaña Linaje"
+            lineage_info = f"- **Orígenes Upstream:** {up_sources}\n- **Destinos Downstream:** {down_targets}"
+
+        if custom_next_step:
+            next_step = custom_next_step
+        else:
+            p_id = profile.get("id", "arquitecto_ingeniero")
+            golden_sql = asset.get("golden_query", f"SELECT * FROM `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}` LIMIT 100;")
+            if p_id == "estratega_ejecutivo":
                 next_step = (
-                    f"⚙️ **Arquitectura Técnica & Conectividad Multi-Cloud:**\n"
-                    f"- **Motor y Almacenamiento:** `{asset.get('storage_format', 'MySQL 8.0 InnoDB')}` en `{asset.get('project_or_db')}`.\n"
-                    f"- **Protocolo:** TLS/SSL encriptado vía puerto `10283` con Dataplex Discovery Agent.\n"
-                    f"- **Seguridad & Enmascaramiento:** Reglas de Dynamic Data Masking en columnas PII (`nombre_completo`, `email`).\n"
-                    f"- **Federación:** Replicación hacia Google Cloud BigQuery (`agentspace-demos-466121.raw_zone`) y exposición en Vertex AI para RAG.\n\n"
-                    f"```sql\n-- Golden Query Auditada para MySQL / Replicación BigQuery\n{golden_sql}\n```\n"
-                    f"🔗 **Pipeline Recomendado:** Sincronización continua vía Dataplex Ingestion / Cloud Data Fusion."
+                    f"💼 **Perspectiva CDO & ROI:** Activo estratégico del dominio `{asset.get('domain')}`. "
+                    f"Calidad en **{q_stat.get('overall_score', 95)}%** reduce retrabajo y habilita IA segura.\n\n"
+                    f"```sql\n-- Golden Query Auditada\n{golden_sql}\n```\n"
+                    f"👤 **Data Steward:** {asset.get('steward')}"
+                )
+            elif p_id == "gestor_programa":
+                next_step = (
+                    f"📋 **Matriz RACI & Gobierno:** Owner `{asset.get('owner', 'Dominio')}` (Accountable) · Steward `{asset.get('steward')}` (Responsible).\n\n"
+                    f"```sql\n{golden_sql}\n```"
+                )
+            elif p_id == "arquitecto_ingeniero":
+                next_step = (
+                    f"⚙️ **Arquitectura Técnica ({proj}):** `{asset.get('storage_format', 'BigQuery Columnar')}`.\n"
+                    f"- **Zero PII Exposure:** Las columnas sensibles se consultan únicamente con funciones hash/enmascaramiento o Policy Tags.\n\n"
+                    f"```sql\n-- Golden Query Gobernada (BigQuery / Multi-Cloud)\n{golden_sql}\n```"
                 )
             else:
                 next_step = (
-                    f"⚙️ **Arquitectura Técnica:** Tabla almacenada en `{asset.get('storage_format', 'BigQuery Columnar')}` con particionamiento y reglas de seguridad aplicadas a nivel de columna.\n\n"
-                    f"```sql\n-- Query Optimizada con Escaneo Reducido de Bytes\n{golden_sql}\n```\n"
-                    f"🔗 **Pipeline Recomendado:** Sincronización continua vía Dataplex / BigQuery Data Transfer."
+                    f"```sql\n-- Golden Query Pre-Aprobada (Zero PII Exposure)\n{golden_sql}\n```\n"
+                    f"👤 **Data Steward Responsable:** {asset.get('steward')}"
                 )
-        elif p_id == "administrador_billing":
-            storage_est = round(asset.get("rows_count", 120000) * 0.00008, 2)
-            next_step = (
-                f"💳 **Perspectiva FinOps & Control de Billing:**\n"
-                f"- **Costo Estimado de Almacenamiento:** ~${storage_est} USD/mes en `{asset.get('storage_format', 'BigQuery Columnar')}`.\n"
-                f"- **Impacto en Cuotas GCP:** Consultas sobre `{asset.get('table_name')}` consumen la cuota de BigQuery TB/día ({self.billing.get_quotas_status('BigQuery')[0].get('usage_pct', 74)}% consumido en `{asset.get('project_or_db')}`).\n"
-                f"- **Recomendación FinOps:** Emplear partición temporal y clustering en columnas de filtro para evitar escaneos de tabla completa y mantener el gasto bajo presupuesto.\n\n"
-                f"```sql\n-- Golden Query con Filtro de Partición para Ahorro de Costos\n{golden_sql}\n```\n"
-                f"👤 **Responsable FinOps:** Carlos Benítez (Lead FinOps & Billing Admin)"
-            )
-        else: # guardian_dato
-            next_step = (
-                f"```sql\n-- Golden Query Pre-Aprobada (Campos PII Enmascarados)\n{golden_sql}\n```\n"
-                f"👤 **Data Steward Responsable:** {asset.get('steward')}"
-            )
 
         return (
             f"### 1. 📌 Resumen Ejecutivo / Acción Realizada\n{resumen}\n\n"
@@ -210,230 +325,596 @@ class DataGovernanceAgentBrain:
             f"### 6. 💡 Siguiente Paso / Perspectiva ({profile.get('name')})\n{next_step}"
         )
 
-    def _handle_search_and_explain(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_inventory_and_connectors(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        proj = get_active_project_id()
+        connectors = self.connectors.get_all_connectors_status()
+        host_assets = self.catalog.list_assets(project_id=proj)
+        all_assets = self.catalog.list_assets()
+
+        ds_map: Dict[str, List[str]] = {}
+        for a in all_assets:
+            ds_key = f"{a.get('project_or_db') or a.get('cloud')}.{a.get('dataset') or 'default'}"
+            tbl = a.get("table_name") or ""
+            if tbl and not tbl.startswith("("):
+                ds_map.setdefault(ds_key, []).append(tbl)
+
+        conn_lines = "\n".join([
+            f"| **{c['name']}** | `{c['cloud']}` | `{c['status']}` | `{c.get('target_resource', '-')}` |"
+            for c in connectors
+        ])
+        ds_lines = "\n".join([
+            f"| `{ds}` | {len(tbls)} | {', '.join(f'`{t}`' for t in tbls[:5])}{'…' if len(tbls) > 5 else ''} |"
+            for ds, tbls in sorted(ds_map.items())
+        ]) or "| *(Sin tablas sincronizadas todavía)* | 0 | Abre **🔌 Conectores & Discovery** para conectar |"
+
+        msg = (
+            f"### 1. 📌 Inventario Multi-Cloud & Conectores Activos\n"
+            f"[{profile.get('avatar')} {profile.get('name')}]: Hay **{len(all_assets)} activo(s) sincronizados** en Knowledge Catalog "
+            f"(**{len(host_assets)}** en el Proyecto Host `{proj}`).\n\n"
+            f"### 2. 🔌 Estado de Conectores Configurados\n"
+            f"| Conector | Motor | Estado | Recurso / Endpoint |\n|---|---|---|---|\n{conn_lines}\n\n"
+            f"### 3. 📂 Datasets & Tablas Sincronizadas Actualmente\n"
+            f"| Origen / Dataset | Tablas | Activos Principales |\n|---|---|---|\n{ds_lines}\n\n"
+            f"### 4. 💡 Siguiente Paso Recomendado\n"
+            f"- Ve a **🔌 Conectores & Discovery** para conectar/desconectar proyectos GCP, filtrar datasets específicos o indexar MySQL/PostgreSQL.\n"
+            f"- Pregúntame por cualquier tabla sincronizada o pega una consulta `SELECT` para ejecutar **Dry Run + Preview Gobernado (Zero-PII)**."
+        )
+        return {
+            "message": msg,
+            "action_type": "inventory_connectors",
+            "active_profile": profile,
+        }
+
+    def _handle_metadata_and_tags(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        q_lower = query.lower()
+        if "aspect" in q_lower or "plantilla" in q_lower:
+            templates = self.catalog.get_tag_templates()
+            t_rows = "\n".join([
+                f"| **{t['display_name']}** | `{t['template_id']}` | `{t.get('source', 'STANDARD')}` | `{t.get('dataplex_resource', '')}` |"
+                for t in templates
+            ])
+            msg = (
+                f"### 1. 🏷️ Catálogo de Aspect Types & Tag Templates (Dataplex Universal Catalog)\n"
+                f"[{profile.get('avatar')} {profile.get('name')}]: Se recuperaron **{len(templates)} plantillas/Aspect Types** para `{get_active_project_id()}`.\n\n"
+                f"| Nombre | ID | Origen | Recurso Dataplex |\n|---|---|---|---|\n{t_rows}\n\n"
+                f"### 2. 💡 Siguiente Paso\nAbre la pestaña **🏷️ Metadatos & Tagging** para editar etiquetas por tabla y columna o ejecutar **Auto-Tagging con SDP**."
+            )
+            return {"message": msg, "action_type": "tag_templates", "active_profile": profile}
+
         asset = self._find_best_asset(query)
         if not asset:
-            return {"message": "No se encontraron activos coincidentes en el catálogo.", "action_type": "not_found"}
+            return self._no_synced_assets_response(profile, "Metadatos & Tagging")
+
+        if "auto-tag" in q_lower or "etiqueta" in q_lower:
+            self.catalog.auto_tag_with_sdp(asset["id"])
+            asset = self.catalog.get_asset_by_id(asset["id"]) or asset
+            resumen = (
+                f"[{profile.get('avatar')} {profile.get('name')}]: 🏷️ **Auto-Tagging SDP Ejecutado:** "
+                f"Se etiquetaron automáticamente las columnas PII y plantillas de Knowledge Catalog para `{asset.get('table_name')}`."
+            )
+            return {
+                "message": self._format_six_steps(resumen, asset, profile),
+                "action_type": "metadata_updated",
+                "asset_id": asset.get("id"),
+                "active_profile": profile,
+            }
+
+        match = re.search(r'(?:descripción|descripcion)\s*(?:a|como|:)\s*["\']?([^"\']+)["\']?', query, re.IGNORECASE)
+        new_desc = match.group(1).strip() if match else f"{asset.get('description')} (Actualizada por {profile.get('name')})."
+        self.catalog.update_metadata(asset["id"], description=new_desc)
+        asset = self.catalog.get_asset_by_id(asset["id"]) or asset
+        resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 📝 **Metadatos Actualizados:** Se actualizó la descripción en Knowledge Catalog para `{asset.get('table_name')}`."
+        return {
+            "message": self._format_six_steps(resumen, asset, profile),
+            "action_type": "metadata_updated",
+            "asset_id": asset.get("id"),
+            "asset_data": asset,
+            "active_profile": profile,
+        }
+
+    def _handle_lookml_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        asset = self._find_best_asset(query)
+        if not asset:
+            return self._no_synced_assets_response(profile, "Generación LookML Semántica")
+
+        view_code = self.looker.generate_lookml_view(asset)
+        model_code = self.looker.generate_lookml_model(asset)
+        pii_cols = [c["name"] for c in asset.get("columns", []) if c.get("is_pii")]
+
+        resumen = (
+            f"[{profile.get('avatar')} {profile.get('name')}]: 📊 **Modelo Semántico LookML Generado:** "
+            f"Se construyó `{asset.get('table_name')}.view.lkml` con **{len(asset.get('columns', []))} dimensiones/métricas** "
+            f"y `required_access_grants: [can_view_pii_data]` aplicado a **{len(pii_cols)} columna(s) PII**."
+        )
+        return {
+            "message": (
+                f"### 1. 📌 Resumen Ejecutivo / Acción Realizada\n{resumen}\n\n"
+                f"### 2. 📍 Ubicación y Origen\n[{asset.get('cloud')} | {asset.get('service')}] `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`\n\n"
+                f"### 3. 📊 Vista LookML Oficial (`{asset.get('table_name')}.view.lkml`)\n```lookml\n{view_code}\n```\n\n"
+                f"### 4. 🧩 Modelo & Access Grant (`{asset.get('dataset')}.model.lkml`)\n```lookml\n{model_code}\n```\n\n"
+                f"### 5. 💡 Siguiente Paso\nPuedes descargar ambos archivos `.lkml` o explorar más métricas certificadas desde la pestaña **📊 Modelos LookML Semánticos**."
+            ),
+            "action_type": "lookml_generated",
+            "asset_id": asset.get("id"),
+            "lookml": view_code,
+            "lookml_model": model_code,
+            "active_profile": profile,
+        }
+
+    def _handle_sql_and_execution(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        raw_sql_match = _RAW_SQL_RE.search(query)
+        asset = self._find_best_asset(query)
+
+        if not asset and not raw_sql_match:
+            return self._no_synced_assets_response(profile, "Asistente Técnico & SQL")
+
+        if raw_sql_match:
+            sql_target = raw_sql_match.group(0).strip().rstrip(";")
+        else:
+            sql_target = (asset.get(
+                "golden_query",
+                f"SELECT * FROM `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}` LIMIT 100",
+            ) or "").strip().rstrip(";")
+
+        # Guardrail estricto de solo lectura
+        for kw in (r"\bDROP\b", r"\bDELETE\b", r"\bTRUNCATE\b", r"\bUPDATE\b", r"\bINSERT\b", r"\bMERGE\b", r"\bALTER\b", r"\bCREATE\b"):
+            if re.search(kw, sql_target, re.IGNORECASE):
+                return {
+                    "message": (
+                        f"### 🛑 Guardrail de Gobierno (Solo Lectura)\n"
+                        f"[{profile.get('avatar')} {profile.get('name')}]: Se bloqueó la ejecución porque el Asistente Técnico & SQL "
+                        f"solo permite sentencias de lectura (`SELECT` / `WITH`)."
+                    ),
+                    "action_type": "sql_blocked",
+                    "active_profile": profile,
+                }
+
+        cols = asset.get("columns", []) if asset else []
+        schema_rows = "\n".join([
+            f"| `{c.get('name')}` | `{c.get('type')}` | {'🔑 PK' if c.get('is_primary_key') else '-'} | "
+            f"{'🔒 ' + str(c.get('dlp_info_type') or 'PII') if c.get('is_pii') else 'Sin PII'} | "
+            f"{'Enmascarado' if c.get('masked') else 'Visible'} |"
+            for c in cols[:15]
+        ])
+        schema_md = (
+            f"\n\n**Esquema Técnico ({len(cols)} columnas):**\n"
+            f"| Columna | Tipo | Clave | Clasificación DLP | Visibilidad |\n|---|---|---|---|---|\n{schema_rows}"
+            if cols
+            else ""
+        )
+
+        # Ejecutar Dry-Run REAL + Preview Gobernado (LIMIT 5 con Zero-PII Masking) en BigQuery GCP
+        mb_scanned = 0.0
+        gb_scanned = 0.0
+        bytes_scanned = 0
+        est_cost = 0.0
+        dry_run_ok = False
+        dry_run_note = ""
+        preview_md = ""
+        proj_target = (
+            asset.get("project_or_db")
+            if (asset and asset.get("cloud") == "GCP")
+            else get_active_project_id()
+        )
+
+        if raw_sql_match or (asset and asset.get("cloud") == "GCP"):
+            try:
+                from google.cloud import bigquery
+                bq = get_bigquery_client(proj_target)
+                job_cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=True)
+                dry_job = bq.query(sql_target, job_config=job_cfg)
+                bytes_scanned = int(dry_job.total_bytes_processed or 0)
+                mb_scanned = round(bytes_scanned / (1024 * 1024), 4)
+                gb_scanned = round(bytes_scanned / (1024 * 1024 * 1024), 6)
+                est_cost = round((bytes_scanned / (1024 ** 4)) * 6.25, 6)
+                dry_run_ok = True
+                dry_run_note = (
+                    f"✅ **Dry Run Real en BigQuery (`{proj_target}`):** "
+                    f"Sintaxis validada · Escaneo estimado **{mb_scanned} MB** ({bytes_scanned:,} bytes) · Costo estimado **${est_cost} USD**."
+                )
+
+                # Si es una consulta liviana (<= 100 MB), ejecutar preview seguro LIMIT 5 con enmascaramiento PII automático
+                if bytes_scanned <= 100 * 1024 * 1024:
+                    try:
+                        preview_sql = f"SELECT * FROM ({sql_target}) AS _gov_preview LIMIT 5"
+                        exec_job = bq.query(preview_sql)
+                        row_iter = exec_job.result(timeout=12)
+                        rows = list(row_iter)
+                        schema_src = row_iter.schema or dry_job.schema or []
+                        field_names = [f.name for f in schema_src][:8]
+                        if not field_names and rows:
+                            field_names = list(rows[0].keys())[:8]
+                        if field_names and rows:
+                            masked_cols = [fn for fn in field_names if _is_pii_col_name(fn)]
+                            header_row = "| " + " | ".join(f"`{fn}`" for fn in field_names) + " |"
+                            sep_row = "| " + " | ".join("---" for _ in field_names) + " |"
+                            data_rows = []
+                            for r in rows:
+                                vals = []
+                                for fn in field_names:
+                                    if _is_pii_col_name(fn):
+                                        vals.append("🔒 `[MASKED-DLP]`")
+                                    else:
+                                        v = r.get(fn)
+                                        s = "NULL" if v is None else str(v).replace("|", "/").replace("\n", " ")[:40]
+                                        vals.append(s)
+                                data_rows.append("| " + " | ".join(vals) + " |")
+                            mask_banner = (
+                                f" (🔒 Enmascaramiento Zero-PII aplicado en: `{', '.join(masked_cols)}`)"
+                                if masked_cols
+                                else " (✅ Sin columnas PII proyectadas)"
+                            )
+                            preview_md = (
+                                f"\n\n**Vista Previa Gobernada BigQuery ({len(rows)} filas)**{mask_banner}:\n"
+                                f"{header_row}\n{sep_row}\n" + "\n".join(data_rows)
+                            )
+                        elif field_names:
+                            preview_md = "\n\n**Vista Previa BigQuery:** La consulta es válida y retornó `0` filas."
+                    except Exception as exec_err:
+                        logger.warning(f"Preview SQL omitido: {_clean_bq_error_msg(exec_err)}")
+            except Exception as e:
+                dry_run_note = f"⚠️ **Validación BigQuery Dry Run:** {_clean_bq_error_msg(e)}"
+        else:
+            dry_run_note = f"ℹ️ Activo federado `{asset.get('cloud')}` ({asset.get('service')}): Golden Query verificada bajo reglas de Zero PII Exposure."
+
+        pii_cols = [c["name"] for c in cols if c.get("is_pii")]
+        pii_warning = ""
+        if pii_cols and "select *" in sql_target.lower():
+            pii_warning = (
+                f"\n- ⚠️ **Guardrail Zero PII Exposure:** Evita `SELECT *` porque existen {len(pii_cols)} columnas sensibles "
+                f"(`{', '.join(pii_cols[:5])}`). Se enmascararon automáticamente en el preview."
+            )
+
+        resumen = (
+            f"[{profile.get('avatar')} {profile.get('name')}]: ⚡ **Asistente Técnico & SQL Gobernado:**\n"
+            f"- {dry_run_note}{pii_warning}{preview_md}{schema_md}"
+        )
+        custom_next = (
+            f"```sql\n-- Consulta SQL Gobernada (Zero PII Exposure)\n{sql_target};\n```\n"
+            f"💡 **Tip de Arquitectura:** También puedes abrir **⚡ Validador SQL Dry Run** arriba para editar, estimar costos FinOps y previsualizar resultados con enmascaramiento DLP."
+        )
+
+        if not asset:
+            return {
+                "message": f"### 1. 📌 Asistente Técnico & SQL Gobernado (BigQuery Live)\n{resumen}\n\n### 2. 💡 Consulta Auditada\n{custom_next}",
+                "action_type": "sql_execution",
+                "sql": sql_target + ";",
+                "dry_run_ok": dry_run_ok,
+                "bytes_processed": bytes_scanned,
+                "mb_processed": mb_scanned,
+                "gb_processed": gb_scanned,
+                "estimated_cost_usd": est_cost,
+                "active_profile": profile,
+            }
+
+        return {
+            "message": self._format_six_steps(resumen, asset, profile, custom_next_step=custom_next),
+            "action_type": "sql_execution",
+            "asset_id": asset.get("id"),
+            "sql": sql_target + ";",
+            "dry_run_ok": dry_run_ok,
+            "bytes_processed": bytes_scanned,
+            "mb_processed": mb_scanned,
+            "gb_processed": gb_scanned,
+            "estimated_cost_usd": est_cost,
+            "active_profile": profile,
+        }
+
+    def _try_okf_semantic_answer(
+        self,
+        query: str,
+        profile: Dict[str, Any],
+        min_score: float = 0.52,
+    ) -> Optional[Dict[str, Any]]:
+        """Responde preguntas de negocio usando búsqueda semántica real sobre /OKF/glossary y PDFs."""
+        try:
+            res = self.knowledge_studio.semantic_search_okf(query=query, top_k=3, include_tables=True)
+        except Exception as exc:
+            logger.warning("OKF semantic search skipped: %s", type(exc).__name__)
+            return None
+
+        matches = res.get("matches") or []
+        if not matches:
+            return None
+        best = matches[0]
+        is_strong = (
+            best.get("combined_score", 0.0) >= min_score
+            or bool(best.get("matched_synonyms"))
+            or (res.get("engine") == "hybrid_local_fallback" and best.get("combined_score", 0.0) >= 0.34)
+        )
+        if not is_strong:
+            return None
+
+        eng_label = (
+            f"Vertex AI `{res.get('model')}` ({res.get('dimensions')} dims · {res.get('latency_ms')} ms)"
+            if res.get("engine") == "vertex_ai_embeddings"
+            else f"Híbrido local coseno ({res.get('latency_ms')} ms)"
+        )
+        syns_txt = ", ".join(f"`{s}`" for s in (best.get("synonyms") or [])) or "—"
+        formula_block = f"\n- **🧮 Fórmula oficial:** `{best['formula']}`" if best.get("formula") else ""
+        owner_block = f"\n- **👤 Responsable / Steward:** {best['owner']}" if best.get("owner") else ""
+
+        tables_block = ""
+        if best.get("linked_tables"):
+            t_lines = [
+                f"  - `{tb['fqn']}`" + (f" ({int(tb.get('row_count') or 0):,} filas · dominio `{tb.get('domain')}`)" if tb.get("in_catalog") else " (referenciada en PDF)")
+                for tb in best["linked_tables"]
+            ]
+            tables_block = "\n### 2. 🗄️ Tablas Gobernadas Vinculadas\n" + "\n".join(t_lines) + "\n"
+
+        joins_block = ""
+        if best.get("linked_joins"):
+            j_lines = [
+                f"  - `{jn['source']}` ↔ `{jn['target']}` (`{jn['join_type']}`" + (f" · `{jn['condition']}`" if jn.get("condition") else "") + ")"
+                for jn in best["linked_joins"]
+            ]
+            joins_block = "\n### 3. 🕸️ Joins Verificados (Insights Scan)\n" + "\n".join(j_lines) + "\n"
+
+        others_block = ""
+        if len(matches) > 1:
+            o_lines = [
+                f"| `{m['term_clean']}` | `{m['domain']}` | **{m['semantic_pct']}%** | `{m['lexical_title_pct']}%` | `{m['okf_path']}` |"
+                for m in matches
+            ]
+            others_block = (
+                "\n### 4. 📊 Ranking de Similitud Semántica (Top 3 OKF)\n"
+                "| Concepto | Dominio | Similitud Vectorial | Palabras exactas título | Ficha OKF |\n"
+                "| :--- | :--- | :--- | :--- | :--- |\n"
+                + "\n".join(o_lines) + "\n"
+            )
+
+        wo = res.get("without_okf") or {}
+        msg = (
+            f"### 1. 🧠 Respuesta Grounded con OKF v0.2 — **{best['term_clean']}**\n"
+            f"[{profile.get('avatar')} {profile.get('name')}]: Motor: **{eng_label}** · "
+            f"Similitud semántica: **`{best['semantic_pct']}%`** · *{best.get('match_reason')}*\n\n"
+            f"> {best['definition']}\n\n"
+            f"- **🏷️ Dominio:** `{best['domain']}`\n"
+            f"- **🔁 Sinónimos:** {syns_txt}"
+            f"{formula_block}"
+            f"{owner_block}\n"
+            f"- **📎 Fuente y cita exacta:** `{best['source_file']}` → `{best['okf_path']}`\n"
+            f"{tables_block}"
+            f"{joins_block}"
+            f"{others_block}\n"
+            f"### 5. ⚖️ Prueba *Sin OKF* vs. *Con OKF*\n"
+            f"- **❌ Sin OKF (solo tablas crudas):** {wo.get('verdict', 'Sin definiciones de negocio.')}\n"
+            f"- **✅ Con OKF en Knowledge Catalog:** Respondió con definición oficial, fórmula verificada y cita literal al PDF.\n"
+        )
+        return {
+            "message": msg,
+            "action_type": "okf_semantic_answer",
+            "okf_search": res,
+            "active_profile": profile,
+            "suggested_actions": [
+                "¿Cuánto gasta una persona cada vez que compra?",
+                "¿Qué significa ACV?",
+                "¿Qué pasa si la ganancia de un producto baja del 15%?",
+                "Escanea todo el proyecto GCP multi-producto",
+            ],
+        }
+
+    def _handle_search_and_explain(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        # Primero verificar si la consulta responde mejor con una ficha semántica de /OKF/glossary
+        okf_ans = self._try_okf_semantic_answer(query, profile, min_score=0.60)
+        if okf_ans is not None:
+            return okf_ans
+
+        asset = self._find_best_asset(query)
+        if not asset:
+            return self._no_synced_assets_response(profile, "Búsqueda en Knowledge Catalog")
 
         resumen = (
             f"[{profile.get('avatar')} {profile.get('name')}]: Se analizó el activo **{asset.get('name')}** "
-            f"a través del Context Graph de Knowledge Catalog en el dominio `{asset.get('domain')}` con {len(asset.get('columns', []))} columnas registradas."
+            f"en Knowledge Catalog (`{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`) "
+            f"del dominio `{asset.get('domain')}` con **{len(asset.get('columns', []))} columnas** y **{int(asset.get('row_count') or 0):,} registros**."
         )
         return {
             "message": self._format_six_steps(resumen, asset, profile),
             "action_type": "catalog_query",
             "asset_id": asset.get("id"),
             "asset_data": asset,
-            "active_profile": profile
-        }
-
-    def _handle_sql_and_execution(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
-        q_lower = query.lower()
-
-        # Generación de código LookML (.lkml)
-        if "lookml" in q_lower:
-            from modulos.modulo8_looker_semantic_governance.looker_manager import looker_governance_manager
-            lookml_code = looker_governance_manager.generate_lookml_view(asset)
-            resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: 📊 **Modelo Semántico LookML Generado:** "
-                f"Se construyó la vista LookML oficial para la tabla `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}` "
-                f"mapeando {len(asset.get('columns', []))} dimensiones y métricas con etiquetas de gobernanza PII."
-            )
-            return {
-                "message": (
-                    f"### 1. 📌 Resumen Ejecutivo / Acción Realizada\n{resumen}\n\n"
-                    f"### 2. 📍 Ubicación y Origen\n[{asset.get('cloud')} | {asset.get('service')}] `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`\n\n"
-                    f"### 3. 📊 Código LookML Oficial (.lkml)\n```lookml\n{lookml_code}\n```\n\n"
-                    f"### 4. 💡 Siguiente Paso\nPublicar este archivo en el proyecto de Looker (`{asset.get('domain')}_model.model.lkml`) para consumo del CDO y tableros ejecutivos."
-                ),
-                "action_type": "lookml_generated",
-                "asset_id": asset.get("id"),
-                "lookml": lookml_code,
-                "active_profile": profile
-            }
-
-        # Ejecución / Dry-Run de consulta SQL en BigQuery GCP Real
-        sql_target = asset.get("golden_query", f"SELECT * FROM `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}` LIMIT 10;")
-        mb_scanned = 0.0
-        bytes_scanned = 0
-        execution_status = "EXITOSA (Real GCP BigQuery)"
-
-        if asset.get("cloud") == "GCP":
-            try:
-                from backend.gcp_utils import get_bigquery_client
-                from google.cloud import bigquery
-                bq = get_bigquery_client(asset.get("project_or_db"))
-                
-                # Dry run para estimar bytes procesados
-                job_cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=True)
-                dry_run_job = bq.query(sql_target, job_config=job_cfg)
-                bytes_scanned = dry_run_job.total_bytes_processed or 0
-                mb_scanned = round(bytes_scanned / (1024 * 1024), 2)
-            except Exception as e:
-                logger.warning(f"Dry run en BigQuery fallo: {e}")
-
-        resumen = (
-            f"[{profile.get('avatar')} {profile.get('name')}]: ⚡ **Ejecución Técnica & SQL en BigQuery Real:** "
-            f"Consulta auditada sobre `{asset.get('project_or_db')}.{asset.get('dataset')}.{asset.get('table_name')}`. "
-            f"Volumen escaneado estimado: **{mb_scanned} MB** ({bytes_scanned:,} bytes). Estado: `{execution_status}`."
-        )
-
-        return {
-            "message": self._format_six_steps(resumen, asset, profile),
-            "action_type": "sql_execution",
-            "asset_id": asset.get("id"),
-            "bytes_processed": bytes_scanned,
-            "mb_processed": mb_scanned,
-            "active_profile": profile
+            "active_profile": profile,
         }
 
     def _handle_dlp_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
         q_lower = query.lower()
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
-        
-        # 1. Caso: Risk Analysis Cuantitativo (k-anonymity, l-diversity, delta-presence)
-        if any(w in q_lower for w in ["risk analysis", "k-anonymity", "l-diversity", "re-identificacion", "reidentificacion", "re-identificación"]):
-            is_bq = "BIGQUERY" in (asset.get("service") or "").upper() or ("GCP" in (asset.get("cloud") or "").upper() and "BIGQUERY" in asset.get("storage_format", "").upper())
+        asset = self._find_best_asset(query)
+        if not asset:
+            return self._no_synced_assets_response(profile, "Sensitive Data Protection (Cloud DLP / Risk Analysis)")
+
+        if any(w in q_lower for w in ("risk analysis", "k-anonymity", "l-diversity", "re-identificacion", "reidentificacion", "re-identificación")):
+            is_bq = "BIGQUERY" in (asset.get("service") or "").upper() or (asset.get("cloud") or "").upper() == "GCP"
             if not is_bq:
                 resumen = (
                     f"[{profile.get('avatar')} {profile.get('name')}]: ⚠️ **Restricción de Arquitectura SDP:** "
-                    f"El **Análisis Cuantitativo de Riesgo** (*k-anonymity*, *l-diversity*, *delta-presence*) de Sensitive Data Protection "
-                    f"está diseñado y disponible **exclusivamente para Google Cloud BigQuery**. La tabla actual `{asset.get('name')}` es de tipo `{asset.get('cloud')} ({asset.get('service')})`. "
-                    f"Para ejecutar Risk Analysis, selecciona un dataset estructurado en BigQuery como `dim_clientes_360` o `fact_ventas_pos`."
+                    f"El análisis cuantitativo (*k-anonymity*, *l-diversity*, *delta-presence*) de Sensitive Data Protection "
+                    f"es exclusivo para **Google Cloud BigQuery**. Selecciona una tabla BigQuery de `{get_active_project_id()}`."
                 )
                 return {
                     "message": self._format_six_steps(resumen, asset, profile),
                     "action_type": "sdp_risk_analysis_notice",
                     "asset_id": asset.get("id"),
-                    "active_profile": profile
+                    "active_profile": profile,
                 }
-            else:
-                try:
-                    risk_rep = self.sdp.evaluate_bigquery_risk_analysis(asset["id"])
-                    k_stat = risk_rep.get("k_anonymity", {})
-                    l_stat = risk_rep.get("l_diversity", {})
-                    dp_stat = risk_rep.get("delta_presence", {})
-                    
-                    custom_dlp_info = (
-                        f"📊 **Métricas de Risk Analysis (Sensitive Data Protection en BigQuery):**\n"
-                        f"- **k-anonymity Mínimo:** `k = {k_stat.get('min_k_value')}` (Registros únicos vulnerables k=1: **{k_stat.get('vulnerable_records_k1')}** - {k_stat.get('vulnerable_percentage_k1')}%)\n"
-                        f"- **l-diversity Mínimo:** `l = {l_stat.get('min_l_value')}` (Columna sensible: `{l_stat.get('sensitive_column')}`, diversidad promedio: {l_stat.get('distinct_values_avg')})\n"
-                        f"- **Delta-presence / Re-identificación:** {dp_stat.get('risk_gauge')} (**{dp_stat.get('reidentification_probability_pct')}%**)\n"
-                        f"- **Recomendación:** {risk_rep.get('anonymization_recommendations', [{}])[0].get('action', 'Aplicar Dynamic Data Masking')}"
-                    )
-                    resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 📊 **Risk Analysis Cuantitativo BigQuery Completado:** Nivel de re-identificación `{dp_stat.get('risk_gauge')}` ({dp_stat.get('reidentification_probability_pct')}%) con `k-anonymity min = {k_stat.get('min_k_value')}`."
-                    return {
-                        "message": self._format_six_steps(resumen, asset, profile, custom_dlp=custom_dlp_info),
-                        "action_type": "sdp_risk_analysis",
-                        "asset_id": asset.get("id"),
-                        "risk_report": risk_rep,
-                        "active_profile": profile
-                    }
-                except Exception as e:
-                    logger.error(f"Error evaluating risk analysis in brain: {e}")
+            try:
+                risk_rep = self.sdp.evaluate_bigquery_risk_analysis(asset["id"])
+                k_stat = risk_rep.get("k_anonymity", {})
+                l_stat = risk_rep.get("l_diversity", {})
+                dp_stat = risk_rep.get("delta_presence", {})
+                mode = risk_rep.get("execution_mode", "BIGQUERY_LIVE")
 
-        # 2. Caso: Custom InfoTypes o Job Triggers
-        if "infotype" in q_lower or "custom" in q_lower or "trigger" in q_lower or "disparador" in q_lower:
+                custom_dlp_info = (
+                    f"📊 **Métricas de Risk Analysis SDP ({mode}):**\n"
+                    f"- **Quasi-Identifiers:** `{', '.join(risk_rep.get('quasi_identifiers', []))}`\n"
+                    f"- **k-anonymity Mínimo:** `k = {k_stat.get('min_k_value')}` (Registros únicos k=1: **{k_stat.get('vulnerable_records_k1', 0):,}** — {k_stat.get('vulnerable_percentage_k1', 0)}%)\n"
+                    f"- **l-diversity Mínimo:** `l = {l_stat.get('min_l_value')}` (Columna sensible: `{l_stat.get('sensitive_column')}`, diversidad prom: `{l_stat.get('distinct_values_avg')}`)\n"
+                    f"- **Delta-presence / Re-identificación:** `{dp_stat.get('risk_gauge')}` (**{dp_stat.get('reidentification_probability_pct')}%**)"
+                )
+                resumen = (
+                    f"[{profile.get('avatar')} {profile.get('name')}]: 📊 **SDP Risk Analysis BigQuery Completado ({mode}):** "
+                    f"Evaluados **{risk_rep.get('total_records', 0):,} registros** en `{asset.get('dataset')}.{asset.get('table_name')}` — "
+                    f"Riesgo `{dp_stat.get('risk_gauge')}` (`k_min = {k_stat.get('min_k_value')}`)."
+                )
+                return {
+                    "message": self._format_six_steps(resumen, asset, profile, custom_dlp=custom_dlp_info),
+                    "action_type": "sdp_risk_analysis",
+                    "asset_id": asset.get("id"),
+                    "risk_report": risk_rep,
+                    "active_profile": profile,
+                }
+            except Exception as e:
+                logger.error(f"Error evaluating risk analysis in brain: {e}")
+
+        if any(w in q_lower for w in ("infotype", "custom", "trigger", "disparador")):
             custom_list = self.sdp.get_custom_infotypes()
             triggers_list = self.sdp.list_job_triggers()
-            c_names = ", ".join([c['name'] for c in custom_list]) or "Ninguno registrado"
-            t_names = ", ".join([t['name'] for t in triggers_list]) or "Ninguno configurado"
-            
+            c_names = ", ".join([c["name"] for c in custom_list]) or "Ninguno registrado"
+            t_names = ", ".join([t["name"] for t in triggers_list]) or "Ninguno configurado"
             resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: ⚙️ **Configuración SDP:**\n"
-                f"- **Custom InfoTypes Disponibles:** `{c_names}`\n"
-                f"- **Disparadores Programados (Job Triggers):** `{t_names}`\n"
-                f"- Puedes crear nuevos Custom InfoTypes con Regex o Diccionarios y programar escaneos automáticos desde la pestaña de SDP."
+                f"[{profile.get('avatar')} {profile.get('name')}]: ⚙️ **Configuración SDP Activa:**\n"
+                f"- **Custom InfoTypes:** `{c_names}`\n"
+                f"- **Job Triggers Programados:** `{t_names}`"
             )
             return {
                 "message": self._format_six_steps(resumen, asset, profile),
                 "action_type": "sdp_config_info",
                 "asset_id": asset.get("id"),
-                "active_profile": profile
+                "active_profile": profile,
             }
 
-        # 3. Caso: Escaneo e Inspección estándar o aplicación de Policy Tags
         scan_res = self.dlp.inspect_asset(asset["id"])
-        if "aplica" in query.lower() or "enmascara" in query.lower() or "protege" in query.lower():
+        if any(w in q_lower for w in ("aplica", "enmascara", "protege")):
             apply_res = self.tagger.apply_tags_and_masking(asset["id"], auto_mask=True)
-            resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 🛡️ **Protección Ejecutada:** Se escanearon datos sensibles con Cloud DLP y se aplicaron **BigQuery Policy Tags** con **Dynamic Data Masking** en {len(apply_res['applied_tags'])} columnas."
+            resumen = (
+                f"[{profile.get('avatar')} {profile.get('name')}]: 🛡️ **Protección SDP Ejecutada:** "
+                f"Se aplicaron **Policy Tags** y **Dynamic Data Masking** en **{len(apply_res.get('applied_tags', []))} columnas sensibles**."
+            )
         else:
-            resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 🔍 **Inspección Cloud DLP / SDP:** Se detectaron {scan_res.get('infotypes_detected_count')} tipos de datos sensibles (PII) con nivel de riesgo `{scan_res.get('risk_level')}`."
+            resumen = (
+                f"[{profile.get('avatar')} {profile.get('name')}]: 🔍 **Inspección Cloud DLP / SDP:** "
+                f"Detectados **{scan_res.get('infotypes_detected_count', 0)} InfoTypes PII** (`{', '.join(scan_res.get('infotypes_detected', [])) or 'Ninguno'}`) "
+                f"con nivel de riesgo `{scan_res.get('risk_level')}`."
+            )
 
-        asset = self.catalog.get_asset_by_id(asset["id"])
+        asset = self.catalog.get_asset_by_id(asset["id"]) or asset
         return {
             "message": self._format_six_steps(resumen, asset, profile),
             "action_type": "dlp_inspection",
             "asset_id": asset.get("id"),
             "scan_data": scan_res,
-            "active_profile": profile
+            "active_profile": profile,
         }
 
     def _handle_quality_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
-        q_res = self.quality.evaluate_asset(asset["id"])
-        score = q_res["quality"]["overall_score"]
-        passed_rules = q_res["quality"].get("rules_passed", 7)
-        total_rules = q_res["quality"].get("total_rules", 7)
-        
-        if score >= 90:
-            resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: ✅ **Evaluación de Calidad Dataplex Aprobada ({score}%):** "
-                f"Se inspeccionaron las **7 Dimensiones de Calidad MDM** (*Completitud, Unicidad, Validez, Consistencia, Exactitud, Integridad, Oportunidad*) "
-                f"en la fuente `{asset.get('cloud')} ({asset.get('service')})`, aprobando {passed_rules}/{total_rules} reglas de gobierno."
+        q_lower = query.lower()
+        if "reglas de negocio" in q_lower or "anomal" in q_lower or "conciliacion" in q_lower or "conciliación" in q_lower:
+            ev = self.business_quality.evaluate_business_quality_rules()
+            rows_md = "\n".join([
+                f"| **{r['name']}** | `{r['status']}` | {r['current_value']} | {r['threshold_applied']} |"
+                for r in ev.get("rules_evaluation", [])
+            ])
+            msg = (
+                f"### 1. 📌 Evaluación de Reglas de Calidad de Negocio\n"
+                f"[{profile.get('avatar')} {profile.get('name')}]: Estado Global **`{ev.get('overall_status')}`** — "
+                f"**{ev.get('passed_rules_count')}** conformes · **{ev.get('failed_rules_count')}** con anomalía.\n\n"
+                f"| Regla de Negocio | Estado | Valor Actual | Umbral |\n|---|---|---|---|\n{rows_md}\n\n"
+                f"### 2. 💡 Siguiente Paso\nAbre **🩺 Calidad Dataplex & Negocio** para inspeccionar el drill-down de causa raíz y ajustar umbrales dinámicos."
             )
-        else:
-            resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: ⚠️ **Alerta de Calidad Dataplex ({score}% < 90%):** "
-                f"Evaluación de las **7 Dimensiones de Calidad MDM** en `{asset.get('cloud')} ({asset.get('service')})`. "
-                f"Aprobadas {passed_rules}/{total_rules} reglas. Requiere atención del Data Steward."
-            )
+            return {"message": msg, "action_type": "business_quality_eval", "active_profile": profile}
 
-        asset = self.catalog.get_asset_by_id(asset["id"])
+        asset = self._find_best_asset(query)
+        if not asset:
+            return self._no_synced_assets_response(profile, "Calidad Dataplex & 7 Dimensiones MDM")
+
+        q_res = self.quality.evaluate_asset(asset["id"])
+        q_data = q_res["quality"]
+        score = q_data["overall_score"]
+        passed_rules = q_data.get("rules_passed", 7)
+        total_rules = q_data.get("total_rules", 7)
+        exec_mode = q_data.get("execution_mode", "CATALOG_PROFILE")
+        linked = q_data.get("linked_dataplex_scans", [])
+
+        scan_ids_joined = ", ".join(f"`{s['scan_id']}`" for s in linked[:3])
+        scans_note = (
+            f" | **Dataplex DataScans reales en GCP:** {scan_ids_joined}"
+            if linked
+            else ""
+        )
+        resumen = (
+            f"[{profile.get('avatar')} {profile.get('name')}]: "
+            f"{'✅' if score >= 90 else '⚠️'} **Calidad Dataplex ({score}% — `{exec_mode}`):** "
+            f"Aprobadas **{passed_rules}/{total_rules}** dimensiones MDM sobre **{q_data.get('row_count', 0):,} filas** "
+            f"(Nulos: `{q_data.get('null_rate_pct', 0)}%`, Duplicados: `{q_data.get('duplicate_rate_pct', 0)}%`).{scans_note}"
+        )
+
+        asset = self.catalog.get_asset_by_id(asset["id"]) or asset
         return {
             "message": self._format_six_steps(resumen, asset, profile),
             "action_type": "quality_scan",
             "asset_id": asset.get("id"),
-            "quality_data": q_res["quality"],
-            "active_profile": profile
+            "quality_data": q_data,
+            "active_profile": profile,
         }
 
-
     def _handle_lineage_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
-        lin = self.lineage.build_graph(asset["id"])
-        resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 🔗 **Trazabilidad Reconstruida:** Grafo end-to-end con {lin['upstream_count']} fuentes upstream y {lin['downstream_count']} consumidores downstream."
+        asset = self._find_best_asset(query)
+        if not asset:
+            return self._no_synced_assets_response(profile, "Linaje End-to-End & Análisis de Impacto")
+
+        lin = self.lineage.build_graph(asset["id"]) or {
+            "nodes": [],
+            "upstream_count": 0,
+            "downstream_count": 0,
+            "lineage_source_label": "Sin datos",
+        }
+        up_labels = [n.get("label", "") for n in lin.get("nodes", []) if n.get("type") == "upstream"]
+        down_labels = [n.get("label", "") for n in lin.get("nodes", []) if n.get("type") == "downstream"]
+        up_text = ", ".join(f"`{x}`" for x in up_labels) or "Sin orígenes registrados"
+        down_text = ", ".join(f"`{x}`" for x in down_labels) or "0 consumidores"
+        custom_lin = (
+            f"- **Fuente de Linaje:** {lin.get('lineage_source_label', 'Historial de BigQuery')}\n"
+            f"- **Orígenes Upstream ({lin['upstream_count']}):** {up_text}\n"
+            f"- **Consumidores Downstream ({lin['downstream_count']}):** {down_text}"
+        )
+        resumen = (
+            f"[{profile.get('avatar')} {profile.get('name')}]: 🔗 **Trazabilidad End-to-End Reconstruida:** "
+            f"`{asset.get('dataset')}.{asset.get('table_name')}` se alimenta de **{lin['upstream_count']} origen(es)** "
+            f"y alimenta a **{lin['downstream_count']} consumidor(es)** según *{lin.get('lineage_source_label')}*."
+        )
         return {
-            "message": self._format_six_steps(resumen, asset, profile),
+            "message": self._format_six_steps(resumen, asset, profile, custom_lineage=custom_lin),
             "action_type": "lineage_graph",
             "asset_id": asset.get("id"),
             "lineage_data": lin,
-            "active_profile": profile
+            "active_profile": profile,
         }
 
-    def _handle_update_metadata(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
-        match = re.search(r'(?:descripción|descripcion)\s*(?:a|como|:)\s*["\']?([^"\']+)["\']?', query, re.IGNORECASE)
-        new_desc = match.group(1).strip() if match else f"{asset.get('description')} (Actualizada por {profile.get('name')})."
-        
-        self.catalog.update_metadata(asset["id"], description=new_desc)
-        asset = self.catalog.get_asset_by_id(asset["id"])
-        resumen = f"[{profile.get('avatar')} {profile.get('name')}]: 📝 **Metadatos Actualizados:** Se actualizó la descripción técnica en Knowledge Catalog para `{asset.get('table_name')}`."
+    def _handle_policy_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        scorecard = self.policies.get_compliance_scorecard()
+        resumen = (
+            f"[{profile.get('avatar')} {profile.get('name')}]: 📜 **Compliance Scorecard (Policy as Code):** "
+            f"Cumplimiento global **{scorecard.get('compliance_score', 100)}%** (`{scorecard.get('status')}`) — "
+            f"**{scorecard.get('total_policies')}** políticas activas, **{scorecard.get('active_violations_count')}** violaciones abiertas sobre **{scorecard.get('total_assets_scanned')}** activos."
+        )
         return {
-            "message": self._format_six_steps(resumen, asset, profile),
-            "action_type": "metadata_updated",
-            "asset_id": asset.get("id"),
-            "asset_data": asset,
-            "active_profile": profile
+            "message": (
+                f"### 1. 📌 Estado de Cumplimiento (Policy as Code)\n{resumen}\n\n"
+                f"### 2. 💡 Acción Recomendada\nAbre la pestaña **📜 Policy as Code (KC MCP)** para generar nuevas políticas en lenguaje natural, ejecutar auditorías o auto-remediar violaciones en 1 clic."
+            ),
+            "action_type": "policy_scorecard",
+            "scorecard": scorecard,
+            "active_profile": profile,
         }
 
     def _handle_steward_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
-        asset = self._find_best_asset(query) or self.catalog.list_assets()[0]
+        asset = self._find_best_asset(query)
+        if not asset:
+            return {"message": "No se encontraron activos en el catálogo.", "action_type": "not_found", "active_profile": profile}
         ai_read = asset.get("ai_readiness", {})
         status_rag = "✅ Aprobado para RAG" if ai_read.get("certified_for_rag") else "⚠️ No Certificado para RAG"
         resumen = (
-            f"[{profile.get('avatar')} {profile.get('name')}]: 👤 **Gobierno de Datos & Preparación IA:**\n"
+            f"[{profile.get('avatar')} {profile.get('name')}]: 👤 **Data Stewardship & Certificación IA/RAG:**\n"
             f"- **Data Steward:** `{asset.get('steward')}`\n"
             f"- **Certificación RAG:** {status_rag} ({ai_read.get('compliance_status')})\n"
             f"- **Detalle:** {ai_read.get('notes')}"
@@ -443,242 +924,61 @@ class DataGovernanceAgentBrain:
             "action_type": "steward_info",
             "asset_id": asset.get("id"),
             "asset_data": asset,
-            "active_profile": profile
+            "active_profile": profile,
         }
 
     def _handle_billing_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
         q_lower = query.lower()
         overview = self.billing.get_billing_overview()
-        services = self.billing.get_services_breakdown()
-        quotas = self.billing.get_quotas_status()
-        recommendations = self.billing.get_finops_recommendations()
 
-        # 0. Ejecución de Consultas SQL Oficiales según Documentación Google Cloud (bq-examples)
-        if any(w in q_lower for w in ["consulta", "consultas", "query", "queries", "sql", "bq-examples", "documentacion", "documentación", "ejemplo 1", "ejemplo 2", "sum costs"]):
-            templates = self.billing.get_billing_query_templates()
-            
-            # Selección de plantilla según contexto
-            if any(w in q_lower for w in ["tipo", "cost_type", "ejemplo 2"]):
-                tpl = templates[1]  # Detalle por Tipo de Costo
-            elif any(w in q_lower for w in ["proyecto", "proyectos", "neto"]):
-                tpl = templates[2]  # Costos por Proyecto y Créditos
-            elif any(w in q_lower for w in ["servicio", "servicios"]):
-                tpl = templates[3]  # Top Servicios
-            elif any(w in q_lower for w in ["etiqueta", "etiquetas", "label", "labels", "tag", "tags"]):
-                tpl = templates[4]  # Labels
-            elif any(w in q_lower for w in ["diario", "fecha", "timeline"]):
-                tpl = templates[5]  # Tendencia diaria
-            else:
-                tpl = templates[0]  # Ejemplo 1 Oficial: Suma de Costos por Factura
-
-            sql_to_run = tpl["sql"]
-            res = self.billing.execute_custom_billing_query(sql_to_run, dry_run=False, max_rows=15)
-
-            if res.get("status") == "success":
-                columns = res.get("columns", [])
-                rows = res.get("data", [])
-                
-                # Construir tabla markdown dinámica
-                header_line = "| " + " | ".join(columns) + " |"
-                sep_line = "| " + " | ".join(["---"] * len(columns)) + " |"
-                rows_lines = []
-                for r in rows[:10]:
-                    vals = [f"${r[c]:,.4f}" if ("cost" in c.lower() or "total" in c.lower()) and isinstance(r[c], (int, float)) else str(r.get(c, "")) for c in columns]
-                    rows_lines.append("| " + " | ".join(vals) + " |")
-
-                table_md = "\n".join([header_line, sep_line] + rows_lines)
-
-                return {
-                    "message": (
-                        f"### 1. 📌 Consulta SQL de Facturación BigQuery ({tpl['title']})\n"
-                        f"[{profile.get('avatar')} {profile.get('name')}]: Ejecuté la consulta analítica oficial sobre la tabla de exportación "
-                        f"`{res.get('table_source')}` conforme a la [documentación oficial de Google Cloud Billing]({tpl['doc_ref']}).\n\n"
-                        f"**Consulta SQL Ejecutada en BigQuery:**\n"
-                        f"```sql\n{sql_to_run}\n```\n\n"
-                        f"**Métricas de Ejecución:**\n"
-                        f"- ⏱️ **Tiempo:** `{res.get('execution_time_seconds')}s`\n"
-                        f"- 💾 **Datos Procesados:** `{res.get('mb_processed')} MB`\n"
-                        f"- 📊 **Filas Retornadas:** `{res.get('total_rows')}`\n\n"
-                        f"### 2. 📊 Resultados de la Facturación Real:\n\n{table_md}\n\n"
-                        f"### 3. 🎯 Interpretación FinOps\n"
-                        f"- La consulta desglosa y unnest-ea la matriz de `credits` para entregar el costo neto exacto sin errores de redondeo numérico.\n"
-                        f"- Puedes modificar esta consulta o escribir nuevas consultas personalizadas directamente en la **Consola SQL de Facturación** del módulo."
-                    ),
-                    "action_type": "billing_query_execution",
-                    "template": tpl,
-                    "query_result": res,
-                    "active_profile": profile
-                }
-
-        # 1. Cuotas y Límites GCP
-        if any(w in q_lower for w in ["cuota", "cuotas", "límite", "limite", "saturation", "saturacion", "vcpus", "tb/día", "requests"]):
-            warning_quotas = [q for q in quotas if q.get("status") in ["WARNING", "CRITICAL"]]
-            quotas_text = "\n".join([
-                f"- **{q['name']}** (`{q['service']}` en `{q['region']}`): **{q['current_usage']} / {q['limit']} {q['unit']}** ({q['usage_pct']}%) ➔ Estado: `{'🔴 CRÍTICO' if q['status'] == 'CRITICAL' else '🟡 ADVERTENCIA' if q['status'] == 'WARNING' else '🟢 NORMAL'}`"
-                for q in quotas
-            ])
-            resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: ⚡ **Monitor de Cuotas y Límites GCP:** "
-                f"Se auditaron las cuotas activas para el proyecto `{overview.get('project_id')}`. Hay **{len(warning_quotas)} cuotas** en umbral de saturación.\n\n"
-                f"{quotas_text}\n\n"
-                f"💡 *Nota:* Puedes solicitar la ampliación de cuotas con auto-aprobación directamente desde el módulo **Control de Cuotas & Límites GCP**."
-            )
+        if any(w in q_lower for w in ("cuota", "cuotas", "límite", "limite", "saturacion")):
+            snapshot = self.billing.get_quotas_snapshot()
+            quotas = snapshot.get("data", [])
+            summary = snapshot.get("summary", {})
+            proj_audited = snapshot.get("project_id") or get_active_project_id()
+            lines = "\n".join([
+                f"- **{q['name']}** (`{q['service']}` · `{q['region']}`): Límite **{q.get('limit_formatted', q.get('limit'))}** · Estado `{q.get('status')}`"
+                for q in quotas[:10]
+            ]) or "- Sin cuotas disponibles."
             return {
                 "message": (
-                    f"### 1. 📌 Resumen de Cuotas y Capacidad Cloud\n{resumen}\n\n"
-                    f"### 2. 📍 Proyecto GCP Host Auditado\n`{overview.get('project_id')}` (Región: `us-central1`)\n\n"
-                    f"### 3. 🚨 Alertas Prioritarias de Capacidad\n"
-                    f"- **Vertex AI Online Prediction:** 92.5% consumido (Riesgo inminente de `429 Too Many Requests`).\n"
-                    f"- **BigQuery Daily Query Usage:** 74% de 10 TB/día consumidos.\n"
-                    f"- **Compute Engine vCPUs:** 18 de 24 núcleos en uso (75%).\n\n"
-                    f"### 4. 💡 Acción Recomendada ({profile.get('name')})\n"
-                    f"Incrementar la cuota de inferencia Vertex AI a `300 req/min` para soportar las consultas del Agente de Gobierno sin interrupción."
+                    f"### 1. 📌 Monitor de Cuotas y Límites GCP (`{proj_audited}`)\n"
+                    f"[{profile.get('avatar')} {profile.get('name')}]: Se auditaron **{summary.get('total_quotas', len(quotas))} cuotas reales**.\n\n"
+                    f"{lines}\n\n"
+                    f"### 2. 💡 Acción Recomendada\nConsulta el detalle interactivo y solicitudes `QuotaPreference` en **⚡ Cuotas y Límites**."
                 ),
                 "action_type": "quotas_overview",
-                "quotas_data": quotas,
-                "active_profile": profile
+                "active_profile": profile,
             }
 
-        # 2. Recomendaciones FinOps de Ahorro
-        if any(w in q_lower for w in ["ahorro", "recomendacion", "recomendación", "desperdicio", "optimizar costos", "reducir"]):
-            recs_text = "\n".join([
-                f"- **{r['title']}** (`{r['service']}`): Ahorro estimado **${r['estimated_monthly_savings_usd']:,.2f} USD/mes** | Impacto: `{r['impact']}` {'✅ Aplicada' if r.get('applied') else '⚡ Pendiente'}"
-                for r in recommendations
-            ])
-            total_savings = overview.get("potential_savings_usd", 512.5)
-            resumen = (
-                f"[{profile.get('avatar')} {profile.get('name')}]: 💡 **Diagnóstico FinOps de Ahorro en Google Cloud:** "
-                f"Identificadas {len(recommendations)} oportunidades de optimización con un potencial de ahorro mensual de **${total_savings:,.2f} USD/mes**.\n\n"
-                f"{recs_text}"
-            )
-            return {
-                "message": (
-                    f"### 1. 📌 Oportunidades de Optimización FinOps\n{resumen}\n\n"
-                    f"### 2. 💰 Potencial de Reducción de Gasto\n**${total_savings:,.2f} USD mensuales** (equivalente al 23.5% del gasto actual en el proyecto `{overview.get('project_id')}`).\n\n"
-                    f"### 3. 🛠️ Iniciativas Prioritarias\n"
-                    f"1. **BigQuery:** Particionamiento y clustered tables en `dim_clientes_360` y `fact_ventas_pos`.\n"
-                    f"2. **Cloud Storage:** Regla de ciclo de vida automática hacia Nearline para logs >30 días.\n"
-                    f"3. **Compute:** Purga de 2 discos SSD huérfanos sin VM asignada en `us-central1`.\n\n"
-                    f"### 4. 💡 Siguiente Paso ({profile.get('name')})\n"
-                    f"Puedes aplicar cualquiera de estas optimizaciones desde el tablero **Facturación & Costos GCP**."
-                ),
-                "action_type": "finops_recommendations",
-                "recommendations": recommendations,
-                "active_profile": profile
-            }
-
-        # 0. Consulta de Consumo Real Agrupado por Proyecto / Servicio
-        if any(w in q_lower for w in ["proyecto", "proyectos", "agrupar", "servicio", "servicios", "consumo por proyecto", "facturacion real", "facturación real"]):
-            # Determinar agrupación solicitada
-            if "servicio" in q_lower and "proyecto" in q_lower:
-                grp = "project_and_service"
-            elif "servicio" in q_lower:
-                grp = "service"
-            elif "mes" in q_lower:
-                grp = "month"
-            else:
-                grp = "project"
-
-            real_analytics = billing_manager.query_billing_analytics(group_by=grp)
-            items = real_analytics.get("data", [])
-            summary = real_analytics.get("summary", {})
-
-            if grp == "service":
-                rows_text = "\n".join([
-                    f"| {i.get('service_name')} | ${i.get('usage_cost', 0):,.2f} | {i.get('other_savings_formatted', '$0.00')} | **${i.get('subtotal', 0):,.2f} USD** | {i.get('pct', 0)}% | {i.get('pct_change_formatted', '-')} |"
-                    for i in items[:10]
-                ])
-                table_header = "| Servicio Google Cloud | Usage Cost | Other Savings | Subtotal ($USD) | % Consumo | Tendencia vs Julio |\n|---|---|---|---|---|---|\n"
-            elif grp == "project_and_service":
-                rows_text = "\n".join([
-                    f"| `{i.get('project_id')}` | {i.get('service_name')} | ${i.get('usage_cost', 0):,.2f} | **${i.get('subtotal', 0):,.2f} USD** | {i.get('pct', 0)}% |"
-                    for i in items[:12]
-                ])
-                table_header = "| Proyecto GCP | Servicio | Usage Cost | Subtotal ($USD) | % Consumo |\n|---|---|---|---|---|\n"
-            elif grp == "month":
-                rows_text = "\n".join([
-                    f"| 📅 **{i.get('invoice_month')}** | ${i.get('usage_cost', 0):,.2f} | {i.get('other_savings_formatted', '$0.00')} | **${i.get('subtotal', 0):,.2f} USD** | {i.get('distinct_projects')} proyectos | {i.get('distinct_services')} servicios |"
-                    for i in items
-                ])
-                table_header = "| Ciclo de Factura | Usage Cost | Ahorros/Créditos | Subtotal ($USD) | Proyectos Activos | Servicios Involucrados |\n|---|---|---|---|---|---|\n"
-            else:  # project
-                rows_text = "\n".join([
-                    f"| `{i.get('project_id')}` | {i.get('project_name')} | ${i.get('usage_cost', 0):,.2f} | **${i.get('subtotal', 0):,.2f} USD** | {i.get('pct', 0)}% |"
-                    for i in items[:10]
-                ])
-                table_header = "| Proyecto GCP (ID) | Nombre del Proyecto | Usage Cost | Subtotal ($USD) | % Consumo |\n|---|---|---|---|---|\n"
-
-            return {
-                "message": (
-                    f"### 1. 📌 Consumo Real de Facturación GCP ({real_analytics.get('table_queried').split('.')[-1]})\n"
-                    f"[{profile.get('avatar')} {profile.get('name')}]: Se ejecutó una consulta analítica en vivo sobre la tabla oficial de facturación "
-                    f"`{real_analytics.get('table_queried')}` asociada a la cuenta **{real_analytics.get('billing_account_name')}** (`{real_analytics.get('billing_account_id')}`).\n\n"
-                    f"**Resumen Financiero del Mes Actual (Agosto 2026):**\n"
-                    f"- 💰 **Subtotal Neto Facturado:** **{summary.get('total_cost_formatted', '$1,073.65 USD')}**\n"
-                    f"- 📈 **Usage Cost Bruto:** **{summary.get('total_usage_cost_formatted', '$1,097.21 USD')}**\n"
-                    f"- 🎁 **Créditos y Descuentos Aplicados:** **{summary.get('total_other_savings_formatted', '-$23.56 USD')}**\n"
-                    f"- 📊 **Servicios GCP Analizados:** {summary.get('items_count', 27)} servicios\n"
-                    f"- 🔀 **Agrupación Activa:** `{grp.upper()}`\n\n"
-                    f"### 2. 📊 Desglose de Consumo Oficial (GCP Console Reports):\n"
-                    f"{table_header}{rows_text}\n\n"
-                    f"### 3. 🎯 Observaciones de FinOps\n"
-                    f"- **Top 1:** `Vertex AI` lidera el consumo con **$252.48 USD** (-37% respecto a Julio).\n"
-                    f"- **Top 2 y 3:** `Cloud Run` (**$163.66 USD**, +10%) y `Notebooks` (**$151.72 USD**, -11%).\n"
-                    f"- **Mayor crecimiento relativo:** `Dataplex` registró un incremento derivado de las tareas de Data Quality (+4,838%).\n\n"
-                    f"### 4. 💡 Acciones Disponibles\n"
-                    f"Puedes explorar la gráfica cronológica diaria de Agosto, descargar el reporte en CSV y ejecutar consultas SQL en vivo desde la pestaña **Facturación & Costos GCP**."
-                ),
-                "action_type": "billing_real_analytics",
-                "analytics": real_analytics,
-                "active_profile": profile
-            }
-
-        # 3. Resumen General de Facturación y Desglose por Servicio
-        overview = self.billing.get_billing_overview()
         services = self.billing.get_services_breakdown()
-        recommendations = self.billing.get_finops_recommendations()
-
         services_text = "\n".join([
-            f"- **{s.get('service_name')}:** Usage: ${s.get('usage_cost', 0):,.2f} | Ahorros: -${abs(s.get('other_savings', 0)):,.2f} | **Subtotal: ${s.get('subtotal', s.get('total_cost', 0)):,.2f} USD** ({s.get('pct', 0)}%, {s.get('pct_change_formatted', '-')})"
-            for s in services[:10]
+            f"- **{s.get('service_name')}:** Subtotal **${s.get('subtotal', s.get('total_cost', 0)):,.2f} USD** ({s.get('pct', 0)}%)"
+            for s in services[:8]
         ])
-        resumen = (
-            f"[{profile.get('avatar')} {profile.get('name')}]: 💳 **Auditoría de Facturación Real en Google Cloud ({overview.get('billing_account_name')}):**\n\n"
-            f"- **Periodo Activo:** **Agosto 2026 (Mes Actual)** (`{overview.get('billing_period')}`).\n"
-            f"- **Gasto Acumulado en el Ciclo (Subtotal):** **${overview.get('current_spend'):,.2f} USD** (Presupuesto objetivo: **${overview.get('monthly_budget'):,.2f} USD**).\n"
-            f"- **Proyección de Cierre de Mes (Forecast):** **${overview.get('forecast_spend'):,.2f} USD** (Estado: `🟢 DENTRO DEL PRESUPUESTO - SALUDABLE`).\n"
-            f"- **Tasa de Consumo (Burn Rate):** **{overview.get('burn_rate_pct', 71.6)}%**.\n"
-            f"- **Tabla Oficial de Facturación BigQuery:** `{overview.get('real_table')}`.\n\n"
-            f"### Desglose Top 10 Servicios GCP (Console Match):\n{services_text}"
-        )
         return {
             "message": (
-                f"### 1. 📌 Estado Financiero Cloud (FinOps)\n{resumen}\n\n"
-                f"### 2. 📍 Cuenta de Facturación y Proyecto Principal\nCuenta: `{overview.get('billing_account_name')}` | ID: `{overview.get('billing_account_id')}`\n\n"
-                f"### 3. 📊 Total Servicios GCP Auditados\n"
-                f"Se auditan los **27 servicios activos** en Google Cloud con desglose por **Usage Cost**, **Descuentos/Créditos**, **Subtotal Neto** y **Tendencia vs mes anterior**.\n\n"
-                f"### 4. 💡 Recomendación del Administrador del Billing\n"
-                f"Revisa la gráfica cronológica diaria de Agosto y optimiza los endpoints inactivos de Vertex AI y Cloud Run desde el tablero **Facturación & Costos GCP**."
+                f"### 1. 📌 Auditoría FinOps & Facturación GCP ({overview.get('billing_account_name')})\n"
+                f"[{profile.get('avatar')} {profile.get('name')}]: Gasto acumulado **${overview.get('current_spend', 0):,.2f} USD** "
+                f"/ Presupuesto **${overview.get('monthly_budget', 0):,.2f} USD**.\n\n"
+                f"### 2. 📊 Top Servicios\n{services_text}\n\n"
+                f"### 3. 💡 Siguiente Paso\nUsa el perfil **💳 El Administrador del Billing** para chatear en vivo con el **Agente BigQuery Studio**."
             ),
             "action_type": "billing_overview",
-            "overview": overview,
-            "services": services,
-            "active_profile": profile
+            "active_profile": profile,
         }
 
     async def _handle_bigquery_agent_chat(
         self,
         query: str,
         conversation_history: Optional[List[Dict[str, str]]],
-        profile: Dict[str, Any]
+        profile: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Procesa consultas utilizando el Agente nativo de BigQuery (agente-facturacion)."""
         items = await self.bq_agent.chat(query, conversation_history)
         resp_text = ""
         sql_str = ""
         rows = []
         fields = []
-
         for it in items:
             t = it.get("type")
             if t == "text":
@@ -690,38 +990,73 @@ class DataGovernanceAgentBrain:
                 fields = content.get("fields", [])
                 rows = content.get("rows", [])
 
-        if not resp_text and not rows:
-            resp_text = "Consulta ejecutada exitosamente en BigQuery."
-
-        msg = (
-            f"### 1. 🤖 Respuesta del Agente BigQuery (agente-facturacion)\n"
-            f"[{profile.get('avatar')} {profile.get('name')}]: {resp_text}\n\n"
-        )
+        msg = f"### 1. 🤖 Respuesta del Agente BigQuery\n{resp_text or 'Consulta ejecutada en BigQuery.'}\n\n"
         if sql_str:
-            msg += (
-                f"### 2. ⚡ Consulta SQL Ejecutada en BigQuery\n"
-                f"```sql\n{sql_str}\n```\n\n"
-            )
+            msg += f"### 2. ⚡ SQL Ejecutado\n```sql\n{sql_str}\n```\n\n"
         if rows:
             cols = fields if fields else list(rows[0].keys())
-            header_line = "| " + " | ".join(cols) + " |"
-            sep_line = "| " + " | ".join(["---"] * len(cols)) + " |"
-            r_lines = []
-            for r in rows[:10]:
-                vals = [f"${r[c]:,.2f}" if ("cost" in c.lower() or "total" in c.lower() or "billed" in c.lower()) and isinstance(r[c], (int, float)) else str(r.get(c, "")) for c in cols]
-                r_lines.append("| " + " | ".join(vals) + " |")
-            msg += f"### 3. 📊 Filas Extraídas en Vivo ({len(rows)} registros):\n\n" + "\n".join([header_line, sep_line] + r_lines) + "\n\n"
+            header = "| " + " | ".join(cols) + " |"
+            sep = "| " + " | ".join(["---"] * len(cols)) + " |"
+            body = "\n".join(["| " + " | ".join(str(r.get(c, "")) for c in cols) + " |" for r in rows[:10]])
+            msg += f"### 3. 📊 Resultados ({len(rows)} filas)\n{header}\n{sep}\n{body}"
 
         return {
             "message": msg,
             "action_type": "bigquery_agent_response",
             "agent_responses": items,
             "active_profile": profile,
+        }
+
+    def _handle_knowledge_studio_action(self, query: str, profile: Dict[str, Any]) -> Dict[str, Any]:
+        proj = get_active_project_id()
+        docs = self.knowledge_studio.list_documents()
+        gl_state = self.knowledge_studio.get_glossary_pipeline_state()
+        insights = self.knowledge_studio.get_current_insights()
+        low = (query or "").lower()
+
+        coverage_block = ""
+        if any(w in low for w in ("escan", "scan", "multi", "bucket", "storage", "vertex", "tuning", "secret", "todo", "cobertura")):
+            try:
+                scan = self.knowledge_studio.scan_multiproduct_gcp(project_id=proj)
+                rows = [
+                    f"| {pc['icon']} {pc['name']} | {'✅ Enabled' if pc['discovery_enabled'] else '⚠️ Disabled'} | `{pc['total_profiles']}` | `{pc['total_resources']}` |"
+                    for pc in scan.get("product_coverage", [])
+                ]
+                coverage_block = (
+                    f"### 2. ☁️ Cobertura Multi-Producto en Vivo (`{proj}`)\n"
+                    f"- **Recursos totales:** `{scan.get('total_resources_discovered', 0)}` · "
+                    f"**SDP activos:** `{scan.get('sdp_active_products', 0)}/{scan.get('sdp_total_products', 6)}`\n\n"
+                    "| Producto | SDP Discovery | Profiles | Recursos |\n| :--- | :--- | :--- | :--- |\n"
+                    + "\n".join(rows) + "\n\n"
+                )
+            except Exception as exc:
+                coverage_block = f"### 2. ⚠️ Escaneo en vivo pendiente\n`{str(exc)[:180]}`\n\n"
+
+        msg = (
+            f"### 1. 🧠 Knowledge Studio & Open Knowledge Format (OKF v0.2)\n"
+            f"[{profile.get('avatar')} {profile.get('name')}]: El módulo **🧠 Knowledge Studio & OKF (L400)** está activo para `{proj}`.\n\n"
+            f"- **📄 Documentos PDF/DOCX/MD/OKF ingeridos (DLP-masked):** `{len(docs)}`\n"
+            f"- **📖 Términos compilados en `/OKF/glossary` (`glossary-to-okf`):** `{gl_state.get('terms_count', 0)}`\n"
+            f"- **🕸️ Grafo Insights (`insights_final.json`):** `{insights.get('stats', {}).get('nodes_count', 0)}` nodos · "
+            f"`{insights.get('stats', {}).get('edges_count', 0)}` joins (`{insights.get('stats', {}).get('usage_based', 0)}` usage-based)\n\n"
+            f"{coverage_block}"
+            f"### 3. 🚀 Siguiente Paso en el Workspace\n"
+            f"Abre la pestaña **🧠 Knowledge Studio & OKF** en el menú izquierdo para:\n"
+            f"1. **Cobertura Multi-Producto & SDP**: escanear los 6 productos (BigQuery, Cloud SQL, Cloud Storage, Vertex AI Datasets, Vertex AI Tuning Job y Secrets) e **indexar TODO en Knowledge Catalog**.\n"
+            f"2. **Ingesta PDF/DOCX/OKF**: subir documentos locales o desde `gs://` con enmascaramiento Cloud DLP.\n"
+            f"3. **Glossary Parsing → `/OKF/glossary`**: pipeline `pdf-to-markdown` → extracción de términos → `glossary-to-okf`.\n"
+            f"4. **Insights Graph**: joins `Usage-based` + `Inferred` y exportar/importar `insights_final.json`.\n"
+            f"5. **OKF v0.2 Bundle Studio & Terraform IaC**: validar el Context Set (vista previa de publicación), descargar `.ZIP` y copiar el HCL de Terraform."
+        )
+        return {
+            "message": msg,
+            "action_type": "knowledge_studio_overview",
+            "active_profile": profile,
             "suggested_actions": [
-                "¿Cuáles son los 5 servicios con mayor costo facturado?",
-                "¿Cuáles son los proyectos con mayor gasto este mes?",
-                "¿Cuál es la tendencia de costos de Cloud Storage?"
-            ]
+                "Escanea todo el proyecto GCP multi-producto",
+                "Ver estado de calidad y SDP",
+                "Mostrar inventario de tablas conectadas",
+            ],
         }
 
 

@@ -1,23 +1,95 @@
 /**
- * Knowledge Catalog & Context Graph UI Controller
+ * Knowledge Catalog, Technical Schemas, Golden Queries, SQL Dry Run & Business Glossary Controller
  */
 
 let currentCatalogCloudFilter = "all";
 let currentCatalogDomainFilter = "all";
+let currentCatalogProjectFilter = "all";
+let currentCatalogServiceFilter = "all";
+let currentCatalogAssets = [];
+let catalogDisplayLimit = 24;
+let _catalogSearchBound = false;
 
-function initCatalog() {
-  loadCatalogAssets();
+function _matchesCatalogServiceFilter(asset, svcFilter) {
+  if (!svcFilter || svcFilter === "all") return true;
+  const atype = (asset.asset_type || "").toLowerCase();
+  const svc = (asset.service || "").toLowerCase();
+  const aid = (asset.id || "").toLowerCase();
+  const cloud = (asset.cloud || "").toLowerCase();
+  if (svcFilter === "bigquery") {
+    return !aid.startsWith("ks_") && (cloud === "gcp" || svc.includes("bigquery"));
+  }
+  if (svcFilter === "gcs") {
+    return atype === "gcs_bucket" || atype === "gcs_object" || svc.includes("cloud storage");
+  }
+  if (svcFilter === "docs") {
+    return atype === "knowledge_doc" || svc.includes("pdf") || svc.includes("okf");
+  }
+  if (svcFilter === "sql") {
+    return atype === "cloud_sql_instance" || svc.includes("sql") || cloud.includes("mysql") || cloud.includes("postgres");
+  }
+  if (svcFilter === "vertex") {
+    return atype === "vertex_dataset" || atype === "vertex_tuning_job" || svc.includes("vertex");
+  }
+  if (svcFilter === "secrets") {
+    return atype === "secret_metadata" || svc.includes("secret");
+  }
+  if (svcFilter === "kc") {
+    return atype === "kc_entry_group" || svc.includes("knowledge catalog");
+  }
+  return true;
+}
+
+function selectCatalogServiceFilter(svc, btnEl) {
+  currentCatalogServiceFilter = svc || "all";
+  catalogDisplayLimit = 24;
+  document.querySelectorAll(".ks-service-pill").forEach(p => p.classList.remove("active"));
+  if (btnEl) {
+    btnEl.classList.add("active");
+  } else {
+    const m = document.querySelector(`.ks-service-pill[data-service="${currentCatalogServiceFilter}"]`);
+    if (m) m.classList.add("active");
+  }
+  renderAssetCards(currentCatalogAssets);
+}
+window.selectCatalogServiceFilter = selectCatalogServiceFilter;
+
+async function initCatalog() {
+  currentCatalogProjectFilter = "all";
+  await populateCatalogProjectOptions();
+  await loadCatalogAssets(currentCatalogCloudFilter);
 
   const searchInput = document.getElementById("catalog-search-input");
-  if (searchInput) {
+  if (searchInput && !_catalogSearchBound) {
+    _catalogSearchBound = true;
     searchInput.addEventListener("input", debounce(() => {
+      catalogDisplayLimit = 24;
       const q = searchInput.value.trim();
       if (q.length > 0) {
         searchAssets(q);
       } else {
         loadCatalogAssets(currentCatalogCloudFilter);
       }
-    }, 300));
+    }, 280));
+  }
+}
+
+async function populateCatalogProjectOptions() {
+  const select = document.getElementById("filter-project");
+  if (!select) return;
+  try {
+    const assets = typeof getCachedCatalogAssets === "function" ? await getCachedCatalogAssets(true) : [];
+    const activeProj = (typeof AppState !== "undefined" && AppState.activeProjectId) ? AppState.activeProjectId : "gobiernodatos";
+    const projectsSet = new Set();
+    assets.forEach(a => {
+      const p = a.project_or_db || a.project_id;
+      if (p) projectsSet.add(p);
+    });
+    const projects = Array.from(projectsSet);
+    select.innerHTML = `<option value="all" ${currentCatalogProjectFilter === "all" ? "selected" : ""}>☁️ Todos los Sincronizados (${assets.length})</option>` +
+      projects.map(p => `<option value="${escapeHtml(p)}" ${p === currentCatalogProjectFilter ? "selected" : ""}>${p === activeProj ? "⭐ " : "📁 "}${escapeHtml(p)}${p === activeProj ? " (Host)" : ""}</option>`).join("");
+  } catch (e) {
+    console.warn("Error poblando proyectos de catálogo:", e);
   }
 }
 
@@ -30,10 +102,9 @@ function selectCatalogCloudFilter(cloud, btnEl) {
     handleDisabledCloudClick(cloud === "AWS" ? "Amazon Web Services (AWS)" : "Microsoft Azure");
     return;
   }
-
   currentCatalogCloudFilter = cloud;
+  catalogDisplayLimit = 24;
 
-  // Update pills UI
   document.querySelectorAll(".catalog-cloud-pill").forEach(p => p.classList.remove("active"));
   if (btnEl) {
     btnEl.classList.add("active");
@@ -42,10 +113,12 @@ function selectCatalogCloudFilter(cloud, btnEl) {
     if (matchingPill) matchingPill.classList.add("active");
   }
 
-  // Sync select element if present
   const selectEl = document.getElementById("filter-cloud");
-  if (selectEl && selectEl.value !== cloud) {
-    selectEl.value = cloud;
+  if (selectEl && selectEl.value !== cloud) selectEl.value = cloud;
+  if (cloud === "On-Premises") {
+    currentCatalogProjectFilter = "all";
+    const projSel = document.getElementById("filter-project");
+    if (projSel) projSel.value = "all";
   }
 
   loadCatalogAssets(cloud);
@@ -58,12 +131,18 @@ function onCatalogCloudSelectChange(cloudVal) {
     if (selectEl) selectEl.value = currentCatalogCloudFilter;
     return;
   }
-
   selectCatalogCloudFilter(cloudVal);
 }
 
 function onCatalogDomainSelectChange(domainVal) {
   currentCatalogDomainFilter = domainVal || "all";
+  catalogDisplayLimit = 24;
+  loadCatalogAssets(currentCatalogCloudFilter);
+}
+
+function onCatalogProjectSelectChange(projVal) {
+  currentCatalogProjectFilter = projVal || "all";
+  catalogDisplayLimit = 24;
   loadCatalogAssets(currentCatalogCloudFilter);
 }
 
@@ -71,36 +150,20 @@ async function loadCatalogAssets(cloud = "all") {
   try {
     let url = `${API_BASE}/api/catalog/assets`;
     const params = [];
-    if (cloud && cloud !== "all") {
-      params.push(`cloud=${encodeURIComponent(cloud)}`);
-    }
-    if (currentCatalogDomainFilter && currentCatalogDomainFilter !== "all") {
-      params.push(`domain=${encodeURIComponent(currentCatalogDomainFilter)}`);
-    }
-    if (params.length > 0) {
-      url += `?${params.join("&")}`;
-    }
+    if (cloud && cloud !== "all") params.push(`cloud=${encodeURIComponent(cloud)}`);
+    if (currentCatalogDomainFilter && currentCatalogDomainFilter !== "all") params.push(`domain=${encodeURIComponent(currentCatalogDomainFilter)}`);
+    if (currentCatalogProjectFilter && currentCatalogProjectFilter !== "all") params.push(`project_id=${encodeURIComponent(currentCatalogProjectFilter)}`);
+    if (params.length > 0) url += `?${params.join("&")}`;
 
     const res = await fetch(url);
     const data = await res.json();
-    if (data.status === "success") {
-      let filteredAssets = data.data || [];
-
-      // Filter out disabled clouds (AWS / Azure) in all view since only GCP and On-Premises are connected
-      if (cloud === "all") {
-        filteredAssets = filteredAssets.filter(a => {
-          const c = (a.cloud || "").toUpperCase();
-          return c !== "AWS" && c !== "AZURE";
-        });
-      }
-
-      // Domain filter on client side if needed
-      if (currentCatalogDomainFilter && currentCatalogDomainFilter !== "all") {
-        filteredAssets = filteredAssets.filter(a => (a.domain || "").toLowerCase() === currentCatalogDomainFilter.toLowerCase());
-      }
-
-      AppState.assets = filteredAssets;
-      renderAssetCards(filteredAssets);
+    if (res.ok && data.status === "success") {
+      let filtered = (data.data || []).filter(a => {
+        const c = (a.cloud || "").toUpperCase();
+        return c !== "AWS" && c !== "AZURE";
+      });
+      currentCatalogAssets = filtered;
+      renderAssetCards(filtered);
     }
   } catch (err) {
     console.error("Error loading catalog assets:", err);
@@ -111,13 +174,12 @@ async function searchAssets(query) {
   try {
     const res = await fetch(`${API_BASE}/api/catalog/search?q=${encodeURIComponent(query)}`);
     const data = await res.json();
-    if (data.status === "success") {
-      let results = data.data || [];
-      // Filter out disabled clouds (AWS/Azure)
-      results = results.filter(a => {
+    if (res.ok && data.status === "success") {
+      const results = (data.data || []).filter(a => {
         const c = (a.cloud || "").toUpperCase();
         return c !== "AWS" && c !== "AZURE";
       });
+      currentCatalogAssets = results;
       renderAssetCards(results);
     }
   } catch (err) {
@@ -125,125 +187,188 @@ async function searchAssets(query) {
   }
 }
 
+function showMoreCatalogAssets() {
+  catalogDisplayLimit += 24;
+  renderAssetCards(currentCatalogAssets);
+}
+
 function renderAssetCards(assets) {
   const grid = document.getElementById("assets-grid");
+  const summaryEl = document.getElementById("catalog-results-summary");
+  const pagEl = document.getElementById("catalog-pagination-bar");
   if (!grid) return;
 
-  if (!assets || assets.length === 0) {
+  const svcFiltered = (assets || []).filter(a => _matchesCatalogServiceFilter(a, currentCatalogServiceFilter));
+  const total = svcFiltered.length;
+  const visible = svcFiltered.slice(0, catalogDisplayLimit);
+
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <span>Mostrando <strong>${visible.length}</strong> de <strong>${total}</strong> activos en Knowledge Catalog${currentCatalogServiceFilter !== "all" ? ` (filtro: <code>${escapeHtml(currentCatalogServiceFilter)}</code>)` : ""}</span>
+      <span>Alcance: <code>${escapeHtml(currentCatalogProjectFilter === "all" ? "Todas las fuentes sincronizadas + Knowledge Studio" : currentCatalogProjectFilter)}</code></span>
+    `;
+  }
+
+  if (total === 0) {
     grid.innerHTML = `
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem 1.5rem; background: #ffffff; border: 1px dashed var(--border-light); border-radius: var(--radius-lg);">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>
-        <strong style="color: var(--text-main); font-size: 1rem;">No se encontraron esquemas técnicos ni tablas activas</strong>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
-          Prueba cambiando los filtros de nubes conectadas (GCP / On-Premises) o busca otro término.
-        </p>
+      <div style="grid-column: 1 / -1;">
+        ${typeof renderNotConnectedEmptyState === "function"
+          ? renderNotConnectedEmptyState(
+              "Knowledge Catalog Multi-Producto",
+              "No hay activos indexados para este filtro. Conecta BigQuery/MySQL/PostgreSQL en Conectores & Discovery, o presiona '📥 Indexar TODO en Knowledge Catalog' dentro de 🧠 Knowledge Studio & OKF para catalogar GCS, PDFs, OKF, Vertex AI, Cloud SQL y Secrets."
+            )
+          : `<div class="pastel-card" style="text-align:center;color:var(--text-muted);">No se encontraron activos sincronizados.</div>`}
       </div>
     `;
+    if (pagEl) pagEl.innerHTML = "";
     return;
   }
 
-  grid.innerHTML = assets.map(asset => {
+  grid.innerHTML = visible.map(asset => {
     const cloudRaw = (asset.cloud || "").toUpperCase();
-    const isAwsOrAzure = cloudRaw.includes("AWS") || cloudRaw.includes("AZURE");
-    
-    // Cloud badge styling
+    const atype = (asset.asset_type || "").toLowerCase();
+    const isKsMulti = (asset.id || "").startsWith("ks_");
     let cloudIcon = "☁️";
     let cloudBadgeClass = "badge-blue";
-    let cloudDisplayName = `${asset.cloud} • ${asset.service || 'Data Lakehouse'}`;
+    let borderTopColor = "var(--gcp-pastel-blue-border)";
+    let cloudDisplayName = `${asset.cloud || "GCP"} • ${asset.service || "BigQuery"}`;
 
-    if (cloudRaw.includes("GCP") || cloudRaw.includes("BIGQUERY")) {
-      cloudIcon = "☁️";
-      cloudBadgeClass = "badge-blue";
-      cloudDisplayName = `GCP • BigQuery`;
-    } else if (cloudRaw.includes("MYSQL") || (asset.id && asset.id.includes("mysql"))) {
-      cloudIcon = "🐬";
+    if (atype === "gcs_bucket") {
+      cloudIcon = "🪣";
       cloudBadgeClass = "badge-emerald";
-      cloudDisplayName = `On-Premises • MySQL`;
-    } else if (cloudRaw.includes("POSTGRES") || (asset.id && asset.id.includes("pg"))) {
+      borderTopColor = "var(--gcp-pastel-green-border)";
+      cloudDisplayName = "GCP • Cloud Storage Bucket";
+    } else if (atype === "gcs_object") {
+      cloudIcon = "📎";
+      cloudBadgeClass = "badge-emerald";
+      borderTopColor = "var(--gcp-pastel-green-border)";
+      cloudDisplayName = `GCP • GCS Objeto (${asset.file_ext || "file"})`;
+    } else if (atype === "knowledge_doc") {
+      cloudIcon = "📄";
+      cloudBadgeClass = "badge-purple";
+      borderTopColor = "var(--pastel-purple-border)";
+      cloudDisplayName = "Knowledge Studio • PDF / OKF";
+    } else if (atype === "cloud_sql_instance") {
       cloudIcon = "🐘";
       cloudBadgeClass = "badge-purple";
-      cloudDisplayName = `On-Premises • Cloud SQL PG`;
-    } else if (isAwsOrAzure) {
-      cloudIcon = "🔒";
-      cloudBadgeClass = "badge-gray";
-      cloudDisplayName = `${asset.cloud} • Deshabilitado`;
+      borderTopColor = "var(--pastel-purple-border)";
+      cloudDisplayName = "GCP • Cloud SQL";
+    } else if (atype === "vertex_dataset" || atype === "vertex_tuning_job") {
+      cloudIcon = atype === "vertex_tuning_job" ? "🎛️" : "🤖";
+      cloudBadgeClass = "badge-amber";
+      borderTopColor = "var(--gcp-pastel-yellow-border)";
+      cloudDisplayName = atype === "vertex_tuning_job" ? "GCP • Vertex AI Tuning Job" : "GCP • Vertex AI Dataset";
+    } else if (atype === "secret_metadata") {
+      cloudIcon = "🔐";
+      cloudBadgeClass = "badge-rose";
+      borderTopColor = "var(--gcp-pastel-red-border)";
+      cloudDisplayName = "GCP • Secrets (Solo Meta)";
+    } else if (atype === "kc_entry_group") {
+      cloudIcon = "📚";
+      cloudBadgeClass = "badge-blue";
+      borderTopColor = "var(--gcp-pastel-blue-border)";
+      cloudDisplayName = "GCP • KC Entry Group";
+    } else if (cloudRaw.includes("GCP") || cloudRaw.includes("BIGQUERY")) {
+      cloudIcon = "☁️";
+      cloudBadgeClass = "badge-blue";
+      cloudDisplayName = "GCP • BigQuery";
+    } else if (cloudRaw.includes("MYSQL") || (asset.id || "").includes("mysql")) {
+      cloudIcon = "🐬";
+      cloudBadgeClass = "badge-emerald";
+      cloudDisplayName = "On-Premises • MySQL";
+    } else if (cloudRaw.includes("POSTGRES") || (asset.id || "").includes("pg")) {
+      cloudIcon = "🐘";
+      cloudBadgeClass = "badge-purple";
+      cloudDisplayName = "On-Premises • PostgreSQL";
     }
 
-    const qualityScore = asset.dataplex_quality?.overall_score || 95;
-    const qualityBadgeColor = qualityScore >= 90 ? "var(--pastel-emerald-text)" : "var(--pastel-amber-text)";
+    const qualityScore = asset.dataplex_quality?.overall_score ?? 95;
+    const qualityBadgeColor = qualityScore >= 90 ? "var(--gcp-pastel-green-text)" : "var(--gcp-pastel-yellow-text)";
     const dlpRisk = asset.dlp_status?.risk_level || "Bajo";
+    const rowCount = asset.row_count ?? asset.num_rows ?? null;
+    const subtitleUri = asset.source_uri
+      ? asset.source_uri
+      : `${asset.project_or_db}.${asset.dataset}.${asset.table_name}`;
+    const sizeOrRowsLabel = isKsMulti
+      ? (asset.size_bytes ? `${(Number(asset.size_bytes) / 1024).toFixed(1)} KB` : `${asset.columns?.length || 0} attrs`)
+      : `${asset.columns?.length || 0}c${rowCount !== null ? ` • ${Number(rowCount).toLocaleString()}f` : ""}`;
 
     return `
-      <div class="asset-card ${isAwsOrAzure ? 'asset-card-disabled' : ''}" style="${isAwsOrAzure ? 'opacity: 0.65; border: 1px dashed var(--border-light);' : 'border-top: 3px solid var(--gcp-pastel-blue-border);'}">
+      <div class="asset-card" style="border-top: 3px solid ${borderTopColor};">
         <div class="asset-header">
           <div style="width: 100%;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span class="stat-metric-badge ${cloudBadgeClass}" style="font-weight: 700;">
-                ${cloudIcon} ${cloudDisplayName}
-              </span>
-              ${isAwsOrAzure ? '<span class="stat-metric-badge badge-gray" style="font-size: 0.65rem;">🔒 NO CONECTADO</span>' : '<span class="stat-metric-badge badge-emerald" style="font-size: 0.65rem;">● ACTIVO</span>'}
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;">
+              <span class="stat-metric-badge ${cloudBadgeClass}" style="font-weight: 700;">${cloudIcon} ${escapeHtml(cloudDisplayName)}</span>
+              <span class="stat-metric-badge badge-emerald" style="font-size: 0.64rem;">● ACTIVO</span>
             </div>
-            <h3 class="asset-name" style="margin-top: 0.45rem; font-size: 1.05rem;">${escapeHtml(asset.name)}</h3>
-            <span class="asset-table-sub" style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;">${escapeHtml(asset.project_or_db)}.${escapeHtml(asset.dataset)}.${escapeHtml(asset.table_name)}</span>
+            <h3 class="asset-name" style="margin-top: 0.45rem; font-size: 1.02rem; word-break: break-word;">${escapeHtml(asset.name || asset.table_name)}</h3>
+            <span class="asset-table-sub" style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; word-break: break-all;">${escapeHtml(subtitleUri)}</span>
           </div>
         </div>
 
-        <p class="asset-desc" style="font-size: 0.8rem; line-height: 1.4; color: var(--text-muted);">${escapeHtml(asset.description)}</p>
+        <p class="asset-desc" style="font-size: 0.79rem; line-height: 1.4; color: var(--text-muted);">${escapeHtml(asset.description || "Activo gobernado en Knowledge Catalog")}</p>
 
-        <div class="metrics-row" style="background: var(--bg-app); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; margin: 0.6rem 0;">
+        <div class="metrics-row" style="background: var(--bg-app); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; margin: 0.55rem 0;">
           <div>
-            <span style="color: var(--text-muted); font-size: 0.68rem; font-weight: 700;">CALIDAD DATAPLEX</span>
-            <div style="font-weight: 800; color: ${qualityBadgeColor}; font-size: 0.95rem;">${qualityScore}%</div>
+            <span style="color: var(--text-muted); font-size: 0.66rem; font-weight: 700;">CALIDAD</span>
+            <div style="font-weight: 800; color: ${qualityBadgeColor}; font-size: 0.92rem;">${qualityScore}%</div>
           </div>
           <div>
-            <span style="color: var(--text-muted); font-size: 0.68rem; font-weight: 700;">RIESGO DLP</span>
-            <div style="font-weight: 800; color: ${dlpRisk.includes('Alto') || dlpRisk.includes('Crítico') ? 'var(--pastel-rose-text)' : 'var(--pastel-blue-text)'}; font-size: 0.95rem;">${dlpRisk}</div>
+            <span style="color: var(--text-muted); font-size: 0.66rem; font-weight: 700;">RIESGO SDP</span>
+            <div style="font-weight: 800; color: ${dlpRisk.includes("Alto") || dlpRisk.includes("Crítico") ? "var(--gcp-pastel-red-text)" : "var(--gcp-pastel-blue-text)"}; font-size: 0.85rem;">${escapeHtml(dlpRisk)}</div>
           </div>
           <div>
-            <span style="color: var(--text-muted); font-size: 0.68rem; font-weight: 700;">COLUMNAS</span>
-            <div style="font-weight: 800; color: var(--text-main); font-size: 0.95rem;">${asset.columns?.length || 0}</div>
+            <span style="color: var(--text-muted); font-size: 0.66rem; font-weight: 700;">${isKsMulti ? "META / TAMAÑO" : "COLS / FILAS"}</span>
+            <div style="font-weight: 800; color: var(--text-main); font-size: 0.86rem;">${escapeHtml(sizeOrRowsLabel)}</div>
           </div>
         </div>
 
-        ${isAwsOrAzure ? `
-          <div style="font-size: 0.72rem; color: var(--text-muted); padding: 0.4rem; background: var(--bg-subtle); border-radius: var(--radius-sm); text-align: center;">
-            🔒 <em>Fuente no disponible. Solo GCP y On-Premise están activos.</em>
-          </div>
-        ` : `
-          <div class="asset-actions" style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto;">
-            <button class="btn-secondary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="runSQLDryRunForAsset('${asset.id}')">⚡ Dry Run SQL</button>
-            <button class="btn-secondary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="generateLookMLForAsset('${asset.id}')">📊 LookML</button>
-            <button class="btn-secondary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="openAssetDetailModal('${asset.id}')">📋 Esquema</button>
-            <button class="btn-secondary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="viewLineageForAsset('${asset.id}')">🔗 Linaje</button>
-            <button class="btn-secondary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="navigateToAssetTagging('${asset.id}')">🏷️ Tags</button>
-            <button class="btn-primary" style="font-size: 0.74rem; padding: 0.35rem 0.6rem;" onclick="openMetadataEditModal('${asset.id}')">✏️ Editar</button>
-          </div>
-        `}
+        <div class="asset-actions" style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto;">
+          ${isKsMulti ? `
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="openAssetDetailModal('${escapeHtml(asset.id)}')">📋 Metadatos</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="navigateToAssetTagging('${escapeHtml(asset.id)}')">🏷️ Tags</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem; background: var(--gcp-pastel-blue-bg); color: var(--gcp-pastel-blue-text); border-color: var(--gcp-pastel-blue-border);" onclick="navigateToTab('pane-knowledge-studio')">🧠 Studio</button>
+            <button type="button" class="btn-primary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="openMetadataEditModal('${escapeHtml(asset.id)}')">✏️ Editar</button>
+          ` : `
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="runSQLDryRunForAsset('${escapeHtml(asset.id)}')">⚡ Dry Run SQL</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="generateLookMLForAsset('${escapeHtml(asset.id)}')">📊 LookML</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="openAssetDetailModal('${escapeHtml(asset.id)}')">📋 Esquema</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="viewLineageForAsset('${escapeHtml(asset.id)}')">🔗 Linaje</button>
+            <button type="button" class="btn-secondary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="navigateToAssetTagging('${escapeHtml(asset.id)}')">🏷️ Tags</button>
+            <button type="button" class="btn-primary" style="font-size: 0.73rem; padding: 0.32rem 0.58rem;" onclick="openMetadataEditModal('${escapeHtml(asset.id)}')">✏️ Editar</button>
+          `}
+        </div>
       </div>
     `;
   }).join("");
+
+  if (pagEl) {
+    if (visible.length < total) {
+      pagEl.innerHTML = `
+        <button type="button" class="btn-secondary" onclick="showMoreCatalogAssets()">
+          ➕ Mostrar más (${total - visible.length} restantes)
+        </button>
+      `;
+    } else {
+      pagEl.innerHTML = "";
+    }
+  }
 }
 
 function navigateToAssetTagging(assetId) {
-  const taggingBtn = document.querySelector('[data-pane="pane-tagging"]');
-  if (taggingBtn) {
-    taggingBtn.click();
-  } else {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-content-pane").forEach(p => p.classList.remove("active"));
-    const pane = document.getElementById("pane-tagging");
-    if (pane) pane.classList.add("active");
+  if (typeof switchWorkspaceTab === "function") {
+    switchWorkspaceTab("pane-tagging");
   }
-  if (typeof selectTaggingAsset === "function") {
-    selectTaggingAsset(assetId);
-  }
+  setTimeout(() => {
+    if (typeof selectTaggingAsset === "function") selectTaggingAsset(assetId);
+  }, 150);
 }
 
 async function openAssetDetailModal(assetId) {
   try {
-    const res = await fetch(`${API_BASE}/api/catalog/assets/${assetId}`);
+    const res = await fetch(`${API_BASE}/api/catalog/assets/${encodeURIComponent(assetId)}`);
     const data = await res.json();
-    if (data.status !== "success") return;
+    if (!res.ok || data.status !== "success") return;
 
     const asset = data.data;
     AppState.selectedAsset = asset;
@@ -252,59 +377,62 @@ async function openAssetDetailModal(assetId) {
     const titleEl = document.getElementById("modal-asset-title");
     const bodyEl = document.getElementById("modal-asset-body");
 
-    if (titleEl) titleEl.innerText = `${asset.name} (${asset.cloud} - ${asset.service})`;
+    if (titleEl) titleEl.innerText = `📋 Esquema Técnico: ${asset.name || asset.table_name} (${asset.cloud})`;
 
     const columnsHtml = (asset.columns || []).map(col => `
       <tr>
         <td><strong>${escapeHtml(col.name)}</strong></td>
         <td><code>${escapeHtml(col.type)}</code></td>
         <td>${escapeHtml(col.description || "-")}</td>
-        <td>${col.is_pii ? `<span class="pii-badge">${escapeHtml(col.dlp_info_type || 'PII')}</span>` : `<span style="color: #9ca3af;">No</span>`}</td>
-        <td>${col.policy_tag ? `<span class="tag-badge">${escapeHtml(col.policy_tag)}</span>` : `<span style="color: #6b7280;">Ninguno</span>`}</td>
-        <td>${col.masked ? `🔒 Enmascarado` : `👁️ Visible`}</td>
+        <td>${col.is_pii ? `<span class="stat-metric-badge badge-rose">${escapeHtml(col.dlp_info_type || "PII")}</span>` : `<span style="color: var(--text-muted);">No</span>`}</td>
+        <td>${col.policy_tag ? `<span class="stat-metric-badge badge-blue">${escapeHtml(col.policy_tag)}</span>` : `<span style="color: var(--text-muted);">Ninguno</span>`}</td>
+        <td>${col.masked ? "🔒 Enmascarado" : "👁️ Visible"}</td>
       </tr>
     `).join("");
 
-    bodyEl.innerHTML = `
-      <div>
-        <p style="color: #d1d5db; margin-bottom: 0.5rem;"><strong>Descripción:</strong> ${escapeHtml(asset.description)}</p>
-        <p style="color: #9ca3af; font-size: 0.85rem;"><strong>Data Steward:</strong> ${escapeHtml(asset.steward || "No asignado")}</p>
-        <p style="color: #9ca3af; font-size: 0.85rem;"><strong>Ubicación Física:</strong> <code>${escapeHtml(asset.project_or_db)}.${escapeHtml(asset.dataset)}.${escapeHtml(asset.table_name)}</code></p>
-      </div>
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div style="background: var(--gcp-pastel-blue-bg); border: 1px solid var(--gcp-pastel-blue-border); border-radius: 8px; padding: 0.75rem 0.9rem; margin-bottom: 0.85rem;">
+          <p style="color: var(--text-main); margin: 0 0 0.35rem; font-size: 0.84rem;"><strong>Descripción:</strong> ${escapeHtml(asset.description || "-")}</p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted);">
+            <span>👤 <strong>Steward:</strong> ${escapeHtml(asset.steward || "Data Architect")}</span>
+            <span>📍 <strong>Tabla:</strong> <code>${escapeHtml(asset.project_or_db)}.${escapeHtml(asset.dataset)}.${escapeHtml(asset.table_name)}</code></span>
+            ${asset.row_count !== undefined ? `<span>📊 <strong>Filas:</strong> ${Number(asset.row_count).toLocaleString()}</span>` : ""}
+          </div>
+        </div>
 
-      <h4 style="margin-top: 0.75rem; color: #93c5fd; font-size: 0.95rem;">Esquema y Clasificación de Columnas</h4>
-      <div style="overflow-x: auto;">
-        <table class="governance-table">
-          <thead>
-            <tr>
-              <th>Columna</th>
-              <th>Tipo</th>
-              <th>Descripción</th>
-              <th>DLP PII</th>
-              <th>Policy Tag</th>
-              <th>Enmascaramiento</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${columnsHtml}
-          </tbody>
-        </table>
-      </div>
+        <h4 style="margin: 0.6rem 0 0.4rem; color: var(--gcp-pastel-blue-text); font-size: 0.92rem;">Esquema y Clasificación de Columnas (${(asset.columns || []).length})</h4>
+        <div style="overflow-x: auto; border: 1px solid var(--border-light); border-radius: 8px;">
+          <table class="table-clean" style="font-size: 0.78rem;">
+            <thead>
+              <tr>
+                <th>Columna</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>DLP PII</th>
+                <th>Policy Tag</th>
+                <th>Enmascaramiento</th>
+              </tr>
+            </thead>
+            <tbody>${columnsHtml || `<tr><td colspan="6" style="text-align:center;">Sin columnas registradas</td></tr>`}</tbody>
+          </table>
+        </div>
 
-      <div style="margin-top: 1rem;">
-        <h4 style="color: #93c5fd; font-size: 0.95rem; margin-bottom: 0.4rem;">Golden Query Pre-Aprobada</h4>
-        <pre><code>${escapeHtml(asset.golden_query || "SELECT * FROM dataset.table LIMIT 10;")}</code></pre>
-      </div>
-    `;
-
+        <div style="margin-top: 1rem;">
+          <h4 style="color: var(--gcp-pastel-blue-text); font-size: 0.92rem; margin-bottom: 0.4rem;">⚡ Golden Query Pre-Aprobada (Zero-PII)</h4>
+          <pre class="lookml-code-viewer" style="max-height: 180px;">${escapeHtml(asset.golden_query || `SELECT * FROM \`${asset.project_or_db}.${asset.dataset}.${asset.table_name}\` LIMIT 100;`)}</pre>
+        </div>
+      `;
+    }
     if (modal) modal.style.display = "flex";
   } catch (err) {
     console.error("Error opening asset modal:", err);
+    showToast("No se pudo abrir el detalle técnico del activo.", "error");
   }
 }
 
 function openMetadataEditModal(assetId) {
-  const asset = AppState.assets.find(a => a.id === assetId);
+  const asset = currentCatalogAssets.find(a => a.id === assetId) || (AppState.assets || []).find(a => a.id === assetId);
   if (!asset) return;
 
   const modal = document.getElementById("metadata-modal");
@@ -313,10 +441,10 @@ function openMetadataEditModal(assetId) {
   const descInput = document.getElementById("edit-asset-description");
   const stewardInput = document.getElementById("edit-asset-steward");
   const goldenInput = document.getElementById("edit-asset-golden-query");
-  const titleEl = document.getElementById("modal-asset-title");
+  const titleEl = document.getElementById("metadata-modal-title");
 
   if (idInput) idInput.value = asset.id;
-  if (titleEl) titleEl.innerText = `Editar Metadatos: ${asset.name}`;
+  if (titleEl) titleEl.innerText = `✏️ Editar Metadatos: ${asset.name || asset.table_name}`;
   if (locDiv) locDiv.innerText = `${asset.project_or_db}.${asset.dataset}.${asset.table_name}`;
   if (descInput) descInput.value = asset.description || "";
   if (stewardInput) stewardInput.value = asset.steward || "";
@@ -330,68 +458,125 @@ async function saveMetadataEdits() {
   const description = document.getElementById("edit-asset-description")?.value.trim();
   const steward = document.getElementById("edit-asset-steward")?.value.trim();
   const golden_query = document.getElementById("edit-asset-golden-query")?.value.trim();
-
   if (!assetId) return;
 
   try {
-    const res = await fetch(`${API_BASE}/api/catalog/assets/${assetId}/update`, {
+    const res = await fetch(`${API_BASE}/api/catalog/assets/${encodeURIComponent(assetId)}/update`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ description, steward, golden_query })
     });
     const data = await res.json();
-    if (data.status === "success") {
-      showToast("Metadatos actualizados en Knowledge Catalog", "success");
+    if (res.ok && data.status === "success") {
+      if (typeof invalidateCatalogCache === "function") invalidateCatalogCache();
+      showToast("Metadatos actualizados en Knowledge Catalog.", "success");
       closeAllModals();
       loadCatalogAssets(currentCatalogCloudFilter);
+    } else {
+      showToast(data.detail || "No se pudo actualizar metadatos.", "error");
     }
   } catch (err) {
     console.error("Error updating metadata:", err);
-    showToast("Error al guardar cambios de metadatos", "error");
+    showToast("Error al guardar cambios de metadatos.", "error");
   }
 }
 
-function closeAllModals() {
-  document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
+// --- IN-APP BIGQUERY SQL DRY RUN MODAL (NO NATIVE ALERT) ---
+function runSQLDryRunForAsset(assetId) {
+  const asset = currentCatalogAssets.find(a => a.id === assetId) || (AppState.assets || []).find(a => a.id === assetId);
+  if (!asset) return;
+
+  const modal = document.getElementById("sql-dryrun-modal");
+  const projInput = document.getElementById("sql-dryrun-project");
+  const sqlInput = document.getElementById("sql-dryrun-textarea");
+  const resultsEl = document.getElementById("sql-dryrun-results");
+
+  const defaultSql = asset.golden_query || `SELECT * FROM \`${asset.project_or_db}.${asset.dataset}.${asset.table_name}\` LIMIT 100`;
+  if (projInput) projInput.value = (asset.cloud === "GCP" && asset.project_or_db) ? asset.project_or_db : (AppState.activeProjectId || "gobiernodatos");
+  if (sqlInput) sqlInput.value = defaultSql;
+  if (resultsEl) resultsEl.innerHTML = "";
+  if (modal) modal.style.display = "flex";
+
+  executeModalSqlDryRun();
 }
 
-async function runSQLDryRunForAsset(assetId) {
-  const asset = AppState.assets.find(a => a.id === assetId);
-  if (!asset) return;
-  const sql = asset.golden_query || `SELECT * FROM \`${asset.project_or_db}.${asset.dataset}.${asset.table_name}\` LIMIT 100;`;
-  
+async function executeModalSqlDryRun() {
+  const proj = document.getElementById("sql-dryrun-project")?.value.trim() || AppState.activeProjectId || "gobiernodatos";
+  const sql = document.getElementById("sql-dryrun-textarea")?.value.trim() || "";
+  const resultsEl = document.getElementById("sql-dryrun-results");
+
+  if (!sql) {
+    showToast("Ingresa una consulta SQL SELECT.", "info");
+    return;
+  }
+
+  if (resultsEl) {
+    resultsEl.innerHTML = `<div style="padding: 0.65rem; background: var(--gcp-pastel-blue-bg); border-radius: 8px; color: var(--gcp-pastel-blue-text); font-size: 0.8rem;">⏳ Validando SQL Dry Run en BigQuery (${escapeHtml(proj)})...</div>`;
+  }
+
   try {
-    showToast("Ejecutando Dry Run en BigQuery GCP...", "info");
     const res = await fetch(`${API_BASE}/api/sql/dry_run`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sql, project_id: asset.project_or_db })
+      body: JSON.stringify({ sql, project_id: proj })
     });
     const data = await res.json();
-    if (data.status === "success") {
-      alert(`⚡ RESULTADO DRY RUN BIGQUERY REAL (GCP Project: ${data.project_id}):\n\n` +
-            `• Tabla: ${asset.project_or_db}.${asset.dataset}.${asset.table_name}\n` +
-            `• Bytes Escaneados: ${data.bytes_processed.toLocaleString()} bytes\n` +
-            `• Megabytes Processed: ${data.mb_processed} MB\n` +
-            `• Gigabytes Processed: ${data.gb_processed} GB\n` +
-            `• Costo Estimado: $${data.estimated_cost_usd} USD\n` +
-            `• Columnas en Esquema: ${data.schema_fields.length}\n\n` +
-            `¡Consulta SQL lista para ser ejecutada en BigQuery!`);
+    if (res.ok && data.status === "success") {
+      const notes = (data.governance_notes || []).map(n => `<li>${escapeHtml(n)}</li>`).join("");
+      const fieldsHtml = (data.schema_fields || []).map(f =>
+        `<span class="stat-metric-badge badge-blue" style="font-size: 0.7rem;">${escapeHtml(f.name)}: ${escapeHtml(f.type)}</span>`
+      ).join(" ");
+
+      if (resultsEl) {
+        resultsEl.innerHTML = `
+          <div style="background: var(--gcp-pastel-green-bg); border: 1px solid var(--gcp-pastel-green-border); border-radius: 10px; padding: 0.85rem 1rem;">
+            <div style="font-weight: 800; color: var(--gcp-pastel-green-text); font-size: 0.9rem;">✅ ${escapeHtml(data.message)}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.65rem;">
+              <div style="background: #ffffff; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                <div style="font-size: 0.66rem; color: var(--text-muted); font-weight: 700;">BYTES</div>
+                <div style="font-weight: 800; color: var(--text-main);">${(data.bytes_processed || 0).toLocaleString()}</div>
+              </div>
+              <div style="background: #ffffff; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                <div style="font-size: 0.66rem; color: var(--text-muted); font-weight: 700;">MEGAS</div>
+                <div style="font-weight: 800; color: var(--text-main);">${data.mb_processed} MB</div>
+              </div>
+              <div style="background: #ffffff; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                <div style="font-size: 0.66rem; color: var(--text-muted); font-weight: 700;">COSTO EST.</div>
+                <div style="font-weight: 800; color: var(--gcp-pastel-green-text);">$${data.estimated_cost_usd} USD</div>
+              </div>
+              <div style="background: #ffffff; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                <div style="font-size: 0.66rem; color: var(--text-muted); font-weight: 700;">COLUMNAS</div>
+                <div style="font-weight: 800; color: var(--text-main);">${(data.schema_fields || []).length}</div>
+              </div>
+            </div>
+            ${fieldsHtml ? `<div style="margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.3rem;">${fieldsHtml}</div>` : ""}
+            <ul style="margin: 0.6rem 0 0 1.1rem; font-size: 0.78rem; color: var(--text-main);">${notes}</ul>
+          </div>
+        `;
+      }
+      showToast("BigQuery Dry Run validado exitosamente.", "success");
     } else {
-      showToast("Error en Dry Run: " + (data.detail || "Consulta inválida"), "error");
+      if (resultsEl) {
+        resultsEl.innerHTML = `
+          <div style="background: var(--gcp-pastel-red-bg); border: 1px solid var(--gcp-pastel-red-border); border-radius: 8px; padding: 0.75rem; color: var(--gcp-pastel-red-text); font-size: 0.8rem;">
+            ❌ <strong>Error en Dry Run:</strong> ${escapeHtml(data.detail || "Consulta inválida")}
+          </div>
+        `;
+      }
     }
   } catch (err) {
-    console.error("Error en SQL Dry Run:", err);
-    showToast("Error conectando con BigQuery GCP", "error");
+    if (resultsEl) {
+      resultsEl.innerHTML = `<div style="color: var(--gcp-pastel-red-text); font-size: 0.8rem;">❌ Error conectando con BigQuery.</div>`;
+    }
   }
 }
 
 async function generateLookMLForAsset(assetId) {
   try {
-    showToast("Generando código LookML (.lkml) desde esquema BigQuery...", "info");
-    const res = await fetch(`${API_BASE}/api/looker/generate_lookml/${assetId}`);
+    showToast("Generando código LookML (.view.lkml + .model.lkml)...", "info");
+    const res = await fetch(`${API_BASE}/api/looker/generate_lookml/${encodeURIComponent(assetId)}`);
     const data = await res.json();
-    if (data.status === "success") {
+    if (res.ok && data.status === "success") {
       const modal = document.getElementById("asset-detail-modal");
       const titleEl = document.getElementById("modal-asset-title");
       const bodyEl = document.getElementById("modal-asset-body");
@@ -399,13 +584,16 @@ async function generateLookMLForAsset(assetId) {
       if (titleEl) titleEl.innerText = `📊 Modelo LookML Generado: ${data.table_name}.view.lkml`;
       if (bodyEl) {
         bodyEl.innerHTML = `
-          <div style="margin-bottom: 0.75rem;">
-            <span class="stat-metric-badge badge-blue">GCP LookML Model</span>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">
-              Vista LookML semántica generada a partir de los metadatos y campos de BigQuery para la tabla <code>${escapeHtml(data.table_name)}</code>.
-            </p>
+          <div style="margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="stat-metric-badge badge-blue">LookML Gobernado • ${escapeHtml(data.project_id || "GCP")}.${escapeHtml(data.dataset || "")}</span>
+            <button type="button" class="btn-secondary" style="font-size: 0.74rem;" onclick="navigator.clipboard?.writeText(document.getElementById('modal-lookml-view-pre').textContent); showToast('LookML copiado','success')">📋 Copiar LookML</button>
           </div>
-          <pre class="sql-code-box"><code>${escapeHtml(data.lookml_code)}</code></pre>
+          <h4 style="font-size: 0.86rem; color: var(--gcp-pastel-blue-text); margin: 0.4rem 0;">📄 ${escapeHtml(data.table_name)}.view.lkml</h4>
+          <pre id="modal-lookml-view-pre" class="lookml-code-viewer" style="max-height: 290px;">${escapeHtml(data.lookml_code || "")}</pre>
+          ${data.lookml_model_code ? `
+            <h4 style="font-size: 0.86rem; color: var(--gcp-pastel-green-text); margin: 0.85rem 0 0.4rem;">🧩 ${escapeHtml(data.table_name)}.model.lkml</h4>
+            <pre class="lookml-code-viewer" style="max-height: 200px;">${escapeHtml(data.lookml_model_code)}</pre>
+          ` : ""}
         `;
       }
       if (modal) modal.style.display = "flex";
@@ -413,6 +601,45 @@ async function generateLookMLForAsset(assetId) {
   } catch (err) {
     console.error("Error generando LookML:", err);
     showToast("Error al generar LookML", "error");
+  }
+}
+
+// --- BUSINESS GLOSSARY MODAL ---
+function openCreateTermModal() {
+  const modal = document.getElementById("create-glossary-modal");
+  if (modal) modal.style.display = "flex";
+}
+
+async function submitCreateGlossaryTerm(event) {
+  if (event) event.preventDefault();
+  const term = document.getElementById("glossary-term-input")?.value.trim();
+  const domain = document.getElementById("glossary-domain-input")?.value.trim();
+  const definition = document.getElementById("glossary-definition-input")?.value.trim();
+  if (!term || !definition) {
+    showToast("Completa el término y la definición.", "error");
+    return;
+  }
+
+  const approvedBy = (typeof currentUser !== "undefined" && currentUser?.authenticated_name)
+    ? currentUser.authenticated_name
+    : "Admin Gobierno";
+
+  try {
+    const res = await fetch(`${API_BASE}/api/catalog/glossary`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ term, domain, definition, approved_by: approvedBy })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === "success") {
+      showToast(`📖 Término '${term}' agregado al Glosario de Negocio.`, "success");
+      document.getElementById("create-glossary-form")?.reset();
+      closeAllModals();
+    } else {
+      showToast(data.detail || "No se pudo guardar el término.", "error");
+    }
+  } catch (err) {
+    showToast("Error al guardar término en el glosario.", "error");
   }
 }
 
@@ -424,14 +651,20 @@ function debounce(func, wait) {
   };
 }
 
-// Global window attachments
+window.initCatalog = initCatalog;
+window.loadCatalogAssets = loadCatalogAssets;
 window.selectCatalogCloudFilter = selectCatalogCloudFilter;
 window.handleDisabledCloudClick = handleDisabledCloudClick;
 window.onCatalogCloudSelectChange = onCatalogCloudSelectChange;
 window.onCatalogDomainSelectChange = onCatalogDomainSelectChange;
+window.onCatalogProjectSelectChange = onCatalogProjectSelectChange;
+window.showMoreCatalogAssets = showMoreCatalogAssets;
 window.openAssetDetailModal = openAssetDetailModal;
 window.openMetadataEditModal = openMetadataEditModal;
 window.saveMetadataEdits = saveMetadataEdits;
 window.runSQLDryRunForAsset = runSQLDryRunForAsset;
+window.executeModalSqlDryRun = executeModalSqlDryRun;
 window.generateLookMLForAsset = generateLookMLForAsset;
 window.navigateToAssetTagging = navigateToAssetTagging;
+window.openCreateTermModal = openCreateTermModal;
+window.submitCreateGlossaryTerm = submitCreateGlossaryTerm;

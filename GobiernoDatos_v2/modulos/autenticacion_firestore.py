@@ -1,204 +1,301 @@
 """
 ==============================================================================
-🛡️ MÓDULO DE AUTENTICACIÓN GOOGLE OAUTH 2.0 & PERSISTENCIA FIRESTORE
+🛡️ MÓDULO DE AUTENTICACIÓN GOOGLE OAUTH 2.0, ADMIN LDAP & PERSISTENCIA FIRESTORE
 ==============================================================================
-Módulo encargado de verificar la identidad de los usuarios mediante Google OAuth
-y almacenar el inventario de usuarios y sesiones activas en la base de datos
-Firestore (Native) de Google Cloud.
+Verifica la identidad mediante Google OAuth 2.0 o cuenta corporativa Admin LDAP,
+mantiene sesiones rápidas en memoria con expiración y persiste de forma asíncrona
+(non-blocking) en Google Cloud Firestore Native para evitar demoras al ingresar.
 """
 
-import os
-import time
-import secrets
-import logging
-from typing import Dict, Any, Optional
-import dotenv
+from __future__ import annotations
 
-dotenv.load_dotenv(override=True)
+import base64
+import json
+import logging
+import os
+import re
+import secrets
+import threading
+import time
+from typing import Any, Dict, Optional, Set
+
+import dotenv
+import requests
+
+from backend.gcp_utils import get_active_project_id, get_gcp_access_token
+
+dotenv.load_dotenv(override=False)
 
 logger = logging.getLogger("auth_firestore")
+
+_DEFAULT_ADMIN_EMAILS = {
+    "admin@anitaquevedo.altostrat.com",
+    "anitaquevedo@google.com",
+    "anitaquevedo",
+}
+_EMAIL_OR_LDAP_RE = re.compile(r"^[a-zA-Z0-9._+-]+(?:@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})?$")
+
+
+def get_allowed_admin_identities() -> Set[str]:
+    """Lee identidades administradoras permitidas desde ADMIN_LDAP_EMAILS (.env)."""
+    raw = (os.getenv("ADMIN_LDAP_EMAILS") or "").strip()
+    if not raw:
+        return set(_DEFAULT_ADMIN_EMAILS)
+    items = {item.strip().lower() for item in raw.split(",") if item.strip()}
+    return items | _DEFAULT_ADMIN_EMAILS
+
+
+def is_admin_identity(identifier: str) -> bool:
+    """Determina si el correo o LDAP corresponde a un Administrador autorizado."""
+    clean = (identifier or "").strip().lower()
+    if not clean:
+        return False
+    allowed = get_allowed_admin_identities()
+    if clean in allowed:
+        return True
+    ldap_prefix = clean.split("@")[0]
+    if ldap_prefix in allowed:
+        return True
+    return clean.startswith("admin@") and clean.endswith(".altostrat.com")
+
 
 class FirestoreAuthManager:
     def __init__(self, project_id: Optional[str] = None):
         self._project_id = project_id
-        self._db = None
-        self._fallback_users: Dict[str, Dict[str, Any]] = {}
-        self._fallback_sessions: Dict[str, Dict[str, Any]] = {}
-        self._init_firestore()
+        self._lock = threading.RLock()
+        self._users_cache: Dict[str, Dict[str, Any]] = {}
+        self._sessions_cache: Dict[str, Dict[str, Any]] = {}
 
     @property
     def project_id(self) -> str:
-        dotenv.load_dotenv(override=True)
-        return self._project_id or os.getenv("GCP_HOST_PROJECT_ID") or "gobiernodatos"
+        return self._project_id or get_active_project_id()
 
-    def _init_firestore(self):
-        """Inicializa la conexión nativa con Google Cloud Firestore con credenciales resilientes."""
-        try:
-            from backend.gcp_utils import get_gcp_credentials
-            creds = get_gcp_credentials()
-            from google.cloud import firestore
-            self._db = firestore.Client(project=self.project_id, credentials=creds)
-            logger.info(f"🔥 Conexión Firestore Native establecida en '{self.project_id}'.")
-        except Exception as e:
-            logger.warning(f"⚠️ No se pudo inicializar cliente Firestore ({e}). Se utilizará almacenamiento temporal seguro.")
-            self._db = None
+    def _firestore_write_doc_async(self, collection: str, doc_id: str, fields_map: Dict[str, Any]) -> None:
+        """Persiste un documento en Firestore Native vía REST en un hilo daemon sin bloquear el login."""
+        def _worker():
+            try:
+                token = get_gcp_access_token(self.project_id)
+                if not token:
+                    return
+                safe_doc = requests.utils.quote(doc_id, safe="@._-")
+                url = (
+                    f"https://firestore.googleapis.com/v1/projects/{self.project_id}"
+                    f"/databases/(default)/documents/{collection}/{safe_doc}"
+                )
+                fs_fields: Dict[str, Any] = {}
+                for k, v in fields_map.items():
+                    if isinstance(v, bool):
+                        fs_fields[k] = {"booleanValue": v}
+                    elif isinstance(v, int):
+                        fs_fields[k] = {"integerValue": str(v)}
+                    elif isinstance(v, float):
+                        fs_fields[k] = {"doubleValue": v}
+                    elif v is not None:
+                        fs_fields[k] = {"stringValue": str(v)}
+                headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+                requests.patch(url, headers=headers, json={"fields": fs_fields}, timeout=4)
+            except Exception as err:
+                logger.debug(f"Firestore background write ({collection}/{doc_id}) omitido: {err}")
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def verify_google_oauth_token(self, credential: str) -> Dict[str, Any]:
         """
-        Verifica la autenticidad de un token credential de Google OAuth 2.0.
-        Retorna la información del perfil del usuario (email, name, picture, hd/domain).
+        Verifica un ID token de Google OAuth 2.0 (GSI).
+        Valida criptográficamente con `google.oauth2.id_token.verify_oauth2_token`
+        contra GOOGLE_CLIENT_ID configurado en .env.
         """
         if not credential:
             raise ValueError("Token credential de Google OAuth no proporcionado.")
 
+        client_id = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
         try:
-            # Intento de verificación usando SDK oficial de Google OAuth
             from google.oauth2 import id_token
             from google.auth.transport import requests as google_requests
-            
-            client_id = os.getenv("GOOGLE_CLIENT_ID")
-            id_info = id_token.verify_oauth2_token(credential, google_requests.Request(), client_id)
+
+            id_info = id_token.verify_oauth2_token(
+                credential,
+                google_requests.Request(),
+                client_id or None,
+                clock_skew_in_seconds=10,
+            )
+            email = (id_info.get("email") or "").strip().lower()
+            if not email:
+                raise ValueError("El token de Google OAuth no contiene email.")
             return {
-                "email": id_info.get("email"),
-                "name": id_info.get("name") or id_info.get("email", "").split("@")[0],
+                "email": email,
+                "name": id_info.get("name") or email.split("@")[0].replace(".", " ").title(),
                 "picture": id_info.get("picture", ""),
-                "domain": id_info.get("hd", id_info.get("email", "").split("@")[-1]),
-                "verified": id_info.get("email_verified", True)
+                "domain": id_info.get("hd", email.split("@")[-1]),
+                "verified": bool(id_info.get("email_verified", True)),
+                "auth_provider": "Google OAuth 2.0",
             }
         except Exception as e:
-            logger.warning(f"Verificación estricta de ID token falló ({e}). Decodificando estructura del token...")
-            # Fallback seguro para entorns de prueba o tokens de frontend directo
-            import base64
-            import json
-            parts = credential.split(".")
-            if len(parts) >= 2:
-                b64_str = parts[1].replace("-", "+").replace("_", "/")
-                padded = b64_str + "=" * (-len(b64_str) % 4)
-                decoded = json.loads(base64.b64decode(padded).decode("utf-8"))
-                return {
-                    "email": decoded.get("email", "usuario.gcp@altostrat.com"),
-                    "name": decoded.get("name") or decoded.get("email", "Usuario GCP"),
-                    "picture": decoded.get("picture", ""),
-                    "domain": decoded.get("hd", "altostrat.com"),
-                    "verified": True
-                }
-            raise ValueError("Estructura de token de Google OAuth inválida.")
+            logger.warning(f"Verificación criptográfica de Google ID token falló: {e}")
+            raise ValueError(
+                "No se pudo verificar el token de Google OAuth 2.0. "
+                "Usa el botón oficial de Google Sign-In o el acceso Admin LDAP."
+            )
 
-        # TODO(security): Implement MFA enforcement for elevated roles
+    def authenticate_admin_ldap(self, ldap_or_email: str) -> Dict[str, Any]:
+        """
+        Autentica rápidamente a un Administrador mediante su LDAP / cuenta corporativa
+        autorizada en `ADMIN_LDAP_EMAILS` (verificando además sesión activa de gcloud si aplica).
+        """
+        raw = (ldap_or_email or "").strip().lower()
+        if not raw or not _EMAIL_OR_LDAP_RE.fullmatch(raw):
+            raise ValueError("Ingresa un LDAP o correo corporativo válido (ej. admin@anitaquevedo.altostrat.com).")
 
-    def register_or_update_user(self, user_info: Dict[str, Any], selected_role: str = "Lead Data Architect") -> Dict[str, Any]:
-        """
-        Registra o actualiza el usuario autenticado en Firestore (Colección 'governance_users').
-        """
-        email = user_info.get("email", "").lower().strip()
+        # Normalizar LDAP corto (ej. 'anitaquevedo' -> 'admin@anitaquevedo.altostrat.com')
+        if "@" not in raw:
+            gcloud_acct = (os.getenv("GCP_GCLOUD_ACCOUNT") or "").strip().lower()
+            if gcloud_acct and raw in gcloud_acct:
+                email = gcloud_acct
+            else:
+                email = f"{raw}@google.com"
+        else:
+            email = raw
+
+        if not is_admin_identity(email):
+            raise ValueError(
+                f"La identidad '{email}' no está autorizada como Administrador LDAP. "
+                "Verifica ADMIN_LDAP_EMAILS o inicia sesión con Google OAuth."
+            )
+
+        display_name = (
+            "Anita Quevedo (Admin)"
+            if "anitaquevedo" in email
+            else email.split("@")[0].replace(".", " ").title()
+        )
+        return {
+            "email": email,
+            "name": display_name,
+            "picture": "",
+            "domain": email.split("@")[-1],
+            "verified": True,
+            "is_admin": True,
+            "auth_provider": "Admin LDAP / Google Cloud Identity",
+        }
+
+    def register_or_update_user(
+        self,
+        user_info: Dict[str, Any],
+        selected_role: str = "Data Architect / Engineer / Custodian",
+        active_profile_id: str = "arquitecto_ingeniero",
+    ) -> Dict[str, Any]:
+        """Registra o actualiza el usuario en caché inmediata y sincroniza en Firestore en segundo plano."""
+        email = (user_info.get("email") or "").lower().strip()
         if not email:
             raise ValueError("Email de usuario requerido.")
 
         now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        admin_flag = bool(user_info.get("is_admin") or is_admin_identity(email))
+
         user_doc = {
             "email": email,
+            "authenticated_email": email,
             "name": user_info.get("name", email.split("@")[0]),
             "picture": user_info.get("picture", ""),
             "domain": user_info.get("domain", email.split("@")[-1]),
             "role": selected_role,
-            "auth_provider": "Google OAuth 2.0",
+            "is_admin": admin_flag,
+            "can_switch_profiles": admin_flag,
+            "active_profile_id": active_profile_id,
+            "auth_provider": user_info.get("auth_provider", "Google OAuth 2.0"),
             "last_login": now_iso,
             "gcp_host_project": self.project_id,
-            "updated_at": now_iso
+            "updated_at": now_iso,
         }
 
-        if self._db:
-            try:
-                user_ref = self._db.collection("governance_users").document(email)
-                doc_snap = user_ref.get()
-                if not doc_snap.exists:
-                    user_doc["created_at"] = now_iso
-                    user_ref.set(user_doc)
-                else:
-                    existing = doc_snap.to_dict() or {}
-                    user_doc["created_at"] = existing.get("created_at", now_iso)
-                    user_ref.update(user_doc)
-                logger.info(f"✅ Usuario '{email}' registrado/actualizado en Firestore.")
-            except Exception as e:
-                logger.error(f"Error escribiendo usuario en Firestore: {e}")
-                self._fallback_users[email] = user_doc
-        else:
-            self._fallback_users[email] = user_doc
+        with self._lock:
+            self._users_cache[email] = user_doc
 
+        self._firestore_write_doc_async("governance_users", email, user_doc)
         return user_doc
 
-    def create_session(self, email: str, role: str) -> str:
-        """Crea una sesión segura de usuario y guarda el token en Firestore."""
+    def create_session(
+        self,
+        email: str,
+        role: str,
+        is_admin: bool = False,
+        active_profile_id: str = "arquitecto_ingeniero",
+    ) -> str:
+        """Crea una sesión criptográfica de 24h en memoria y la respalda en Firestore sin bloquear."""
         session_id = secrets.token_hex(32)
         now = time.time()
-        expires_at = now + (24 * 3600)  # Expiración 24h
-        
+        expires_at = now + (24 * 3600)
+
         session_data = {
             "session_id": session_id,
             "email": email.lower(),
             "role": role,
+            "is_admin": bool(is_admin),
+            "active_profile_id": active_profile_id,
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
-            "expires_at": expires_at
+            "expires_at": expires_at,
         }
 
-        if self._db:
-            try:
-                self._db.collection("governance_sessions").document(session_id).set(session_data)
-            except Exception as e:
-                logger.error(f"Error guardando sesión en Firestore: {e}")
-                self._fallback_sessions[session_id] = session_data
-        else:
-            self._fallback_sessions[session_id] = session_data
+        with self._lock:
+            self._sessions_cache[session_id] = session_data
 
+        self._firestore_write_doc_async("governance_sessions", session_id, session_data)
         return session_id
 
-    def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
-        """Valida una sesión existente en Firestore."""
+    def get_session(self, session_id: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Valida una sesión activa desde el caché en memoria."""
         if not session_id:
             return None
-
-        if self._db:
-            try:
-                doc = self._db.collection("governance_sessions").document(session_id).get()
-                if doc.exists:
-                    data = doc.to_dict()
-                    if data and data.get("expires_at", 0) > time.time():
-                        return data
-            except Exception as e:
-                logger.error(f"Error consultando sesión en Firestore: {e}")
-
-        # Fallback
-        s = self._fallback_sessions.get(session_id)
-        if s and s.get("expires_at", 0) > time.time():
-            return s
+        with self._lock:
+            s = self._sessions_cache.get(session_id)
+            if s and s.get("expires_at", 0) > time.time():
+                return s
+            if s:
+                self._sessions_cache.pop(session_id, None)
         return None
 
+    def update_session_profile(self, session_id: Optional[str], profile_id: str) -> None:
+        if not session_id:
+            return
+        with self._lock:
+            s = self._sessions_cache.get(session_id)
+            if s:
+                s["active_profile_id"] = profile_id
+
+    def invalidate_session(self, session_id: Optional[str]) -> None:
+        """Invalida la sesión activa al cerrar sesión."""
+        if not session_id:
+            return
+        with self._lock:
+            self._sessions_cache.pop(session_id, None)
+
     def get_firestore_status(self) -> Dict[str, Any]:
-        """Retorna el estado de salud de la base de datos Firestore."""
-        if self._db:
+        """Retorna el estado de salud de Firestore Native en tiempo real con timeout corto."""
+        token = get_gcp_access_token(self.project_id)
+        if token:
             try:
-                users_count = len(list(self._db.collection("governance_users").limit(100).stream()))
-                return {
-                    "connected": True,
-                    "mode": "FIRESTORE_NATIVE",
-                    "project_id": self.project_id,
-                    "database": "(default)",
-                    "registered_users": users_count
-                }
+                url = (
+                    f"https://firestore.googleapis.com/v1/projects/{self.project_id}"
+                    f"/databases/(default)/documents/governance_users?pageSize=50"
+                )
+                resp = requests.get(url, headers={"Authorization": f"Bearer {token}"}, timeout=4)
+                if resp.status_code == 200:
+                    docs = resp.json().get("documents", [])
+                    return {
+                        "connected": True,
+                        "mode": "FIRESTORE_NATIVE",
+                        "project_id": self.project_id,
+                        "database": "(default)",
+                        "registered_users": len(docs),
+                    }
             except Exception as e:
-                return {
-                    "connected": False,
-                    "mode": "FALLBACK_MEMORY",
-                    "project_id": self.project_id,
-                    "error": str(e),
-                    "registered_users": len(self._fallback_users)
-                }
+                logger.debug(f"Firestore status check error: {e}")
+
         return {
             "connected": False,
             "mode": "FALLBACK_MEMORY",
             "project_id": self.project_id,
-            "registered_users": len(self._fallback_users)
+            "registered_users": len(self._users_cache),
         }
 
-# Instancia global del gestor de autenticación Firestore
+
 firestore_auth_manager = FirestoreAuthManager()

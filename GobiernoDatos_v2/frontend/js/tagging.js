@@ -12,18 +12,55 @@ function initTagging() {
 
 async function loadTaggingSelector() {
   const selectEl = document.getElementById("tagging-asset-select");
+  const container = document.getElementById("tagging-content-container");
   if (!selectEl) return;
 
   try {
-    const res = await fetch(`${API_BASE}/api/catalog/assets`);
-    const data = await res.json();
-    if (data.status === "success" && data.data.length > 0) {
-      selectEl.innerHTML = data.data.map(a => `
-        <option value="${a.id}">[${a.cloud}] ${a.name} (${a.dataset}.${a.table_name})</option>
-      `).join("");
+    const rawAssets = typeof getCachedCatalogAssets === "function"
+      ? await getCachedCatalogAssets(true)
+      : (await (await fetch(`${API_BASE}/api/catalog/assets`)).json()).data || [];
 
-      currentTaggingAssetId = data.data[0].id;
+    const activeProj = (typeof AppState !== "undefined" && AppState.activeProjectId) ? AppState.activeProjectId : "gobiernodatos";
+    const assets = [...rawAssets]
+      .filter(a => {
+        const c = (a.cloud || "").toUpperCase();
+        return c !== "AWS" && c !== "AZURE";
+      })
+      .sort((a, b) => {
+        const aHost = (a.project_or_db === activeProj || a.project_id === activeProj) ? 0 : 1;
+        const bHost = (b.project_or_db === activeProj || b.project_id === activeProj) ? 0 : 1;
+        if (aHost !== bHost) return aHost - bHost;
+        return (a.cloud === "GCP" ? 0 : 1) - (b.cloud === "GCP" ? 0 : 1);
+      })
+      .slice(0, 120);
+
+    if (assets.length > 0) {
+      selectEl.innerHTML = assets.map(a => {
+        const proj = a.project_or_db || a.project_id || a.cloud;
+        return `<option value="${escapeHtml(a.id)}">[${escapeHtml(proj)}] ${escapeHtml(a.dataset || "db")}.${escapeHtml(a.table_name || a.name)}</option>`;
+      }).join("");
+
+      const preferred = assets.find(a =>
+        (a.project_or_db === activeProj || a.project_id === activeProj) &&
+        (a.dataset === "governed_data_curated" || a.dataset === "lab02_gold_governed")
+      ) || assets[0];
+
+      currentTaggingAssetId = currentTaggingAssetId && assets.some(a => a.id === currentTaggingAssetId)
+        ? currentTaggingAssetId
+        : preferred.id;
+      selectEl.value = currentTaggingAssetId;
       loadAssetTags(currentTaggingAssetId);
+    } else {
+      currentTaggingAssetId = null;
+      selectEl.innerHTML = `<option value="">(Sin tablas sincronizadas — Conecta una fuente en Discovery)</option>`;
+      if (container) {
+        container.innerHTML = typeof renderNotConnectedEmptyState === "function"
+          ? renderNotConnectedEmptyState(
+              "Metadatos & Tagging (Knowledge Catalog)",
+              "Conecta tu proyecto/datasets de GCP BigQuery o base de datos SQL en Conectores & Discovery para etiquetar exclusivamente las tablas que sincronices."
+            )
+          : `<div class="pastel-card" style="text-align:center;color:var(--text-muted);">Sin activos sincronizados.</div>`;
+      }
     }
   } catch (err) {
     console.error("Error cargando selector de tagging:", err);
@@ -442,16 +479,19 @@ async function loadRegisteredTagTemplates() {
   try {
     const res = await fetch(`${API_BASE}/api/tags/templates`);
     const data = await res.json();
-    if (data.status === "success") {
-      container.innerHTML = data.data.map(tpl => `
-        <div style="background: var(--bg-app); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 0.5rem; font-size: 0.78rem;">
-          <div style="display: flex; justify-content: space-between;">
-            <strong style="color: var(--pastel-blue-text);">${escapeHtml(tpl.display_name)}</strong>
-            <code style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(tpl.template_id)}</code>
+    if (res.ok && data.status === "success") {
+      container.innerHTML = (data.data || []).map(tpl => `
+        <div style="background: ${tpl.gcp_live ? "var(--gcp-pastel-blue-bg)" : "var(--bg-app)"}; border: 1px solid ${tpl.gcp_live ? "var(--gcp-pastel-blue-border)" : "var(--border-light)"}; padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 0.55rem; font-size: 0.78rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <strong style="color: var(--gcp-pastel-blue-text);">${escapeHtml(tpl.display_name || tpl.template_id)}</strong>
+            <div style="display: flex; gap: 0.35rem; align-items: center;">
+              ${tpl.gcp_live ? '<span class="stat-metric-badge badge-emerald" style="font-size: 0.65rem;">☁️ Dataplex Live</span>' : '<span class="stat-metric-badge badge-purple" style="font-size: 0.65rem;">Tag Template</span>'}
+              <code style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(tpl.template_id)}</code>
+            </div>
           </div>
-          <p style="color: var(--text-main); font-size: 0.74rem; margin: 0.25rem 0;">${escapeHtml(tpl.description)}</p>
+          <p style="color: var(--text-main); font-size: 0.74rem; margin: 0.25rem 0;">${escapeHtml(tpl.description || "Aspect Type / Tag Template de Gobierno")}</p>
           <div style="color: var(--text-muted); font-size: 0.72rem;">
-            <strong>Campos:</strong> ${tpl.fields.map(f => `${f.display_name} (<code>${f.type}</code>)`).join(" • ")}
+            <strong>Campos:</strong> ${(tpl.fields || []).length > 0 ? (tpl.fields || []).map(f => `${escapeHtml(f.display_name || f.id)} (<code>${escapeHtml(f.type || "STRING")}</code>)`).join(" • ") : "Definido en Dataplex Schema"}
           </div>
         </div>
       `).join("");
@@ -460,3 +500,11 @@ async function loadRegisteredTagTemplates() {
     console.error("Error loading tag templates list:", err);
   }
 }
+
+window.initTagging = initTagging;
+window.loadTaggingSelector = loadTaggingSelector;
+window.selectTaggingAsset = selectTaggingAsset;
+window.loadAssetTags = loadAssetTags;
+window.saveAllGovernanceTags = saveAllGovernanceTags;
+window.executeAutoTaggingWithSDP = executeAutoTaggingWithSDP;
+window.loadRegisteredTagTemplates = loadRegisteredTagTemplates;

@@ -1,0 +1,637 @@
+links:
+- type: related
+  entries:
+  - agents
+  - assets
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/customer_view
+- type: reference
+  source: assets/bigquery/gobiernodatos/analytics_hub_publisher/customer_view
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/analytics_hub_publisher/tables/customer_view
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/order_detail_view
+- type: reference
+  source: assets/bigquery/gobiernodatos/analytics_hub_publisher/order_detail_view
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/analytics_hub_publisher/tables/order_detail_view
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/order_header_view
+- type: reference
+  source: assets/bigquery/gobiernodatos/analytics_hub_publisher/order_header_view
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/analytics_hub_publisher/tables/order_header_view
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/product_category_view
+- type: reference
+  source: assets/bigquery/gobiernodatos/analytics_hub_publisher/product_category_view
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/analytics_hub_publisher/tables/product_category_view
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/product_view
+- type: reference
+  source: assets/bigquery/gobiernodatos/analytics_hub_publisher/product_view
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/analytics_hub_publisher/tables/product_view
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/datosretail
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail
+  - assets/bigquery/gobiernodatos/datosretail/customers
+- type: reference
+  source: assets/bigquery/gobiernodatos/datosretail/customers
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/datosretail/tables/customers
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail
+  - assets/bigquery/gobiernodatos/datosretail/order_items
+- type: reference
+  source: assets/bigquery/gobiernodatos/datosretail/order_items
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/datosretail/tables/order_items
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail
+  - assets/bigquery/gobiernodatos/datosretail/orders
+- type: reference
+  source: assets/bigquery/gobiernodatos/datosretail/orders
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/datosretail/tables/orders
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail
+  - assets/bigquery/gobiernodatos/datosretail/products
+- type: reference
+  source: assets/bigquery/gobiernodatos/datosretail/products
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/datosretail/tables/products
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail
+  - assets/bigquery/gobiernodatos/datosretail/stores
+- type: reference
+  source: assets/bigquery/gobiernodatos/datosretail/stores
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/datosretail/tables/stores
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/facturacion
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/facturacion
+  - assets/bigquery/gobiernodatos/facturacion/gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E
+- type: reference
+  source: assets/bigquery/gobiernodatos/facturacion/gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/facturacion/tables/gcp_billing_export_resource_v1_01D79A_F04D6B_3B368E
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/facturacion
+  - assets/bigquery/gobiernodatos/facturacion/gcp_billing_export_v1_01D79A_F04D6B_3B368E
+- type: reference
+  source: assets/bigquery/gobiernodatos/facturacion/gcp_billing_export_v1_01D79A_F04D6B_3B368E
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/facturacion/tables/gcp_billing_export_v1_01D79A_F04D6B_3B368E
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/gcp_billing_immutable_01D79A_F04D6B_3B368E_us
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/gcp_billing_immutable_01D79A_F04D6B_3B368E_us
+  - assets/bigquery/gobiernodatos/gcp_billing_immutable_01D79A_F04D6B_3B368E_us/gcp_billing_export_focus_01D79A_F04D6B_3B368E
+- type: reference
+  source: assets/bigquery/gobiernodatos/gcp_billing_immutable_01D79A_F04D6B_3B368E_us/gcp_billing_export_focus_01D79A_F04D6B_3B368E
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/gcp_billing_immutable_01D79A_F04D6B_3B368E_us/tables/gcp_billing_export_focus_01D79A_F04D6B_3B368E
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/gobiernodatos_scan
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/gobiernodatos_scan
+  - assets/bigquery/gobiernodatos/gobiernodatos_scan/(Dataset activo sin tablas)
+- type: reference
+  source: assets/bigquery/gobiernodatos/gobiernodatos_scan/(Dataset activo sin tablas)
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/gobiernodatos_scan/tables/(Dataset
+    activo sin tablas)
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/governed_data_curated
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/customer
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/customer
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/customer
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/customer_policy_demo
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/customer_policy_demo
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/customer_policy_demo
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/customer_training_data
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/customer_training_data
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/customer_training_data
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/order_detail
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/order_detail
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/order_detail
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/order_header
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/order_header
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/order_header
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/product
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/product
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/product
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/product_category
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/product_category
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/product_category
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated
+  - assets/bigquery/gobiernodatos/governed_data_curated/sales
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_curated/sales
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_curated/tables/sales
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+  - assets/bigquery/gobiernodatos/governed_data_enriched/customer
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_enriched/customer
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_enriched/tables/customer
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_detail
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_enriched/order_detail
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_enriched/tables/order_detail
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_header
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_enriched/order_header
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_enriched/tables/order_header
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+  - assets/bigquery/gobiernodatos/governed_data_enriched/product
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_enriched/product
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_enriched/tables/product
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched
+  - assets/bigquery/gobiernodatos/governed_data_enriched/product_category
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_enriched/product_category
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_enriched/tables/product_category
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/governed_data_raw
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_raw
+  - assets/bigquery/gobiernodatos/governed_data_raw/customer
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_raw/customer
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_raw/tables/customer
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_raw
+  - assets/bigquery/gobiernodatos/governed_data_raw/customer_transaction
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_raw/customer_transaction
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_raw/tables/customer_transaction
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_raw
+  - assets/bigquery/gobiernodatos/governed_data_raw/product
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_raw/product
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_raw/tables/product
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_raw
+  - assets/bigquery/gobiernodatos/governed_data_raw/product_category
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_raw/product_category
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_raw/tables/product_category
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/governed_data_scan_quality_results
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_scan_quality_results
+  - assets/bigquery/gobiernodatos/governed_data_scan_quality_results/data_quality_metrics
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_scan_quality_results/data_quality_metrics
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_scan_quality_results/tables/data_quality_metrics
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_sdp_scan/tables/customer
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer_transaction
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer_transaction
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_sdp_scan/tables/customer_transaction
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/product
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_sdp_scan/product
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_sdp_scan/tables/product
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/product_category
+- type: reference
+  source: assets/bigquery/gobiernodatos/governed_data_sdp_scan/product_category
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/governed_data_sdp_scan/tables/product_category
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/lab01_ventas_realtime
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab01_ventas_realtime
+  - assets/bigquery/gobiernodatos/lab01_ventas_realtime/ventas_deadletter
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab01_ventas_realtime/ventas_deadletter
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab01_ventas_realtime/tables/ventas_deadletter
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab01_ventas_realtime
+  - assets/bigquery/gobiernodatos/lab01_ventas_realtime/ventas_streaming
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab01_ventas_realtime/ventas_streaming
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab01_ventas_realtime/tables/ventas_streaming
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/lab02_audit_dq
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_audit_dq
+  - assets/bigquery/gobiernodatos/lab02_audit_dq/resultados_calidad_datos
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_audit_dq/resultados_calidad_datos
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_audit_dq/tables/resultados_calidad_datos
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_audit_dq
+  - assets/bigquery/gobiernodatos/lab02_audit_dq/sdp_hallazgos_infotypes
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_audit_dq/sdp_hallazgos_infotypes
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_audit_dq/tables/sdp_hallazgos_infotypes
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/lab02_bronze_raw
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_bronze_raw
+  - assets/bigquery/gobiernodatos/lab02_bronze_raw/clientes_raw
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_bronze_raw/clientes_raw
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_bronze_raw/tables/clientes_raw
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_bronze_raw
+  - assets/bigquery/gobiernodatos/lab02_bronze_raw/transacciones_raw
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_bronze_raw/transacciones_raw
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_bronze_raw/tables/transacciones_raw
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/lab02_gold_governed
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_gold_governed
+  - assets/bigquery/gobiernodatos/lab02_gold_governed/clientes_desidentificados_sdp
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_gold_governed/clientes_desidentificados_sdp
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_gold_governed/tables/clientes_desidentificados_sdp
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_gold_governed
+  - assets/bigquery/gobiernodatos/lab02_gold_governed/resumen_financiero_clientes
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_gold_governed/resumen_financiero_clientes
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_gold_governed/tables/resumen_financiero_clientes
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_gold_governed
+  - assets/bigquery/gobiernodatos/lab02_gold_governed/vw_clientes_seguridad_columnas
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_gold_governed/vw_clientes_seguridad_columnas
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_gold_governed/tables/vw_clientes_seguridad_columnas
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/lab02_silver_clean
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_silver_clean
+  - assets/bigquery/gobiernodatos/lab02_silver_clean/clientes_clean
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_silver_clean/clientes_clean
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_silver_clean/tables/clientes_clean
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/lab02_silver_clean
+  - assets/bigquery/gobiernodatos/lab02_silver_clean/transacciones_clean
+- type: reference
+  source: assets/bigquery/gobiernodatos/lab02_silver_clean/transacciones_clean
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/lab02_silver_clean/tables/transacciones_clean
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/sensitive_data_protection_discovery
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/sensitive_data_protection_discovery
+  - assets/bigquery/gobiernodatos/sensitive_data_protection_discovery/discovery_profiles
+- type: reference
+  source: assets/bigquery/gobiernodatos/sensitive_data_protection_discovery/discovery_profiles
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/sensitive_data_protection_discovery/tables/discovery_profiles
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/sensitive_data_protection_discovery
+  - assets/bigquery/gobiernodatos/sensitive_data_protection_discovery/discovery_profiles_latest_v1
+- type: reference
+  source: assets/bigquery/gobiernodatos/sensitive_data_protection_discovery/discovery_profiles_latest_v1
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/sensitive_data_protection_discovery/tables/discovery_profiles_latest_v1
+- type: related
+  entries:
+  - assets
+  - assets/bigquery/gobiernodatos/test1
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/test1
+  - assets/bigquery/gobiernodatos/test1/(Dataset activo sin tablas)
+- type: reference
+  source: assets/bigquery/gobiernodatos/test1/(Dataset activo sin tablas)
+  target: projects/gobiernodatos/locations/global/entryGroups/@bigquery/entries/bigquery.googleapis.com/projects/gobiernodatos/datasets/test1/tables/(Dataset
+    activo sin tablas)
+- type: related
+  entries:
+  - assets
+  - assets/mysql/bdcomercial2
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/clientes
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/detalles_ventas
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/productos
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/promociones
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/resumen_comercial_consolidado
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/vendedores
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2
+  - assets/mysql/bdcomercial2/ventas
+- type: related
+  entries:
+  - agents
+  - documents
+- type: related
+  entries:
+  - documents
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/clientes
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated/customer_training_data
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/customer_view
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/customers
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_detail
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_header
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/order_items
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/orders
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/products
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/stores
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/ventas
+  - documents/glosario_negocio_retail_demo_okf
+- type: related
+  entries:
+  - documents
+  - documents/glosario_corporativo_ejemplo
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/clientes
+  - documents/glosario_corporativo_ejemplo
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/ventas
+  - documents/glosario_corporativo_ejemplo
+- type: related
+  entries:
+  - documents
+  - documents/05_guia_de_presentacion
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/clientes
+  - documents/05_guia_de_presentacion
+- type: related
+  entries:
+  - documents
+  - documents/06_resumen_una_pagina
+- type: related
+  entries:
+  - documents
+  - documents/glossary
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/1-cliente-activo
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/analytics_hub_publisher/customer_view
+  - documents/glossary/1-cliente-activo
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/customers
+  - documents/glossary/1-cliente-activo
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer
+  - documents/glossary/1-cliente-activo
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/clientes
+  - documents/glossary/1-cliente-activo
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/2-pedido-completado
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/orders
+  - documents/glossary/2-pedido-completado
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_header
+  - documents/glossary/2-pedido-completado
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/3-ingreso-neto-de-ventas
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/order_items
+  - documents/glossary/3-ingreso-neto-de-ventas
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_enriched/order_detail
+  - documents/glossary/3-ingreso-neto-de-ventas
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/4-ticket-promedio
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/stores
+  - documents/glossary/4-ticket-promedio
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/5-margen-bruto-por-producto
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/order_items
+  - documents/glossary/5-margen-bruto-por-producto
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/datosretail/products
+  - documents/glossary/5-margen-bruto-por-producto
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/product
+  - documents/glossary/5-margen-bruto-por-producto
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/6-valor-anual-de-contrato
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/7-tasa-de-recurrencia-de-clientes
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_sdp_scan/customer
+  - documents/glossary/7-tasa-de-recurrencia-de-clientes
+- type: related
+  entries:
+  - assets/bigquery/gobiernodatos/governed_data_curated/customer_training_data
+  - documents/glossary/7-tasa-de-recurrencia-de-clientes
+- type: related
+  entries:
+  - assets/mysql/bdcomercial2/clientes
+  - documents/glossary/7-tasa-de-recurrencia-de-clientes
+- type: related
+  entries:
+  - documents/glossary
+  - documents/glossary/8-dato-personal-sensible
+- type: related
+  entries:
+  - documents
+  - documents/gcp-multiproduct-coverage

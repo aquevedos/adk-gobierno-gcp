@@ -10,10 +10,11 @@ Este módulo implementa el perfil y tablero del **Administrador del Billing y Cu
    - Comparación de gasto acumulado frente al presupuesto mensual ($USD).
    - Pronósticos de cierre de mes (Forecast) y tasa de consumo (Burn Rate).
 
-2. **Control y Monitor de Cuotas en Tiempo Real:**
-   - Supervisión continua de cuotas críticas: BigQuery TB/día, Consultas concurrentes, vCPUs en us-central1, Discos SSD y throughput de Vertex AI / Cloud DLP.
-   - Categorización visual según el sistema de diseño Google Cloud y colores pasteles (Verde <70%, Amarillo 70-85%, Rojo >85%).
-   - Solicitud interactiva de aumento de cuota con auto-aprobación y persistencia.
+2. **Control y Monitor de Cuotas y Límites GCP en Tiempo Real (`quota_service.py` + `quotas.js`):**
+   - **Límites reales** desde **Cloud Quotas API v1** (`cloudquotas.googleapis.com/v1`) con fallback automático en vivo a **Service Usage API v1beta1** (`consumerQuotaMetrics`) si `cloudquotas.googleapis.com` aún no está habilitada.
+   - **Telemetría real de consumo** desde **Cloud Monitoring API v3** (`serviceruntime.googleapis.com/quota/allocation/usage`, `rate/net_usage`, `exceeded`) y **Compute Engine API v1** (sin inventar ni estimar consumos: las cuotas sin serie publicada se muestran explícitamente como *«Sin telemetría»*).
+   - Formateo UCUM limpio (`100 KB/min`, `300 MB/min`, `5 GB/min`, `Sin límite (∞)`), nombres legibles sin cortes a mitad de palabra, vista dual **Tarjetas / Tabla**, filtros por servicio/estado/tipo/ventana (`1h`/`24h`/`7d`)/proyecto y exportación CSV segura.
+   - Solicitudes de ampliación reales vía `QuotaPreference` (cuando `cloudquotas.googleapis.com` y `roles/cloudquotas.admin` están activos) o bitácora FinOps auditada en Firestore con bloques **Terraform IaC** (`google_cloud_quotas_quota_preference`) y **`gcloud beta quotas`** listos para copiar (sin auto-aprobación simulada).
 
 3. **Consola SQL de Facturación y Consultas Oficiales de Google Cloud:**
    - Conexión nativa a la tabla de exportación: `gobiernodatos.facturacion.gcp_billing_export_v1_01D79A_F04D6B_3B368E`.
